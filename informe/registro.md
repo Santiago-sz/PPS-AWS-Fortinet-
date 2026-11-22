@@ -122,3 +122,5 @@ Se cotejaron visualmente las seis figuras originales con las leyendas de P-002 v
 Se cargó P-002 v6 con la aprobación del autor. El texto y las cuatro tablas coinciden con la propuesta. Las seis imágenes originales se conservaron junto a sus leyendas y se verificó la referencia de Fortinet en la bibliografía.
 
 Se verificaron los títulos inmediatamente encima de las cuatro tablas del capítulo II en Google Docs (2.1 a 2.4) y se actualizaron las menciones en el texto, P-002 y la guía del informe.
+
+2026-11-22 · Se presentó [P-003 v1](propuestas/P-003-capitulo-iii.md) tras revisar el capítulo III en Google Docs con la guía de continuidad. Se contrastó el alcance con I, IX y el estado técnico de master en 19acf70. Pendientes la revisión editorial y la confirmación de las restricciones históricas de plazo y licencias.
