@@ -126,3 +126,5 @@ Se verificaron los títulos inmediatamente encima de las cuatro tablas del capí
 2026-11-22 · Se presentó [P-003 v1](propuestas/P-003-capitulo-iii.md) tras revisar el capítulo III en Google Docs con la guía de continuidad. Se contrastó el alcance con I, IX y el estado técnico de master en 19acf70. Pendientes la revisión editorial y la confirmación de las restricciones históricas de plazo y licencias.
 
 2026-11-22 · P-003 v2 incorpora las cuatro precisiones sobre el trabajo y los entornos de prueba. Se documentó la validación conjunta de la recuperación en Bedrock, las consultas al FortiGate y el reporte frente a configuraciones conocidas. La carga en Google Docs sigue pendiente de aprobación.
+
+2026-11-22 · P-003 v3 ordena la generación y la doble validación del script, vincula cláusula, control y evidencia mediante un ejemplo y precisa el contraste del reporte con políticas conocidas. El plazo y las licencias se presentan aparte del motivo para usar el sandbox. Pendiente de aprobación editorial.
