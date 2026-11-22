@@ -1,10 +1,10 @@
 # P-003 · Entorno y dominio del sistema de información
 
-Versión 1 · 22 de noviembre de 2026 · Presentada para revisión. Destino: capítulo III de la pestaña t.0 del [informe académico](https://docs.google.com/document/d/1Xe4F3dk1vfgj5ROYR11ACfVK3YQc-43Za8wE-QnbIDA/edit?tab=t.0).
+Versión 2 · 22 de noviembre de 2026 · Presentada para revisión. Destino: capítulo III de la pestaña t.0 del [informe académico](https://docs.google.com/document/d/1Xe4F3dk1vfgj5ROYR11ACfVK3YQc-43Za8wE-QnbIDA/edit?tab=t.0).
 
 ## Estado de los requisitos
 
-| Requisito | Google Docs al revisar | Cobertura en P-003 v1 | Resultado de la revisión |
+| Requisito | Google Docs al revisar | Cobertura en P-003 v2 | Resultado de la revisión |
 |---|---|---|---|
 | R-03-01 Entorno | III.I · Parcial | Cubierto | El texto identifica AWS y Fortinet, pero describe un entorno multicloud y usa «ENTIDAD». La propuesta identifica la institución pública, el equipo auditado y las interfaces del prototipo. |
 | R-03-02 Dominio | III.II · Parcial | Cubierto | La tabla mezcla personas y servicios. El texto presenta remediación automática y supervisión de identidades cloud. Se precisan los roles, los datos y las operaciones de una auditoría. |
@@ -16,6 +16,8 @@ Versión 1 · 22 de noviembre de 2026 · Presentada para revisión. Destino: cap
 **III.I. Entorno del sistema de información.**
 
 En la institución pública, el personal de redes y ciberseguridad revisa si la configuración del firewall FortiGate satisface las condiciones establecidas en la normativa aplicable. Para justificar una observación, necesita identificar la cláusula, localizar los datos pertinentes del equipo y explicar cómo esos datos sustentan el resultado. PostureGuard asiste al personal en ese recorrido.
+
+En la revisión manual, el personal busca las reglas pertinentes por rango de direcciones IP, nombre de política u origen del tráfico. Cuando los nombres aportan poca información, examina los atributos de las reglas para determinar cuáles corresponden a la consulta.
 
 El operador trabaja desde una aplicación de escritorio conectada a una API local. Desde allí carga la normativa y consulta los resultados sincronizados. Un componente de integración transfiere los documentos y recupera los reportes. AWS aloja los artefactos y proporciona los servicios de generación y ejecución. Amazon Bedrock interviene en la generación del script. Para consultar la configuración, el ejecutor necesita conectividad con la API del FortiGate y permisos de lectura sobre los datos requeridos por el control.
 
@@ -43,9 +45,15 @@ Antes de ejecutar el script, el ejecutor comprueba su integridad y repite la val
 
 El proyecto comprende el desarrollo del motor de auditoría, la infraestructura de ejecución, la API local y la aplicación de escritorio. También comprende pruebas de sus componentes y del recorrido de una normativa hasta el reporte. En las pruebas registradas con un equipo real, el ejecutor se corrió localmente con acceso al FortiGate y el reporte pudo consultarse desde la aplicación. La ejecución desde AWS requiere una ruta de red hacia el equipo institucional.
 
+Santiago Guglielmone y Jorge Santiago Suarez cargaron las normativas y revisaron juntos los reportes. Las pruebas abarcaron distintos temas, entre ellos contraseñas y autenticación. Primero comprobaron si, al formular una consulta temática, la base de conocimientos de Amazon Bedrock recuperaba documentos pertinentes. Luego verificaron que el programa consultara la configuración correspondiente en FortiGate. Por último, contrastaron los hallazgos con lo observado en el equipo y evaluaron si la remediación propuesta respondía al problema identificado.
+
+Para establecer un resultado esperado, los integrantes del proyecto preparaban manualmente determinadas políticas de prueba o inspeccionaban las políticas existentes antes de ejecutar la auditoría. Con esa referencia podían revisar por separado dos aspectos del reporte: si describía correctamente la configuración y si la recomendación era adecuada para ese caso.
+
 **III.IV. Límites y restricciones.**
 
 El objeto auditado es la configuración del firewall FortiGate accesible con el perfil de lectura y el catálogo de consultas del prototipo. La auditoría de identidades de AWS, la supervisión continua de recursos multicloud y la aplicación de cambios al firewall quedan fuera del alcance. Las remediaciones se entregan para revisión humana. Cada ejecución informa lo observado en el momento de la consulta.
+
+El equipo estimó seis meses para el desarrollo. Las licencias de Fortinet disponibles condicionaron las pruebas. Tras realizar comprobaciones en el entorno productivo de la institución pública, el equipo amplió los ensayos en un entorno de pruebas aislado (sandbox). Allí podía preparar escenarios y repetir verificaciones sin exponer la configuración productiva a errores o cambios que comprometieran su seguridad.
 
 La cobertura depende del contenido de la normativa y de los datos que expone el equipo. Un requisito sobre un procedimiento administrativo, por ejemplo, puede exigir evidencia que la API del firewall no proporciona. Una respuesta vacía o un campo ausente también pueden impedir que el operador fundamente una conclusión. En pruebas del prototipo se observaron controles marcados como aprobados o fallidos con evidencia insuficiente. Ante esa situación, corresponde revisar el hallazgo y registrar qué información falta antes de utilizarlo como conclusión de auditoría.
 
@@ -54,7 +62,7 @@ La cobertura depende del contenido de la normativa y de los datos que expone el 
 - [Requisitos del capítulo III](../requisitos/03-entorno-y-dominio.md), [alcance aprobado en P-001](P-001-capitulo-i.md) y [estudio de mercado en P-002](P-002-capitulo-ii.md). Security Hub y FortiCNAPP figuran en el estudio de mercado. La tabla 3.1 reemplaza la antigua tabla de actores y conserva el título encima de la tabla.
 - En la lectura del 22 de noviembre se cotejaron III.I a III.IV y la descripción del sistema en IX, pestaña t.0. La propuesta corrige la repetición de III.IV y preserva el tratamiento de las variables internas y externas dentro del dominio.
 - [Estado técnico en el commit publicado 19acf70](https://github.com/Santiago-sz/PPS-AWS-Fortinet-/blob/19acf70/docs/context/status.md) y [ejecución local](https://github.com/Santiago-sz/PPS-AWS-Fortinet-/blob/19acf70/docs/context/local-executor-run.md). Al revisar IX y XI, actualizar los pasajes que aún presentan las pruebas con equipo real como futuras. Distinguir esa evidencia de la conectividad entre el ejecutor de AWS y el firewall. El [tratamiento automático de datos ausentes](https://github.com/Santiago-sz/PPS-AWS-Fortinet-/blob/19acf70/docs/context/decisions/12-datos-ausentes-indeterminate.md) continúa como propuesta.
-- El documento vigente menciona seis meses y licencias de Fortinet como restricciones. Para recuperarlas en el capítulo, confirmar si fueron condiciones efectivas del proyecto y qué período o licencia correspondió.
+- El 22 de noviembre de 2026 se confirmaron el procedimiento manual de búsqueda, los temas abordados, las tres etapas de verificación, la participación conjunta de los dos integrantes, el carácter estimativo del plazo y el uso de un entorno aislado. El alcance concreto de las licencias no se especificó.
 
 ## Aprobación y carga
 
