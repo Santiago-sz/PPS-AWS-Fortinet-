@@ -1,10 +1,10 @@
 # P-003 · Entorno y dominio del sistema de información
 
-Versión 3 · 22 de noviembre de 2026 · Presentada para revisión. Destino: capítulo III de la pestaña t.0 del [informe académico](https://docs.google.com/document/d/1Xe4F3dk1vfgj5ROYR11ACfVK3YQc-43Za8wE-QnbIDA/edit?tab=t.0).
+Versión 4 · 22 de noviembre de 2026 · Presentada para revisión. Destino: capítulo III de la pestaña t.0 del [informe académico](https://docs.google.com/document/d/1Xe4F3dk1vfgj5ROYR11ACfVK3YQc-43Za8wE-QnbIDA/edit?tab=t.0).
 
 ## Estado de los requisitos
 
-| Requisito | Google Docs al revisar | Cobertura en P-003 v3 | Resultado de la revisión |
+| Requisito | Google Docs al revisar | Cobertura en P-003 v4 | Resultado de la revisión |
 |---|---|---|---|
 | R-03-01 Entorno | III.I · Parcial | Cubierto | El texto identifica AWS y Fortinet, pero describe un entorno multicloud y usa «ENTIDAD». La propuesta identifica la institución pública, el equipo auditado y las interfaces del prototipo. |
 | R-03-02 Dominio | III.II · Parcial | Cubierto | La tabla mezcla personas y servicios. El texto presenta remediación automática y supervisión de identidades cloud. Se precisan los roles, los datos y las operaciones de una auditoría. |
@@ -27,13 +27,20 @@ La unidad de análisis es el control verificable. Una normativa contiene las cl�
 
 Una ejecución corresponde a la aplicación de un script de auditoría validado. Para cada control evaluado, el hallazgo expresa el resultado y la evidencia recoge los datos observados que permiten revisarlo. Cuando corresponde, el reporte incluye una propuesta de remediación asociada al hallazgo. El responsable revisa la recomendación y decide su tratamiento dentro del procedimiento de la institución.
 
-*Tabla 3.1. Roles y responsabilidades en la auditoría de configuraciones FortiGate.*
+**Actores del sistema**
 
-| Rol | Intervención |
+El personal de redes y ciberseguridad utiliza PostureGuard para contrastar la configuración observada con una normativa. La tabla 3.1 identifica quién inicia la auditoría, quién puede autorizar su ejecución y quién decide cómo tratar las recomendaciones. También identifica los dos sistemas externos que aportan los datos y el procesamiento necesarios para la verificación.
+
+*Tabla 3.1. Actores de PostureGuard y su participación en la auditoría de FortiGate.*
+
+| Actor | Participación |
 |---|---|
-| Operador de redes o ciberseguridad | Selecciona la normativa, consulta el reporte y contrasta los hallazgos con las cláusulas y la configuración observada. |
-| Responsable técnico del entorno | Habilita el acceso de lectura y la conectividad necesarios. Cuando el flujo requiere aprobación previa, una persona autorizada habilita la ejecución. |
-| Responsable de la configuración | Evalúa las propuestas de remediación y decide si corresponde tramitar un cambio mediante el procedimiento institucional. |
+| Operador de redes o ciberseguridad | Carga la normativa desde la aplicación de escritorio. Una vez sincronizado el reporte, revisa la evidencia y la cláusula asociadas a cada hallazgo y puede exportar el resultado. |
+| Responsable técnico del entorno | Habilita la conectividad con el FortiGate y proporciona al ejecutor un acceso con permisos de lectura. |
+| Persona autorizada para aprobar la ejecución | Cuando se requiere aprobación previa, revisa la auditoría pendiente y autoriza la ejecución del script validado mediante la herramienta de integración. Esta autorización se limita a las consultas de auditoría. |
+| Responsable de la configuración | Revisa las recomendaciones y decide si corresponde tramitar un cambio mediante el procedimiento de la institución. |
+| Amazon Bedrock | Atiende las solicitudes del generador para identificar controles y generar el script. Cuando se habilita la base de conocimientos, devuelve referencias técnicas pertinentes para el control. |
+| Firewall FortiGate | Recibe las consultas de lectura del ejecutor y devuelve por su API los datos de configuración disponibles para el perfil autorizado. |
 
 Una misma persona puede desempeñar más de un rol. La organización determina la normativa aplicable y los permisos concedidos. El equipo del proyecto define el catálogo de consultas admitidas, las reglas de validación y los límites de ejecución. La versión de FortiOS y la configuración del equipo condicionan qué datos puede recuperar una consulta autorizada.
 
