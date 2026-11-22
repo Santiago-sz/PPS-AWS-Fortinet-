@@ -13,13 +13,17 @@ Versión 1 · 22 de noviembre de 2026 · Presentada para revisión. Destino: cap
 
 ## Texto propuesto para revisión
 
-**III.I. Entorno del sistema de información.** En la institución pública, el personal de redes y ciberseguridad revisa si la configuración del firewall FortiGate satisface las condiciones establecidas en la normativa aplicable. Para justificar una observación, necesita identificar la cláusula, localizar los datos pertinentes del equipo y explicar cómo esos datos sustentan el resultado. PostureGuard asiste al personal en ese recorrido.
+**III.I. Entorno del sistema de información.**
+
+En la institución pública, el personal de redes y ciberseguridad revisa si la configuración del firewall FortiGate satisface las condiciones establecidas en la normativa aplicable. Para justificar una observación, necesita identificar la cláusula, localizar los datos pertinentes del equipo y explicar cómo esos datos sustentan el resultado. PostureGuard asiste al personal en ese recorrido.
 
 El operador trabaja desde una aplicación de escritorio conectada a una API local. Desde allí carga la normativa y consulta los resultados sincronizados. Un componente de integración transfiere los documentos y recupera los reportes. AWS aloja los artefactos y proporciona los servicios de generación y ejecución. Amazon Bedrock interviene en la generación del script. Para consultar la configuración, el ejecutor necesita conectividad con la API del FortiGate y permisos de lectura sobre los datos requeridos por el control.
 
-**III.II. Dominio del sistema de información.** La unidad de análisis es el control verificable. Una **normativa** contiene las cláusulas que establecen las condiciones que se deben cumplir. De una cláusula pueden surgir uno o más **controles**. Por ejemplo, si una cláusula restringe el acceso entre dos redes, el control debe precisar qué condición buscar en las reglas del firewall. El nombre de una regla por sí solo puede aportar poca información. El origen, el destino, el servicio y la acción permiten al personal interpretar su configuración.
+**III.II. Dominio del sistema de información.**
 
-Una **ejecución** corresponde a la aplicación de un script de auditoría validado. Para cada control evaluado, el **hallazgo** expresa el resultado y la **evidencia** recoge los datos observados que permiten revisarlo. Cuando corresponde, el reporte incluye una **propuesta de remediación** asociada al hallazgo. El responsable revisa la recomendación y decide su tratamiento dentro del procedimiento de la institución.
+La unidad de análisis es el control verificable. Una normativa contiene las cláusulas que establecen las condiciones que se deben cumplir. De una cláusula pueden surgir uno o más controles. Por ejemplo, si una cláusula restringe el acceso entre dos redes, el control debe precisar qué condición buscar en las reglas del firewall. El nombre de una regla por sí solo puede aportar poca información. El origen, el destino, el servicio y la acción permiten al personal interpretar su configuración.
+
+Una ejecución corresponde a la aplicación de un script de auditoría validado. Para cada control evaluado, el hallazgo expresa el resultado y la evidencia recoge los datos observados que permiten revisarlo. Cuando corresponde, el reporte incluye una propuesta de remediación asociada al hallazgo. El responsable revisa la recomendación y decide su tratamiento dentro del procedimiento de la institución.
 
 *Tabla 3.1. Roles y responsabilidades en la auditoría de configuraciones FortiGate.*
 
@@ -31,13 +35,17 @@ Una **ejecución** corresponde a la aplicación de un script de auditoría valid
 
 Una misma persona puede desempeñar más de un rol. La organización determina la normativa aplicable y los permisos concedidos. El equipo del proyecto define el catálogo de consultas admitidas, las reglas de validación y los límites de ejecución. La versión de FortiOS y la configuración del equipo condicionan qué datos puede recuperar una consulta autorizada.
 
-**III.III. Alcance del sistema de información y del proyecto.** El sistema recibe una normativa en PDF o DOCX con texto extraíble, identifica controles verificables y conserva su referencia a la cláusula de origen. El generador produce un script de auditoría. Cuando se habilita la base de conocimientos, recupera documentación técnica para orientar la generación. La normativa institucional proporciona el criterio con el que se evalúa la configuración.
+**III.III. Alcance del sistema de información y del proyecto.**
+
+El sistema recibe una normativa en PDF o DOCX con texto extraíble, identifica controles verificables y conserva su referencia a la cláusula de origen. El generador produce un script de auditoría. Cuando se habilita la base de conocimientos, recupera documentación técnica para orientar la generación. La normativa institucional proporciona el criterio con el que se evalúa la configuración.
 
 Antes de ejecutar el script, el ejecutor comprueba su integridad y repite la validación. Durante la auditoría, el entorno restringido permite consultar mediante GET los recursos del FortiGate incluidos en el catálogo autorizado. El resultado es un reporte por auditoría. El operador puede consultarlo desde la aplicación y exportarlo en Markdown o JSON.
 
 El proyecto comprende el desarrollo del motor de auditoría, la infraestructura de ejecución, la API local y la aplicación de escritorio. También comprende pruebas de sus componentes y del recorrido de una normativa hasta el reporte. En las pruebas registradas con un equipo real, el ejecutor se corrió localmente con acceso al FortiGate y el reporte pudo consultarse desde la aplicación. La ejecución desde AWS requiere una ruta de red hacia el equipo institucional.
 
-**III.IV. Límites y restricciones.** El objeto auditado es la configuración del firewall FortiGate accesible con el perfil de lectura y el catálogo de consultas del prototipo. La auditoría de identidades de AWS, la supervisión continua de recursos multicloud y la aplicación de cambios al firewall quedan fuera del alcance. Las remediaciones se entregan para revisión humana. Cada ejecución informa lo observado en el momento de la consulta.
+**III.IV. Límites y restricciones.**
+
+El objeto auditado es la configuración del firewall FortiGate accesible con el perfil de lectura y el catálogo de consultas del prototipo. La auditoría de identidades de AWS, la supervisión continua de recursos multicloud y la aplicación de cambios al firewall quedan fuera del alcance. Las remediaciones se entregan para revisión humana. Cada ejecución informa lo observado en el momento de la consulta.
 
 La cobertura depende del contenido de la normativa y de los datos que expone el equipo. Un requisito sobre un procedimiento administrativo, por ejemplo, puede exigir evidencia que la API del firewall no proporciona. Una respuesta vacía o un campo ausente también pueden impedir que el operador fundamente una conclusión. En pruebas del prototipo se observaron controles marcados como aprobados o fallidos con evidencia insuficiente. Ante esa situación, corresponde revisar el hallazgo y registrar qué información falta antes de utilizarlo como conclusión de auditoría.
 

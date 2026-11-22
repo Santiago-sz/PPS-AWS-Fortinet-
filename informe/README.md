@@ -34,6 +34,8 @@ una propuesta local no equivale a un cambio cargado en Google Docs.
 
 En las propuestas, atribuir los antecedentes directamente al instrumento, al registro o al contexto institucional que los respalda. Evitar la fórmula «según los autores».
 
+Usar texto normal en los párrafos del informe y de sus propuestas, incluidas las definiciones. Reservar la negrita para títulos y subtítulos en líneas independientes.
+
 Cada tabla debe llevar su número y un título descriptivo inmediatamente arriba. Comprobar el orden de numeración y las menciones en el texto al incorporar o mover tablas.
 
 La investigación, los borradores y su contexto se guardan aquí. Los manuales
