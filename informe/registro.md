@@ -130,3 +130,5 @@ Se verificaron los títulos inmediatamente encima de las cuatro tablas del capí
 2026-11-22 · P-003 v3 ordena la generación y la doble validación del script, vincula cláusula, control y evidencia mediante un ejemplo y precisa el contraste del reporte con políticas conocidas. El plazo y las licencias se presentan aparte del motivo para usar el sandbox. Pendiente de aprobación editorial.
 
 P-003 v4 incorpora en III.II los actores del sistema. La tabla 3.1 reúne cuatro roles humanos y las interacciones con Amazon Bedrock y FortiGate. La propuesta sigue pendiente de aprobación para su carga.
+
+2026-11-22 · Se presentó [P-004 v1](propuestas/P-004-resumen.md) para sustituir el resumen entre la portada y el índice. Pendiente de aprobación editorial.

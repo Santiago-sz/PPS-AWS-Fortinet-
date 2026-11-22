@@ -1,7 +1,10 @@
 # Propuestas de modificación del informe
 
-No hay propuestas de texto aprobadas ni cargadas en Google Docs al 2026-11-21.
-Los hallazgos preliminares se guardan en [contexto](../contexto.md).
+## Resumen del informe
+
+La [propuesta P-004](P-004-resumen.md) recoge la revisión del resumen situado entre la portada y el índice, el texto propuesto y su estado editorial.
+
+## Preparación de propuestas
 
 Para cada propuesta, copiar la [plantilla](plantilla.md) y asignarle el siguiente
 identificador correlativo. El [capítulo I](P-001-capitulo-i.md) sirve de ejemplo.
