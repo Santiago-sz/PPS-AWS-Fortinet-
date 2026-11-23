@@ -132,3 +132,5 @@ Se verificaron los títulos inmediatamente encima de las cuatro tablas del capí
 P-003 v4 incorpora en III.II los actores del sistema. La tabla 3.1 reúne cuatro roles humanos y las interacciones con Amazon Bedrock y FortiGate. La propuesta sigue pendiente de aprobación para su carga.
 
 2026-11-22 · Se presentó [P-004 v1](propuestas/P-004-resumen.md) para sustituir el resumen entre la portada y el índice. Pendiente de aprobación editorial.
+
+2026-11-22 · Presentada [P-005 v1](propuestas/P-005-capitulo-iv.md) para el capítulo IV. Se contrastaron los cuatro requisitos y el escenario financiero. Quedan pendientes la modalidad de adopción, el respaldo de los supuestos y el tratamiento de la figura 8 y de las tablas existentes antes de la carga.
