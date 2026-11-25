@@ -1,5 +1,13 @@
 # Propuestas de modificación del informe
 
+## Primera prueba en entorno real
+
+La [propuesta P-006](P-006-primera-prueba-real.md), versión 1 del 25 de noviembre
+de 2026, presenta el texto de actualización del resumen, alcance, pruebas,
+arquitectura, recursos, oportunidades, conclusión y anexos a partir de la primera
+corrida productiva. Incluye precisiones separadas para el documento de evidencia.
+Está presentada para revisión; no se ha cargado en Google Docs.
+
 ## Resumen del informe
 
 La [propuesta P-004](P-004-resumen.md) recoge la revisión del resumen situado entre la portada y el índice, el texto propuesto y su estado editorial.

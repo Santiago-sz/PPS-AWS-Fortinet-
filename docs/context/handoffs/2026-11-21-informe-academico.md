@@ -1,5 +1,36 @@
 # Organización del informe académico
 
+## Hito vigente — 25 de noviembre de 2026: P-006
+
+- Estado: propuesta preparada y presentada para revisión editorial; sin carga
+  en Google Docs. Continuar con [P-006 v1](../../../informe/propuestas/P-006-primera-prueba-real.md).
+- Objetivo: incorporar la primera prueba productiva en los apartados señalados
+  en la revisión previa, con texto completo, resultados, limitaciones y anexo.
+- Rama comprobada: feature/informe-academico; HEAD de inicio 8a9aa87; base común
+  con master 3d355bb. Se continúa la misma tarea; no se abrió otra rama.
+- Preexistentes: modificaciones en este handoff, su índice, informe/README.md,
+  P-003, P-004, P-005 y registro.md; plan-tres-semanas sin seguimiento. Se
+  conservaron y no se incorporan a commits de esta propuesta.
+- Propios: P-006, E-002, enlaces en los índices de propuestas y evidencia, y
+  entradas añadidas en registro y este handoff. No se modificó código.
+- Fuentes: informe principal y registro de la prueba del 21/11, reconsultados
+  mediante Google Drive el 25/11. Detalle y límites en E-002.
+- Decisiones: conservar 8 aprobados/4 fallidos como resultado histórico;
+  distinguir ejecución híbrida, calidad semántica y cobertura del manifiesto.
+  No afirmar corregidos los defectos. No se inspeccionaron las imágenes.
+- Reproducibilidad pendiente: commit usado y versión FortiOS no consignados;
+  run_executor_local.py no aparece en scripts del checkout local.
+- Skills: google-drive:google-docs, pps-handoff y pps-review.
+- TDD: excepción documental; no se ejecutan suites del producto. Validar
+  enlaces, cifras, codificación y diff antes de registrar el cierre.
+- Verificación final: cuatro archivos y 25 enlaces locales; nueve bloques y
+  tres tablas; cifras, UTF-8 y espacios correctos. Diff propio sin errores.
+  El diff global señala una línea vacía final preexistente en informe/README.md.
+  El venv de raíz no existe; control repetido con Python 3.11 instalado.
+- Próximo paso: revisión de P-006 por el autor, con alcance de aprobación
+  separado para informe y documento de evidencia; después preparar la carga
+  y cotejar imágenes y formato. Merge y push de este incremento no autorizados.
+
 - Fecha e identificador: 2026-11-21, informe-academico.
 - Estado: estructura y contexto inicial creados; revisión del autor pendiente.
 - Estado vigente: base documental integrada en `master`; continuación en

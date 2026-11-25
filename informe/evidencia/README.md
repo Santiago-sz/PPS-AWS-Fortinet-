@@ -17,6 +17,10 @@ los manuales canónicos; no duplicar procedimientos completos ni copiar secretos
 
 ## Evidencia ya localizada
 
+[E-002](E-002-primera-prueba-real.md): registro documental de la primera corrida
+productiva del 21 de noviembre de 2026, consultado el 25 de noviembre. Sustenta
+P-006; distingue ejecución híbrida, resultados originales y defectos pendientes.
+
 E-001: el handoff de validación funcional registra pruebas automatizadas GUI/API,
 86 tests aprobados en la regresión conjunta y confirmación manual del usuario.
 Se consultó el 2026-11-21 desde HEAD `5b50e8d`. Es evidencia histórica de flujo

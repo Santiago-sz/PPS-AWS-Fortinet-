@@ -1,5 +1,28 @@
 # Registro de trabajo del informe
 
+## 2026-11-25 — Propuesta de incorporación de la primera prueba real
+
+Se preparó [P-006 v1](propuestas/P-006-primera-prueba-real.md) por pedido del
+autor, con texto para resumen, III, apartados seleccionados de VI, IX, X, XI,
+conclusión y anexo G. Incluye instrucciones de figuras y precisiones separadas
+para el documento fuente. Se releyeron ambos documentos conectados y se registró
+la evidencia en [E-002](evidencia/E-002-primera-prueba-real.md).
+
+Se conservan las cifras originales y los defectos como pendientes. No se repitió
+la corrida ni se consultó AWS o el FortiGate. Faltan el commit de la prueba y la
+inspección visual de capturas; el runner descrito no aparece en el checkout local.
+No se editaron archivos remotos. Aprobación editorial y merge pendientes.
+
+Skills: google-drive:google-docs, pps-handoff y pps-review. Se aplica la excepción
+documental de TDD: controles de contenido, enlaces, codificación y diff. Los
+cambios preexistentes de P-003/P-004/P-005 y la planificación se conservaron.
+
+Verificación: cuatro archivos, 25 enlaces locales, nueve bloques y tres tablas
+numeradas; cifras, UTF-8 y espacios correctos. Diff de rutas propias correcto;
+el control global detecta una línea vacía final preexistente en informe/README.md.
+Se repitió el control documental con Python instalado al no existir el venv de
+raíz. Sin pruebas del producto ni comprobación del formato visual remoto.
+
 Conservar entradas fechadas con trabajo realizado, fuentes, decisiones,
 propuestas, aprobaciones, cargas y pendientes. No guardar transcripciones
 completas. Este registro describe acciones; no concede autorizaciones nuevas.
