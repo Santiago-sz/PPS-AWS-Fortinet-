@@ -1,6 +1,6 @@
 # P-006 · Incorporación de la primera prueba en entorno real
 
-Versión 1 · 25 de noviembre de 2026 · Presentada para revisión editorial.
+Versión 1 · 25 de noviembre de 2026 · Aplicada parcialmente: capítulos X y XI, conclusión y anexo G. Resto pendiente.
 
 Destino: resumen, III.III–III.IV, apartados seleccionados del capítulo VI, IX.I–IX.VI, X.II/X.IV/X.VI, XI.I–XI.IV, conclusión y anexos del [informe académico](https://docs.google.com/document/d/1Xe4F3dk1vfgj5ROYR11ACfVK3YQc-43Za8wE-QnbIDA/edit). Lectura de referencia: 25 de noviembre de 2026; el conector informa última modificación del informe el 23 de noviembre de 2026. Se debe releer el destino antes de una eventual carga.
 
@@ -366,4 +366,8 @@ Verificación ejecutada: cuatro archivos de propuesta, evidencia e índices; 25 
 
 ## Aprobación y carga
 
-P-006 v1 se presenta para revisión del autor. Aprobación editorial pendiente. No se modificaron el informe académico ni el documento de evidencia. La carga deberá identificar si la aprobación abarca el informe, el anexo y/o las precisiones del documento fuente. El merge de la rama continúa pendiente de autorización explícita.
+El 25 de noviembre de 2026 el autor aprobó aplicar únicamente los apartados 5 a 8: capítulos X y XI, conclusión y anexo G. Indicó conservar los apartados ajenos a los cambios. Se aplicó ese alcance en la pestaña t.0 del informe académico: adiciones en X, dos filas nuevas en la tabla 10.1, sustituciones acotadas en XI y su Canvas, nueva conclusión y anexo G completo con ocho capturas y dos tablas nativas. Se conservaron los seis apartados de X, los cuatro de XI, las nueve categorías del Canvas, los anexos A–F y la bibliografía.
+
+La comprobación de lectura cotejó los textos aprobados y las tablas del anexo con el original. Se inspeccionaron las ocho capturas antes de insertarlas y las páginas pertinentes de la exportación PDF, incluidos los saltos de leyendas y tablas. Los detalles están en [E-003](../evidencia/E-003-carga-parcial-P-006.md).
+
+Los apartados 1 a 4 y 9 no están aprobados ni cargados: resumen, III, VI, IX y precisiones del documento fuente permanecen pendientes. No se modificó el Word original de evidencia ni se actualizó el índice general, para respetar el alcance restringido. La paginación del índice deberá actualizarse al finalizar las revisiones del informe. El merge continúa pendiente de autorización explícita.

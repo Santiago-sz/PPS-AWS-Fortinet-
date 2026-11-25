@@ -1,5 +1,24 @@
 # Registro de trabajo del informe
 
+## 2026-11-25 — Carga parcial autorizada de P-006
+
+El autor aprobó aplicar solo X, XI, conclusión y anexo, conservando los apartados
+ajenos al cambio. Se cargaron los bloques 5 a 8 de P-006 en la pestaña t.0:
+adiciones y dos filas en X, sustituciones acotadas en XI y su Canvas, conclusión
+y anexo G con ocho capturas y dos tablas nativas. Se conservaron los apartados
+de X y XI, los anexos A–F y la bibliografía. El resto de P-006 queda pendiente.
+
+Se verificaron texto, celdas y cantidad de imágenes mediante lectura nativa y
+las páginas pertinentes del PDF. Se corrigieron saltos de leyendas y la tabla
+G.2 se presenta completa en dos páginas. Evidencia detallada en
+[E-003](evidencia/E-003-carga-parcial-P-006.md). No se editó el documento fuente
+ni los capítulos I–IX. El índice general queda sin cambios por el alcance
+restringido y deberá actualizarse al cerrar el informe.
+
+Skills: google-drive:google-docs, pps-handoff y pps-review. Excepción documental
+de TDD. No se ejecutaron suites del producto. Archivos temporales y capturas
+fuera de Git; cambios preexistentes conservados. Sin push ni merge.
+
 ## 2026-11-25 — Propuesta de incorporación de la primera prueba real
 
 Se preparó [P-006 v1](propuestas/P-006-primera-prueba-real.md) por pedido del

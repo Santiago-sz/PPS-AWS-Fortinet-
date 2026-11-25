@@ -1,5 +1,29 @@
 # Organización del informe académico
 
+## Hito vigente — 25 de noviembre de 2026: carga parcial de P-006
+
+- Pedido y autorización: aplicar solo X, XI, conclusión y anexo; preservar
+  apartados ajenos a los cambios. Se cargaron los bloques 5–8 de P-006 v1.
+- Estado: carga aprobada completada y verificada en Google Docs, pestaña t.0.
+  Detalle, revisión y evidencia en [E-003](../../../informe/evidencia/E-003-carga-parcial-P-006.md).
+- Rama: feature/informe-academico; HEAD inicial 9e34039, base común con master
+  3d355bb. Misma tarea académica; sin cambio de rama.
+- Se preservaron X.I–X.VI, XI.I–XI.IV, las nueve categorías del Canvas y A–F.
+  G incluye ocho capturas originales y dos tablas nativas completas. El Word
+  fuente y los capítulos I–IX no recibieron ediciones.
+- Verificación: textos cotejados con P-006, 80 celdas del anexo cotejadas con
+  el Word, ocho imágenes sin duplicados; inspección visual de imágenes y PDF.
+  PDF final de 149 páginas; G.2 completa en dos páginas, leyendas sin cortes.
+- Pendientes: resumen, III, VI, IX y precisiones del Word original; no aprobados
+  por este pedido. Índice general por actualizar al cerrar las revisiones.
+- Propios: estado de P-006, E-003, enlaces de índices y nuevas entradas de registro
+  y handoff. Preexistentes sin incorporar: cambios previos del registro/handoff,
+  índices generales, informe/README, P-003/P-004/P-005 y plan-tres-semanas.
+- Skills: google-drive:google-docs, pps-handoff y pps-review. TDD documental;
+  sin tests del producto, despliegues ni operaciones sobre AWS/FortiGate.
+- Próximo paso: informar la carga y esperar instrucciones para los apartados
+  restantes. Sin permiso de push o merge. Capturas y PDF en temporales, fuera de Git.
+
 ## Hito vigente — 25 de noviembre de 2026: P-006
 
 - Estado: propuesta preparada y presentada para revisión editorial; sin carga

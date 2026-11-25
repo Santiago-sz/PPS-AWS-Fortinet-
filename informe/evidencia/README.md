@@ -17,6 +17,9 @@ los manuales canónicos; no duplicar procedimientos completos ni copiar secretos
 
 ## Evidencia ya localizada
 
+[E-003](E-003-carga-parcial-P-006.md): carga parcial autorizada de P-006 en X, XI,
+conclusión y anexo G, verificada el 25 de noviembre mediante lectura nativa y PDF.
+
 [E-002](E-002-primera-prueba-real.md): registro documental de la primera corrida
 productiva del 21 de noviembre de 2026, consultado el 25 de noviembre. Sustenta
 P-006; distingue ejecución híbrida, resultados originales y defectos pendientes.

@@ -6,7 +6,9 @@ La [propuesta P-006](P-006-primera-prueba-real.md), versión 1 del 25 de noviemb
 de 2026, presenta el texto de actualización del resumen, alcance, pruebas,
 arquitectura, recursos, oportunidades, conclusión y anexos a partir de la primera
 corrida productiva. Incluye precisiones separadas para el documento de evidencia.
-Está presentada para revisión; no se ha cargado en Google Docs.
+Aplicación parcial autorizada y verificada el 25 de noviembre: capítulos X y XI,
+conclusión y anexo G. Resumen, III, VI, IX y correcciones del documento fuente
+permanecen pendientes. Ver [registro de carga](../evidencia/E-003-carga-parcial-P-006.md).
 
 ## Resumen del informe
 
