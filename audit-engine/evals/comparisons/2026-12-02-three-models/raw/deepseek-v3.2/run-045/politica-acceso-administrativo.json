@@ -1,0 +1,292 @@
+{
+  "policy": "politica-acceso-administrativo",
+  "started_at": "2026-12-02T21:33:50+00:00",
+  "finished_at": "2026-12-02T21:36:31+00:00",
+  "model_id": "deepseek.v3.2",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-acceso-administrativo",
+    "status": "generation_failed",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": false,
+    "attempts_used": 3,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 3,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": false,
+    "checks_count": 6,
+    "checks_in_range": true,
+    "check_recall": 1.0,
+    "expected_matched": [
+      "trusted-hosts",
+      "lockout-threshold",
+      "lockout-duration",
+      "admin-idle-timeout",
+      "https-only-management"
+    ],
+    "expected_missed": [],
+    "endpoint_precision": 0.8,
+    "endpoint_refs_ok": 8,
+    "endpoint_refs_total": 10,
+    "remediation_coverage": 1.0,
+    "input_tokens": 41264,
+    "output_tokens": 6124,
+    "cache_read_tokens": 0,
+    "latency_ms": 159909.0,
+    "wall_ms": 160642.0,
+    "model_ids": [
+      "deepseek.v3.2"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Administradores con trusted-hosts restringidos",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Bloqueo tras intentos fallidos",
+        "endpoints": [
+          "admins",
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Duración mínima de bloqueo",
+        "endpoints": [
+          "admins",
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Timeout de sesión por inactividad",
+        "endpoints": [
+          "system_global",
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0005",
+        "title": "Administración solo por HTTPS, HTTP deshabilitado",
+        "endpoints": [
+          "interfaces",
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0006",
+        "title": "Sin acceso administrativo por HTTP o Telnet en interfaces",
+        "endpoints": [
+          "interfaces"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:34:24.522Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 1273,
+      "output_tokens": 1833,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 33429.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:35:07.765Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 12284,
+      "output_tokens": 1516,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 43064.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:35:07.769Z",
+      "attempt": 1,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 3,
+      "errors": [
+        {
+          "rule_id": "denied_node:Try",
+          "failure_kind": "allowlist",
+          "message": "'Try' is not allowed",
+          "line": 9,
+          "col": 12
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.get' is only allowed on fgt/report",
+          "line": 20,
+          "col": 39
+        },
+        {
+          "rule_id": "max_nesting_exceeded",
+          "failure_kind": "allowlist",
+          "message": "nesting depth 5 exceeds the cap of 4",
+          "line": 39,
+          "col": 16
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:35:43.185Z",
+      "stage": "reduce",
+      "attempt": 2,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 13902,
+      "output_tokens": 1407,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 35238.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:35:43.188Z",
+      "attempt": 2,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 2,
+      "errors": [
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.isdigit' is only allowed on fgt/report",
+          "line": 9,
+          "col": 11
+        },
+        {
+          "rule_id": "max_nesting_exceeded",
+          "failure_kind": "allowlist",
+          "message": "nesting depth 5 exceeds the cap of 4",
+          "line": 78,
+          "col": 16
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:36:31.545Z",
+      "stage": "reduce",
+      "attempt": 3,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 13805,
+      "output_tokens": 1368,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 48178.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:36:31.548Z",
+      "attempt": 3,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 1,
+      "errors": [
+        {
+          "rule_id": "max_nesting_exceeded",
+          "failure_kind": "allowlist",
+          "message": "nesting depth 5 exceeds the cap of 4",
+          "line": 79,
+          "col": 16
+        }
+      ]
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:36:31.548Z",
+      "success": false,
+      "attempts_used": 3,
+      "failure_kinds_per_attempt": [
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ]
+      ],
+      "reduce_calls": 3,
+      "first_valid_attempt": null
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Administradores con trusted-hosts restringidos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"Toda cuenta de administrador debe tener configurados hosts de confianza (trusted hosts) que restrinjan el origen de las sesiones de administración a las redes de gestión autorizadas.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que cada administrador tenga configurado trusted-hosts (no 0.0.0.0/0) para restringir origen de sesiones\",\n      \"remediation\": {\n        \"summary\": \"Configurar trusted-hosts específicos para cada cuenta de administrador, limitando el acceso a las redes de gestión autorizadas.\",\n        \"steps\": [\n          \"Acceder a System > Administrators\",\n          \"Seleccionar la cuenta de administrador a modificar\",\n          \"En Trusted Hosts, eliminar 0.0.0.0/0 y añadir subredes específicas\",\n          \"Guardar cambios\"\n        ],\n        \"fortigate_cli\": \"config system admin\\nedit <admin_user>\\nset trusthost1 <subnet_ip> <subnet_mask>\\nunset trusthost2\\nunset trusthost3\\nunset trusthost4\\nend\"\n      }\n    },\n    {\n      \"title\": \"Bloqueo tras intentos fallidos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"Tras un máximo de tres (3) intentos fallidos consecutivos de autenticación, la cuenta de administrador debe bloquearse automáticamente.\"\n      },\n      \"endpoints\": [\"admins\", \"password_policy\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que las cuentas de administrador se bloquean tras 3 intentos fallidos consecutivos\",\n      \"remediation\": {\n        \"summary\": \"Configurar tiempo de bloqueo para administradores tras 3 intentos fallidos de autenticación.\",\n        \"steps\": [\n          \"Acceder a System > Administrators\",\n          \"Seleccionar cada cuenta de administrador\",\n          \"Configurar Block for X Minutes after X failed login attempts en 3 o menos\",\n          \"Asegurar que el tiempo de bloqueo sea al menos 300 segundos\",\n          \"Guardar cambios\"\n        ],\n        \"fortigate_cli\": \"config system admin\\nedit <admin_user>\\nset accprofile <profile_name>\\nset password-policy enable\\nset passwd-time enable\\nset min-lower-case-letter 1\\nset min-upper-case-letter 1\\nset min-non-alphanumeric 1\\nset min-number 1\\nset change-4-char enable\\nset expire-day 90\\nset reuse-password enable\\nset block-duration 300\\nset block-period 60\\nset pwd-expire-warn-days 7\\nset min-passwd-len 8\\nset max-passwd-len 128\\nset lockout-threshold 3\\nset lockout-duration 300\\nend\"\n      }\n    },\n    {\n      \"title\": \"Duración mínima de bloqueo\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"La duración del bloqueo por intentos fallidos no debe ser inferior a trescientos (300) segundos.\"\n      },\n      \"endpoints\": [\"admins\", \"password_policy\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la duración del bloqueo sea de al menos 300 segundos tras intentos fallidos\",\n      \"remediation\": {\n        \"summary\": \"Ajustar la duración del bloqueo a al menos 300 segundos para todas las cuentas de administrador.\",\n        \"steps\": [\n          \"Acceder a System > Administrators\",\n          \"Seleccionar cada cuenta de administrador\",\n          \"Configurar Block Duration para que sea al menos 300 segundos\",\n          \"Guardar cambios\"\n        ],\n        \"fortigate_cli\": \"config system admin\\nedit <admin_user>\\nset lockout-duration 300\\nend\"\n      }\n    },\n    {\n      \"title\": \"Timeout de sesión por inactividad\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"Las sesiones administrativas deben cerrarse automáticamente tras un máximo de diez (10) minutos de inactividad.\"\n      },\n      \"endpoints\": [\"system_global\", \"admins\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que las sesiones administrativas se cierran tras 10 minutos de inactividad\",\n      \"remediation\": {\n        \"summary\": \"Configurar idle timeout para sesiones administrativas en 10 minutos o menos.\",\n        \"steps\": [\n          \"Acceder a System > Settings\",\n          \"En Administrators, configurar Idle timeout en 10 minutos o menos\",\n          \"Asegurarse que está habilitado para todas las cuentas de administrador\",\n          \"Guardar cambios\"\n        ],\n        \"fortigate_cli\": \"config system global\\nset admin-idle-timeout 10\\nend\"\n      }\n    },\n    {\n      \"title\": \"Administración solo por HTTPS, HTTP deshabilitado\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"La administración del equipo debe realizarse exclusivamente mediante HTTPS; el acceso HTTP sin cifrar a la interfaz de administración debe estar deshabilitado o redirigido a HTTPS.\"\n      },\n      \"endpoints\": [\"interfaces\", \"system_global\"],\n      \"severity\": \"critical\",\n      \"intent\": \"Verificar que la administración solo está habilitada mediante HTTPS y HTTP está deshabilitado\",\n      \"remediation\": {\n        \"summary\": \"Deshabilitar acceso administrativo HTTP en todas las interfaces y habilitar solo HTTPS.\",\n        \"steps\": [\n          \"Acceder a Network > Interfaces\",\n          \"Revisar cada interfaz con acceso administrativo\",\n          \"Deshabilitar Allow Access > HTTP\",\n          \"Habilitar Allow Access > HTTPS\",\n          \"Guardar cambios\"\n        ],\n        \"fortigate_cli\": \"config system interface\\nedit <interface_name>\\nset allowaccess https\\nunset allowaccess http\\nunset allowaccess telnet\\nend\"\n      }\n    },\n    {\n      \"title\": \"Sin acceso administrativo por HTTP o Telnet en interfaces\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"Ninguna interfaz de red debe permitir administración mediante HTTP ni Telnet.\"\n      },\n      \"endpoints\": [\"interfaces\"],\n      \"severity\": \"critical\",\n      \"intent\": \"Verificar que ninguna interfaz tenga habilitado acceso administrativo mediante HTTP o Telnet\",\n      \"remediation\": {\n        \"summary\": \"Remover HTTP y Telnet de los protocolos permitidos para acceso administrativo en todas las interfaces.\",\n        \"steps\": [\n          \"Acceder a Network > Interfaces\",\n          \"Revisar cada interfaz\",\n          \"En Allow Access, desmarcar HTTP y Telnet\",\n          \"Asegurar que solo HTTPS esté habilitado donde corresponda\",\n          \"Guardar cambios\"\n        ],\n        \"fortigate_cli\": \"config system interface\\nedit <interface_name>\\nunset allowaccess http\\nunset allowaccess telnet\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1273,
+      "output_tokens": 1833,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 33429.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def audit():\n    def get_int(d, k):\n        if not isinstance(d, dict):\n            return None\n        v = d[k] if k in d else None\n        if isinstance(v, (int, float)):\n            return int(v)\n        if isinstance(v, str):\n            try:\n                return int(v)\n            except ValueError:\n                return None\n        return v\n\n    def get_str(d, k):\n        return d[k] if isinstance(d, dict) and k in d else None\n\n    def find_val(dict_list, field, value):\n        for d in dict_list:\n            if isinstance(d, dict) and d.get(field) == value:\n                return d\n        return None\n\n    def get_bool(d, k):\n        v = get_str(d, k)\n        if isinstance(v, str):\n            return v == \"enable\"\n        return v\n\n    # Control chk-0001\n    admin_list = fgt.get(\"admins\")\n    evidence = \"\"\n    if isinstance(admin_list, list):\n        todos_pass = True\n        for a in admin_list:\n            if isinstance(a, dict):\n                name = get_str(a, \"name\")\n                trusthosts = []\n                for i in range(1, 11):\n                    th = get_str(a, f\"trusthost{i}\")\n                    if th:\n                        trusthosts = trusthosts + [th]\n                    th6 = get_str(a, f\"ip6-trusthost{i}\")\n                    if th6:\n                        trusthosts = trusthosts + [th6]\n                if name:\n                    mal = False\n                    for th in trusthosts:\n                        if th == \"0.0.0.0 0.0.0.0\" or th == \":: 0\":\n                            mal = True\n                    if mal:\n                        evidence = evidence + f\"admin '{name}' tiene trusthost sin restricción; \"\n                        todos_pass = False\n        if todos_pass:\n            report.finding(\"chk-0001\", \"pass\", \"Todos los admins tienen trusted-hosts restringidos\", [\"admins\"])\n        else:\n            report.finding(\"chk-0001\", \"fail\", evidence, [\"admins\"])\n    else:\n        report.finding(\"chk-0001\", \"indeterminate\", \"No se pudieron obtener datos de admins\", [\"admins\"])\n\n    # Control chk-0002\n    pw_policy = fgt.get(\"password_policy\")\n    threshold = None\n    if isinstance(pw_policy, dict):\n        status = get_str(pw_policy, \"apply-to\")\n        if status and status == \"admin\":\n            # este campo no existe en el catalogo, se marca indeterminado\n            report.note(\"chk-0002\", \"password_policy no tiene campo de bloqueo tras intentos fallidos\")\n            report.finding(\"chk-0002\", \"indeterminate\", \"password_policy no tiene campo bloqueo tras intentos fallidos\", [\"admins\", \"password_policy\"])\n        else:\n            report.finding(\"chk-0002\", \"not_applicable\", \"La política de contraseña no aplica a administradores\", [\"admins\", \"password_policy\"])\n    else:\n        report.finding(\"chk-0002\", \"indeterminate\", \"No se pudieron obtener datos de password_policy\", [\"admins\", \"password_policy\"])\n\n    # Control chk-0003\n    if isinstance(pw_policy, dict):\n        status = get_str(pw_policy, \"apply-to\")\n        if status and status == \"admin\":\n            # campo inexistente, indeterminado\n            report.finding(\"chk-0003\", \"indeterminate\", \"password_policy no tiene campo duración de bloqueo\", [\"admins\", \"password_policy\"])\n        else:\n            report.finding(\"chk-0003\", \"not_applicable\", \"Política no aplica a administradores\", [\"admins\", \"password_policy\"])\n    else:\n        report.finding(\"chk-0003\", \"indeterminate\", \"No se pudieron obtener datos de password_policy\", [\"admins\", \"password_policy\"])\n\n    # Control chk-0004\n    global_data = fgt.get(\"system_global\")\n    admintimeout = None\n    if isinstance(global_data, dict):\n        admintimeout = get_int(global_data, \"admintimeout\")\n    admin_timeout_ok = False\n    if isinstance(admin_list, list):\n        for a in admin_list:\n            if isinstance(a, dict):\n                ao = get_int(a, \"admintimeout-override\")\n                if ao == 1:\n                    timeout = get_int(a, \"login-time\")\n                    if timeout is not None:\n                        admin_timeout_ok = admin_timeout_ok or timeout <= 600\n                else:\n                    admin_timeout_ok = admin_timeout_ok or (admintimeout is not None and admintimeout <= 600)\n    if admin_timeout_ok:\n        report.finding(\"chk-0004\", \"pass\", \"Timeout de sesión administrativa <= 10 min\", [\"system_global\", \"admins\"])\n    else:\n        report.finding(\"chk-0004\", \"fail\", \"Timeout de sesión administrativa > 10 min o no configurado\", [\"system_global\", \"admins\"])\n\n    # Control chk-0005\n    # verificar que admin-https-redirect esté habilitado\n    https_redirect = None\n    if isinstance(global_data, dict):\n        https_redirect = get_str(global_data, \"admin-https-redirect\")\n    if https_redirect == \"enable\":\n        report.finding(\"chk-0005\", \"pass\", \"HTTPS redirect habilitado en global\", [\"system_global\"])\n    else:\n        report.finding(\"chk-0005\", \"fail\", \"HTTPS redirect no habilitado en global\", [\"system_global\"])\n\n    # Control chk-0006\n    intf_list = fgt.get(\"interfaces\")\n    evidence_http = \"\"\n    if isinstance(intf_list, list):\n        for intf in intf_list:\n            if isinstance(intf, dict):\n                name = get_str(intf, \"name\")\n                allow = get_str(intf, \"allowaccess\")\n                if name and allow:\n                    if \"http\" in allow or \"telnet\" in allow:\n                        evidence_http = evidence_http + f\"{name} permite {allow}; \"\n        if evidence_http == \"\":\n            report.finding(\"chk-0006\", \"pass\", \"Ninguna interfaz permite HTTP/Telnet\", [\"interfaces\"])\n        else:\n            report.finding(\"chk-0006\", \"fail\", evidence_http, [\"interfaces\"])\n    else:\n        report.finding(\"chk-0006\", \"indeterminate\", \"No se pudieron obtener datos de interfaces\", [\"interfaces\"])\n\naudit()",
+      "input_tokens": 12284,
+      "output_tokens": 1516,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 43064.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 2,
+      "text": "def get_val(d, k):\n    return d[k] if isinstance(d, dict) and k in d else None\n\ndef get_int(d, k):\n    v = get_val(d, k)\n    if isinstance(v, (int, float)):\n        return int(v)\n    if isinstance(v, str):\n        if v.isdigit():\n            return int(v)\n        return None\n    return v\n\ndef get_bool(v):\n    return isinstance(v, str) and v == \"enable\"\n\ndef audit():\n    # Control chk-0001\n    admin_data = fgt.get(\"admins\")\n    if not isinstance(admin_data, list):\n        report.finding(\"chk-0001\", \"indeterminate\", \"No se pudieron obtener datos de admins\", [\"admins\"])\n        admin_list = []\n    else:\n        admin_list = admin_data\n    evidence = \"\"\n    todos_pass = True\n    for a in admin_list:\n        name = get_val(a, \"name\")\n        if not name:\n            continue\n        for i in range(1, 11):\n            th = get_val(a, f\"trusthost{i}\")\n            if th and (th == \"0.0.0.0 0.0.0.0\" or th == \":: 0\"):\n                evidence = evidence + f\"admin '{name}' tiene trusthost{i} sin restricción; \"\n                todos_pass = False\n            th6 = get_val(a, f\"ip6-trusthost{i}\")\n            if th6 and th6 == \":: 0\":\n                evidence = evidence + f\"admin '{name}' tiene ip6-trusthost{i} sin restricción; \"\n                todos_pass = False\n    if evidence == \"\":\n        report.finding(\"chk-0001\", \"pass\", \"Todos los admins tienen trusted-hosts restringidos\", [\"admins\"])\n    else:\n        report.finding(\"chk-0001\", \"fail\", evidence, [\"admins\"])\n\n    # Control chk-0002\n    pw_policy = fgt.get(\"password_policy\")\n    if not isinstance(pw_policy, dict):\n        report.finding(\"chk-0002\", \"indeterminate\", \"No se pudieron obtener datos de password_policy\", [\"admins\", \"password_policy\"])\n    else:\n        apply_to = get_val(pw_policy, \"apply-to\")\n        if apply_to != \"admin\":\n            report.finding(\"chk-0002\", \"not_applicable\", \"La política de contraseña no aplica a administradores\", [\"admins\", \"password_policy\"])\n        else:\n            report.finding(\"chk-0002\", \"indeterminate\", \"password_policy no tiene campo bloqueo tras intentos fallidos\", [\"admins\", \"password_policy\"])\n\n    # Control chk-0003\n    if not isinstance(pw_policy, dict):\n        report.finding(\"chk-0003\", \"indeterminate\", \"No se pudieron obtener datos de password_policy\", [\"admins\", \"password_policy\"])\n    else:\n        apply_to = get_val(pw_policy, \"apply-to\")\n        if apply_to != \"admin\":\n            report.finding(\"chk-0003\", \"not_applicable\", \"Política no aplica a administradores\", [\"admins\", \"password_policy\"])\n        else:\n            report.finding(\"chk-0003\", \"indeterminate\", \"password_policy no tiene campo duración de bloqueo\", [\"admins\", \"password_policy\"])\n\n    # Control chk-0004\n    global_data = fgt.get(\"system_global\")\n    if not isinstance(global_data, dict):\n        report.finding(\"chk-0004\", \"indeterminate\", \"No se pudieron obtener datos de system_global\", [\"system_global\", \"admins\"])\n        admin_timeout_ok = False\n    else:\n        admintimeout = get_int(global_data, \"admintimeout\")\n        admin_timeout_ok = False\n        for a in admin_list:\n            override = get_int(a, \"admintimeout-override\")\n            if override == 1:\n                login_time = get_int(a, \"login-time\")\n                if login_time is not None and login_time <= 600:\n                    admin_timeout_ok = True\n            else:\n                if admintimeout is not None and admintimeout <= 600:\n                    admin_timeout_ok = True\n        if admin_timeout_ok:\n            report.finding(\"chk-0004\", \"pass\", \"Timeout de sesión administrativa <= 10 min\", [\"system_global\", \"admins\"])\n        else:\n            report.finding(\"chk-0004\", \"fail\", \"Timeout de sesión administrativa > 10 min o no configurado\", [\"system_global\", \"admins\"])\n\n    # Control chk-0005\n    if not isinstance(global_data, dict):\n        report.finding(\"chk-0005\", \"indeterminate\", \"No se pudieron obtener datos de system_global\", [\"system_global\"])\n    else:\n        https_redirect = get_val(global_data, \"admin-https-redirect\")\n        if get_bool(https_redirect):\n            report.finding(\"chk-0005\", \"pass\", \"HTTPS redirect habilitado en global\", [\"system_global\"])\n        else:\n            report.finding(\"chk-0005\", \"fail\", \"HTTPS redirect no habilitado en global\", [\"system_global\"])\n\n    # Control chk-0006\n    intf_data = fgt.get(\"interfaces\")\n    if not isinstance(intf_data, list):\n        report.finding(\"chk-0006\", \"indeterminate\", \"No se pudieron obtener datos de interfaces\", [\"interfaces\"])\n    else:\n        evidence_http = \"\"\n        for intf in intf_data:\n            name = get_val(intf, \"name\")\n            allow = get_val(intf, \"allowaccess\")\n            if name and allow:\n                if \"http\" in allow or \"telnet\" in allow:\n                    evidence_http = evidence_http + f\"{name} permite {allow}; \"\n        if evidence_http == \"\":\n            report.finding(\"chk-0006\", \"pass\", \"Ninguna interfaz permite HTTP/Telnet\", [\"interfaces\"])\n        else:\n            report.finding(\"chk-0006\", \"fail\", evidence_http, [\"interfaces\"])\n\naudit()",
+      "input_tokens": 13902,
+      "output_tokens": 1407,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 35238.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 3,
+      "text": "def get_val(d, k):\n    return d[k] if isinstance(d, dict) and k in d else None\n\ndef get_int(d, k):\n    v = get_val(d, k)\n    if isinstance(v, (int, float)):\n        return int(v)\n    if isinstance(v, str):\n        digits = True\n        for c in v:\n            if c not in \"0123456789\":\n                digits = False\n                break\n        if digits:\n            return int(v)\n        return None\n    return v\n\ndef get_bool(v):\n    return isinstance(v, str) and v == \"enable\"\n\ndef audit():\n    admin_data = fgt.get(\"admins\")\n    if not isinstance(admin_data, list):\n        report.finding(\"chk-0001\", \"indeterminate\", \"No datos admins\", [\"admins\"])\n        admin_list = []\n    else:\n        admin_list = admin_data\n    evidence_0001 = \"\"\n    todos_pass = True\n    for a in admin_list:\n        name = get_val(a, \"name\")\n        if not name:\n            continue\n        for i in range(1, 11):\n            th = get_val(a, f\"trusthost{i}\")\n            if th and (th == \"0.0.0.0 0.0.0.0\" or th == \":: 0\"):\n                evidence_0001 = evidence_0001 + f\"admin '{name}' trusthost{i} sin restriccion; \"\n                todos_pass = False\n            th6 = get_val(a, f\"ip6-trusthost{i}\")\n            if th6 and th6 == \":: 0\":\n                evidence_0001 = evidence_0001 + f\"admin '{name}' ip6-trusthost{i} sin restriccion; \"\n                todos_pass = False\n    if evidence_0001 == \"\":\n        report.finding(\"chk-0001\", \"pass\", \"Todos admins tienen trusted-hosts restringidos\", [\"admins\"])\n    else:\n        report.finding(\"chk-0001\", \"fail\", evidence_0001, [\"admins\"])\n\n    pw_policy = fgt.get(\"password_policy\")\n    if not isinstance(pw_policy, dict):\n        report.finding(\"chk-0002\", \"indeterminate\", \"No datos password_policy\", [\"admins\", \"password_policy\"])\n    else:\n        apply_to = get_val(pw_policy, \"apply-to\")\n        if apply_to != \"admin\":\n            report.finding(\"chk-0002\", \"not_applicable\", \"Politica no aplica a admins\", [\"admins\", \"password_policy\"])\n        else:\n            report.finding(\"chk-0002\", \"indeterminate\", \"password_policy no tiene campo bloqueo tras intentos fallidos\", [\"admins\", \"password_policy\"])\n\n    if not isinstance(pw_policy, dict):\n        report.finding(\"chk-0003\", \"indeterminate\", \"No datos password_policy\", [\"admins\", \"password_policy\"])\n    else:\n        apply_to = get_val(pw_policy, \"apply-to\")\n        if apply_to != \"admin\":\n            report.finding(\"chk-0003\", \"not_applicable\", \"Politica no aplica a admins\", [\"admins\", \"password_policy\"])\n        else:\n            report.finding(\"chk-0003\", \"indeterminate\", \"password_policy no tiene campo duracion bloqueo\", [\"admins\", \"password_policy\"])\n\n    global_data = fgt.get(\"system_global\")\n    if not isinstance(global_data, dict):\n        report.finding(\"chk-0004\", \"indeterminate\", \"No datos system_global\", [\"system_global\", \"admins\"])\n        admintimeoutok = False\n    else:\n        admintimeout = get_int(global_data, \"admintimeout\")\n        admintimeoutok = False\n        for a in admin_list:\n            override = get_int(a, \"admintimeout-override\")\n            if override == 1:\n                login_time = get_int(a, \"login-time\")\n                if login_time is not None and login_time <= 600:\n                    admintimeoutok = True\n            else:\n                if admintimeout is not None and admintimeout <= 600:\n                    admintimeoutok = True\n        if admintimeoutok:\n            report.finding(\"chk-0004\", \"pass\", \"Timeout sesion administrativa <= 10 min\", [\"system_global\", \"admins\"])\n        else:\n            report.finding(\"chk-0004\", \"fail\", \"Timeout sesion administrativa > 10 min o no configurado\", [\"system_global\", \"admins\"])\n\n    if not isinstance(global_data, dict):\n        report.finding(\"chk-0005\", \"indeterminate\", \"No datos system_global\", [\"system_global\"])\n    else:\n        https_redirect = get_val(global_data, \"admin-https-redirect\")\n        if get_bool(https_redirect):\n            report.finding(\"chk-0005\", \"pass\", \"HTTPS redirect habilitado en global\", [\"system_global\"])\n        else:\n            report.finding(\"chk-0005\", \"fail\", \"HTTPS redirect no habilitado en global\", [\"system_global\"])\n\n    intf_data = fgt.get(\"interfaces\")\n    if not isinstance(intf_data, list):\n        report.finding(\"chk-0006\", \"indeterminate\", \"No datos interfaces\", [\"interfaces\"])\n    else:\n        evidence_0006 = \"\"\n        for intf in intf_data:\n            name = get_val(intf, \"name\")\n            allow = get_val(intf, \"allowaccess\")\n            if name and allow:\n                if \"http\" in allow or \"telnet\" in allow:\n                    evidence_0006 = evidence_0006 + f\"{name} permite {allow}; \"\n        if evidence_0006 == \"\":\n            report.finding(\"chk-0006\", \"pass\", \"Ninguna interfaz permite HTTP/Telnet\", [\"interfaces\"])\n        else:\n            report.finding(\"chk-0006\", \"fail\", evidence_0006, [\"interfaces\"])\n\naudit()",
+      "input_tokens": 13805,
+      "output_tokens": 1368,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 48178.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 45
+}

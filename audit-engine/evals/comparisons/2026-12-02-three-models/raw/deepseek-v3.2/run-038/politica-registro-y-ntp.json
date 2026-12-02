@@ -1,0 +1,213 @@
+{
+  "policy": "politica-registro-y-ntp",
+  "started_at": "2026-12-02T21:59:44+00:00",
+  "finished_at": "2026-12-02T22:01:10+00:00",
+  "model_id": "deepseek.v3.2",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-registro-y-ntp",
+    "status": "ok",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": false,
+    "attempts_used": 2,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 2,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": true,
+    "checks_count": 4,
+    "checks_in_range": true,
+    "check_recall": 0.5,
+    "expected_matched": [
+      "firewall-policy-logtraffic-all",
+      "ntp-sync-enabled",
+      "internal-dns-servers",
+      "hostname-prefix"
+    ],
+    "expected_missed": [
+      "centralized-logging",
+      "log-transport-encrypted",
+      "implicit-deny-logging",
+      "timezone-argentina"
+    ],
+    "endpoint_precision": 1.0,
+    "endpoint_refs_ok": 4,
+    "endpoint_refs_total": 4,
+    "remediation_coverage": 1.0,
+    "input_tokens": 26467,
+    "output_tokens": 2716,
+    "cache_read_tokens": 0,
+    "latency_ms": 86132.0,
+    "wall_ms": 86657.8,
+    "model_ids": [
+      "deepseek.v3.2"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Habilitar registro de todas las sesiones en políticas firewall",
+        "endpoints": [
+          "firewall_policies"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Configurar servidores DNS internos exclusivamente",
+        "endpoints": [
+          "dns"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Configurar nombre de host según convención institucional",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Configurar servidores NTP institucionales",
+        "endpoints": [
+          "ntp"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T22:00:04.428Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 1315,
+      "output_tokens": 1118,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 20167.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T22:00:41.448Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 12117,
+      "output_tokens": 793,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 36850.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T22:00:41.451Z",
+      "attempt": 1,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 3,
+      "errors": [
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 26,
+          "col": 16
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 29,
+          "col": 16
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 41,
+          "col": 13
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T22:01:10.736Z",
+      "stage": "reduce",
+      "attempt": 2,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 13035,
+      "output_tokens": 805,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 29115.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "field_catalog_check",
+      "ts": "2026-12-02T22:01:10.740Z",
+      "attempt": 2,
+      "fortios_version": "v7.6.8",
+      "unknown_field_references": 0,
+      "references": []
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T22:01:10.740Z",
+      "success": true,
+      "attempts_used": 2,
+      "failure_kinds_per_attempt": [
+        [
+          "allowlist"
+        ]
+      ],
+      "reduce_calls": 2,
+      "first_valid_attempt": 2,
+      "unknown_field_references": 0
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Habilitar registro de todas las sesiones en políticas firewall\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"Toda política de firewall debe tener habilitado el registro de tráfico para todas las sesiones (registro de sesiones permitidas y denegadas), no solo para las violaciones de seguridad.\"\n      },\n      \"endpoints\": [\"firewall_policies\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que todas las políticas firewall tengan habilitado el logging de tráfico para permitir trazabilidad completa de sesiones\",\n      \"remediation\": {\n        \"summary\": \"Habilitar el registro de sesiones en las políticas firewall que no lo tengan configurado\",\n        \"steps\": [\"Acceder a Security Fabric > Policy & Objects > IPv4 Policy\", \"Para cada política, editar y en la sección 'Logging Options' seleccionar 'All Sessions'\"],\n        \"fortigate_cli\": \"config firewall policy\\n  edit <policy-id>\\n    set logtraffic all\\n  next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Configurar servidores DNS internos exclusivamente\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El firewall debe utilizar exclusivamente los servidores DNS internos de la organización, ubicados en el rango 10.0.0.0/8, como servidores DNS primario y secundario.\"\n      },\n      \"endpoints\": [\"dns\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que solo se utilicen servidores DNS internos del rango 10.0.0.0/8, sin DNS públicos de terceros\",\n      \"remediation\": {\n        \"summary\": \"Configurar solo servidores DNS internos del rango 10.0.0.0/8 como primario y secundario\",\n        \"steps\": [\"Acceder a System > Network > DNS\", \"Configurar servidores DNS válidos dentro del rango 10.0.0.0/8\", \"Eliminar cualquier servidor DNS público\"],\n        \"fortigate_cli\": \"config system dns\\n  set primary <dns-server-1>\\n  set secondary <dns-server-2>\\nend\"\n      }\n    },\n    {\n      \"title\": \"Configurar nombre de host según convención institucional\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El nombre de host del firewall debe seguir la convención institucional y comenzar con el prefijo FGT-.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"low\",\n      \"intent\": \"Verificar que el hostname del firewall cumpla con la convención estándar iniciando con 'FGT-'\",\n      \"remediation\": {\n        \"summary\": \"Modificar el nombre de host del firewall para que comience con 'FGT-'\",\n        \"steps\": [\"Acceder a System > Settings\", \"En 'Host Name' ingresar un nombre que comience con 'FGT-', por ejemplo 'FGT-PERIMETRO'\"],\n        \"fortigate_cli\": \"config system global\\n  set hostname FGT-<nombre-dispositivo>\\nend\"\n      }\n    },\n    {\n      \"title\": \"Configurar servidores NTP institucionales\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El firewall debe sincronizar su reloj mediante NTP contra los servidores de hora institucionales.\"\n      },\n      \"endpoints\": [\"ntp\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el firewall esté configurado para sincronizar hora contra servidores NTP institucionales\",\n      \"remediation\": {\n        \"summary\": \"Configurar servidores NTP institucionales como fuentes de sincronización horaria\",\n        \"steps\": [\"Acceder a System > Settings\", \"En la sección 'Date & Time' habilitar NTP\", \"Configurar los servidores NTP institucionales\"],\n        \"fortigate_cli\": \"config system ntp\\n  set ntpsync enable\\n  config ntpserver\\n    edit 1\\n      set server <ntp-server-1>\\n    next\\n  end\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1315,
+      "output_tokens": 1118,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 20167.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def check_chk_0001():\n    policies = fgt.get(\"firewall_policies\")\n    if \"logtraffic\" not in policies[0] if policies else None:\n        report.finding(\"chk-0001\", \"indeterminate\", \"Campo logtraffic no encontrado en firewall_policies\")\n        return\n    passes = True\n    used = []\n    for pol in policies:\n        used = used + [\"firewall_policies\"]\n        log = pol[\"logtraffic\"] if \"logtraffic\" in pol else None\n        if log != \"enable\":\n            passes = False\n    evidence = \"Políticas con log deshabilitado: \" + str(not passes)\n    status = \"pass\" if passes else \"fail\"\n    report.finding(\"chk-0001\", status, evidence, [\"firewall_policies\"])\n\ndef check_chk_0002():\n    dns = fgt.get(\"dns\")\n    if \"primary\" not in dns or \"secondary\" not in dns:\n        report.finding(\"chk-0002\", \"indeterminate\", \"Campos primary o secondary no encontrados en dns\")\n        return\n    primary = dns[\"primary\"]\n    secondary = dns[\"secondary\"]\n    passes = True\n    if primary:\n        if not (primary.startswith(\"10.\") and len(primary) >= 3):\n            passes = False\n    if secondary:\n        if not (secondary.startswith(\"10.\") and len(secondary) >= 3):\n            passes = False\n    evidence = \"Primary: \" + str(primary) + \", Secondary: \" + str(secondary)\n    status = \"pass\" if passes else \"fail\"\n    report.finding(\"chk-0002\", status, evidence, [\"dns\"])\n\ndef check_chk_0003():\n    global_config = fgt.get(\"system_global\")\n    if \"hostname\" not in global_config:\n        report.finding(\"chk-0003\", \"indeterminate\", \"Campo hostname no encontrado en system_global\")\n        return\n    hostname = global_config[\"hostname\"]\n    passes = hostname.startswith(\"FGT-\") if hostname else False\n    evidence = \"Hostname: \" + str(hostname)\n    status = \"pass\" if passes else \"fail\"\n    report.finding(\"chk-0003\", status, evidence, [\"system_global\"])\n\ndef check_chk_0004():\n    ntp = fgt.get(\"ntp\")\n    if \"ntpserver\" not in ntp:\n        report.finding(\"chk-0004\", \"indeterminate\", \"Campo ntpserver no encontrado en ntp\")\n        return\n    servers = ntp[\"ntpserver\"]\n    if not isinstance(servers, list):\n        report.finding(\"chk-0004\", \"indeterminate\", \"ntpserver no es una lista\")\n        return\n    passes = False\n    used = []\n    for srv in servers:\n        used = used + [\"ntp\"]\n        server = srv[\"server\"] if \"server\" in srv else None\n        if server:\n            if \"int\" in server or \"institucional\" in server:\n                passes = True\n    evidence = \"Servidores NTP institucionales encontrados: \" + str(passes)\n    status = \"pass\" if passes else \"fail\"\n    report.finding(\"chk-0004\", status, evidence, [\"ntp\"])\n\ndef main():\n    check_chk_0001()\n    check_chk_0002()\n    check_chk_0003()\n    check_chk_0004()\n\nmain()",
+      "input_tokens": 12117,
+      "output_tokens": 793,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 36850.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 2,
+      "text": "def check_chk_0001():\n    policies = fgt.get(\"firewall_policies\")\n    if not policies:\n        report.finding(\"chk-0001\", \"indeterminate\", \"No hay políticas firewall\")\n        return\n    first = policies[0]\n    if \"logtraffic\" not in first:\n        report.finding(\"chk-0001\", \"indeterminate\", \"Campo logtraffic no encontrado\")\n        return\n    passes = True\n    for pol in policies:\n        log = pol[\"logtraffic\"] if \"logtraffic\" in pol else None\n        if log != \"enable\":\n            passes = False\n    evidence = \"Log deshabilitado en alguna política: \" + str(not passes)\n    status = \"pass\" if passes else \"fail\"\n    report.finding(\"chk-0001\", status, evidence, [\"firewall_policies\"])\n\ndef check_chk_0002():\n    dns = fgt.get(\"dns\")\n    if \"primary\" not in dns or \"secondary\" not in dns:\n        report.finding(\"chk-0002\", \"indeterminate\", \"Campos primary o secondary no encontrados\")\n        return\n    primary = dns[\"primary\"] if \"primary\" in dns else None\n    secondary = dns[\"secondary\"] if \"secondary\" in dns else None\n    passes = True\n    if primary:\n        if not (len(primary) >= 3 and primary[0:3] == \"10.\"):\n            passes = False\n    if secondary:\n        if not (len(secondary) >= 3 and secondary[0:3] == \"10.\"):\n            passes = False\n    evidence = \"Primary: \" + str(primary) + \", Secondary: \" + str(secondary)\n    status = \"pass\" if passes else \"fail\"\n    report.finding(\"chk-0002\", status, evidence, [\"dns\"])\n\ndef check_chk_0003():\n    global_config = fgt.get(\"system_global\")\n    if \"hostname\" not in global_config:\n        report.finding(\"chk-0003\", \"indeterminate\", \"Campo hostname no encontrado\")\n        return\n    hostname = global_config[\"hostname\"]\n    passes = hostname and hostname[0:4] == \"FGT-\"\n    evidence = \"Hostname: \" + str(hostname)\n    status = \"pass\" if passes else \"fail\"\n    report.finding(\"chk-0003\", status, evidence, [\"system_global\"])\n\ndef check_chk_0004():\n    ntp = fgt.get(\"ntp\")\n    if \"ntpserver\" not in ntp:\n        report.finding(\"chk-0004\", \"indeterminate\", \"Campo ntpserver no encontrado\")\n        return\n    servers = ntp[\"ntpserver\"]\n    if not isinstance(servers, list):\n        report.finding(\"chk-0004\", \"indeterminate\", \"ntpserver no es una lista\")\n        return\n    passes = False\n    for srv in servers:\n        server = srv[\"server\"] if \"server\" in srv else None\n        if server and (\"int\" in server or \"institucional\" in server):\n            passes = True\n    evidence = \"Servidores NTP institucionales encontrados: \" + str(passes)\n    status = \"pass\" if passes else \"fail\"\n    report.finding(\"chk-0004\", status, evidence, [\"ntp\"])\n\ndef main():\n    check_chk_0001()\n    check_chk_0002()\n    check_chk_0003()\n    check_chk_0004()\n\nmain()",
+      "input_tokens": 13035,
+      "output_tokens": 805,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 29115.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 38
+}

@@ -1,0 +1,170 @@
+{
+  "policy": "politica-acceso-administrativo",
+  "started_at": "2026-12-02T21:31:19+00:00",
+  "finished_at": "2026-12-02T21:31:42+00:00",
+  "model_id": "us.anthropic.claude-sonnet-4-6",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-acceso-administrativo",
+    "status": "ok",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": true,
+    "attempts_used": 1,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 1,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": true,
+    "checks_count": 7,
+    "checks_in_range": true,
+    "check_recall": 0.8,
+    "expected_matched": [
+      "trusted-hosts",
+      "lockout-threshold",
+      "lockout-duration",
+      "admin-idle-timeout"
+    ],
+    "expected_missed": [
+      "https-only-management"
+    ],
+    "endpoint_precision": 1.0,
+    "endpoint_refs_ok": 7,
+    "endpoint_refs_total": 7,
+    "remediation_coverage": 1.0,
+    "input_tokens": 2318,
+    "output_tokens": 4416,
+    "cache_read_tokens": 13083,
+    "latency_ms": 22856.0,
+    "wall_ms": 23203.4,
+    "model_ids": [
+      "us.anthropic.claude-sonnet-4-6"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Hosts de confianza configurados en todas las cuentas de administrador",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Ninguna cuenta de administrador con trusted host 0.0.0.0/0",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Bloqueo de cuenta tras máximo 3 intentos fallidos de autenticación",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Duración del bloqueo por intentos fallidos mínimo 300 segundos",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0005",
+        "title": "Tiempo de inactividad de sesión administrativa máximo 10 minutos",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0006",
+        "title": "Acceso administrativo HTTP deshabilitado en todas las interfaces",
+        "endpoints": [
+          "interfaces"
+        ]
+      },
+      {
+        "check_id": "chk-0007",
+        "title": "Acceso administrativo Telnet deshabilitado en todas las interfaces",
+        "endpoints": [
+          "interfaces"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:31:31.841Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "input_tokens": 1399,
+      "output_tokens": 2343,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 12557.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:31:42.308Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "input_tokens": 919,
+      "output_tokens": 2073,
+      "cache_read_tokens": 13083,
+      "cache_write_tokens": 0,
+      "latency_ms": 10299.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "field_catalog_check",
+      "ts": "2026-12-02T21:31:42.319Z",
+      "attempt": 1,
+      "fortios_version": "v7.6.8",
+      "unknown_field_references": 0,
+      "references": []
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:31:42.320Z",
+      "success": true,
+      "attempts_used": 1,
+      "failure_kinds_per_attempt": [],
+      "reduce_calls": 1,
+      "first_valid_attempt": 1,
+      "unknown_field_references": 0
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Hosts de confianza configurados en todas las cuentas de administrador\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"Toda cuenta de administrador debe tener configurados hosts de confianza (trusted hosts) que restrinjan el origen de las sesiones de administración a las redes de gestión autorizadas.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"critical\",\n      \"intent\": \"Verificar que cada cuenta de administrador tiene al menos un trusted host configurado con una red específica (distinta de 0.0.0.0/0).\",\n      \"remediation\": {\n        \"summary\": \"Configurar trusted hosts específicos en cada cuenta de administrador que no los tenga definidos o que los tenga en 0.0.0.0/0.\",\n        \"steps\": [\n          \"Ir a System > Administrators en la GUI de FortiGate.\",\n          \"Editar cada cuenta de administrador.\",\n          \"En el campo 'Trusted Hosts', ingresar las redes de gestión autorizadas (ej. 192.168.1.0/24).\",\n          \"Eliminar o reemplazar cualquier entrada 0.0.0.0/0.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system admin\\n    edit <admin_name>\\n        set trusthost1 <red_de_gestion> <mascara>\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Ninguna cuenta de administrador con trusted host 0.0.0.0/0\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"No se permiten cuentas de administrador sin restricción de origen, es decir, con hosts de confianza equivalentes a 0.0.0.0/0.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"critical\",\n      \"intent\": \"Verificar que ninguna cuenta de administrador tiene configurado 0.0.0.0/0 como trusted host, lo que permitiría acceso desde cualquier origen.\",\n      \"remediation\": {\n        \"summary\": \"Reemplazar el trusted host 0.0.0.0/0 por las redes de gestión autorizadas en todas las cuentas afectadas.\",\n        \"steps\": [\n          \"Ir a System > Administrators en la GUI de FortiGate.\",\n          \"Identificar las cuentas con trusted host 0.0.0.0/0.\",\n          \"Editar cada cuenta afectada y reemplazar 0.0.0.0/0 por las subredes de gestión permitidas.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system admin\\n    edit <admin_name>\\n        set trusthost1 <red_de_gestion> <mascara>\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Bloqueo de cuenta tras máximo 3 intentos fallidos de autenticación\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"Tras un máximo de tres (3) intentos fallidos consecutivos de autenticación, la cuenta de administrador debe bloquearse automáticamente.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el parámetro de intentos fallidos antes del bloqueo (admin-lockout-threshold) está configurado en 3 o menos.\",\n      \"remediation\": {\n        \"summary\": \"Configurar admin-lockout-threshold a 3 en la configuración global del sistema.\",\n        \"steps\": [\n          \"Acceder a la CLI de FortiGate.\",\n          \"Ejecutar el comando de configuración para establecer el umbral de bloqueo en 3.\"\n        ],\n        \"fortigate_cli\": \"config system global\\n    set admin-lockout-threshold 3\\nend\"\n      }\n    },\n    {\n      \"title\": \"Duración del bloqueo por intentos fallidos mínimo 300 segundos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"La duración del bloqueo por intentos fallidos no debe ser inferior a trescientos (300) segundos.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el parámetro admin-lockout-duration está configurado en 300 segundos o más.\",\n      \"remediation\": {\n        \"summary\": \"Configurar admin-lockout-duration a un valor igual o superior a 300 segundos en la configuración global.\",\n        \"steps\": [\n          \"Acceder a la CLI de FortiGate.\",\n          \"Ejecutar el comando de configuración para establecer la duración de bloqueo en al menos 300 segundos.\"\n        ],\n        \"fortigate_cli\": \"config system global\\n    set admin-lockout-duration 300\\nend\"\n      }\n    },\n    {\n      \"title\": \"Tiempo de inactividad de sesión administrativa máximo 10 minutos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"Las sesiones administrativas deben cerrarse automáticamente tras un máximo de diez (10) minutos de inactividad.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el timeout de inactividad administrativo (admintimeout) está configurado en 10 minutos o menos, y que no está deshabilitado.\",\n      \"remediation\": {\n        \"summary\": \"Establecer admintimeout a 10 minutos o menos en la configuración global del sistema.\",\n        \"steps\": [\n          \"Acceder a la CLI de FortiGate.\",\n          \"Verificar el valor actual de admintimeout con 'get system global'.\",\n          \"Configurar el valor a 10 si es superior.\"\n        ],\n        \"fortigate_cli\": \"config system global\\n    set admintimeout 10\\nend\"\n      }\n    },\n    {\n      \"title\": \"Acceso administrativo HTTP deshabilitado en todas las interfaces\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"Ninguna interfaz de red debe permitir administración mediante HTTP ni Telnet.\"\n      },\n      \"endpoints\": [\"interfaces\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que ninguna interfaz de red tiene habilitado el acceso administrativo por HTTP (ni por Telnet).\",\n      \"remediation\": {\n        \"summary\": \"Deshabilitar HTTP y Telnet como protocolos de acceso administrativo en todas las interfaces de red.\",\n        \"steps\": [\n          \"Ir a Network > Interfaces en la GUI de FortiGate.\",\n          \"Editar cada interfaz y en la sección 'Administrative Access' desmarcar HTTP y Telnet.\",\n          \"Guardar los cambios en cada interfaz.\"\n        ],\n        \"fortigate_cli\": \"config system interface\\n    edit <interface_name>\\n        set allowaccess https ssh\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Acceso administrativo Telnet deshabilitado en todas las interfaces\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"Ninguna interfaz de red debe permitir administración mediante HTTP ni Telnet.\"\n      },\n      \"endpoints\": [\"interfaces\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que ninguna interfaz de red tiene habilitado el acceso administrativo por Telnet.\",\n      \"remediation\": {\n        \"summary\": \"Deshabilitar Telnet como protocolo de acceso administrativo en todas las interfaces de red donde esté habilitado.\",\n        \"steps\": [\n          \"Ir a Network > Interfaces en la GUI de FortiGate.\",\n          \"Editar cada interfaz y en la sección 'Administrative Access' desmarcar Telnet.\",\n          \"Guardar los cambios en cada interfaz.\"\n        ],\n        \"fortigate_cli\": \"config system interface\\n    edit <interface_name>\\n        set allowaccess https ssh\\n    next\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1399,
+      "output_tokens": 2343,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 12557.0,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "admins_data = fgt.get(\"admins\")\nsystem_global_data = fgt.get(\"system_global\")\ninterfaces_data = fgt.get(\"interfaces\")\n\ndef check_trusted_hosts(admin):\n    trusthosts = [\n        admin[\"trusthost1\"] if \"trusthost1\" in admin else \"0.0.0.0 0.0.0.0\",\n        admin[\"trusthost2\"] if \"trusthost2\" in admin else \"0.0.0.0 0.0.0.0\",\n        admin[\"trusthost3\"] if \"trusthost3\" in admin else \"0.0.0.0 0.0.0.0\",\n        admin[\"trusthost4\"] if \"trusthost4\" in admin else \"0.0.0.0 0.0.0.0\",\n        admin[\"trusthost5\"] if \"trusthost5\" in admin else \"0.0.0.0 0.0.0.0\",\n        admin[\"trusthost6\"] if \"trusthost6\" in admin else \"0.0.0.0 0.0.0.0\",\n        admin[\"trusthost7\"] if \"trusthost7\" in admin else \"0.0.0.0 0.0.0.0\",\n        admin[\"trusthost8\"] if \"trusthost8\" in admin else \"0.0.0.0 0.0.0.0\",\n        admin[\"trusthost9\"] if \"trusthost9\" in admin else \"0.0.0.0 0.0.0.0\",\n        admin[\"trusthost10\"] if \"trusthost10\" in admin else \"0.0.0.0 0.0.0.0\",\n    ]\n    return trusthosts\n\ndef is_any_host(th):\n    return th == \"0.0.0.0 0.0.0.0\" or th == \"0.0.0.0/0\" or th == \"0.0.0.0 0.0.0.0/0\"\n\ndef has_specific_host(trusthosts):\n    for th in trusthosts:\n        if not is_any_host(th):\n            return True\n    return False\n\ndef all_are_any(trusthosts):\n    return all(is_any_host(th) for th in trusthosts)\n\nadmins_without_specific = []\nfor admin in admins_data:\n    name = admin[\"name\"] if \"name\" in admin else \"unknown\"\n    ths = check_trusted_hosts(admin)\n    non_any = [th for th in ths if not is_any_host(th)]\n    if len(non_any) == 0:\n        admins_without_specific = admins_without_specific + [name]\n\nif len(admins_without_specific) == 0:\n    report.finding(\n        \"chk-0001\",\n        \"pass\",\n        \"Todos los administradores tienen al menos un trusted host especifico configurado.\",\n        endpoints_used=[\"admins\"]\n    )\nelse:\n    ev = \"Administradores sin trusted host especifico: \" + str(admins_without_specific)\n    report.finding(\n        \"chk-0001\",\n        \"fail\",\n        ev,\n        endpoints_used=[\"admins\"]\n    )\n\nadmins_with_any = []\nfor admin in admins_data:\n    name = admin[\"name\"] if \"name\" in admin else \"unknown\"\n    ths = check_trusted_hosts(admin)\n    for th in ths:\n        if is_any_host(th):\n            admins_with_any = admins_with_any + [name]\n            break\n\nif len(admins_with_any) == 0:\n    report.finding(\n        \"chk-0002\",\n        \"pass\",\n        \"Ningun administrador tiene 0.0.0.0/0 configurado como trusted host.\",\n        endpoints_used=[\"admins\"]\n    )\nelse:\n    ev = \"Administradores con trusted host 0.0.0.0/0: \" + str(admins_with_any)\n    report.finding(\n        \"chk-0002\",\n        \"fail\",\n        ev,\n        endpoints_used=[\"admins\"]\n    )\n\nlockout_threshold = system_global_data[\"admin-lockout-threshold\"] if \"admin-lockout-threshold\" in system_global_data else None\n\nif lockout_threshold is None:\n    report.finding(\n        \"chk-0003\",\n        \"indeterminate\",\n        \"No se encontro el campo admin-lockout-threshold en system_global.\",\n        endpoints_used=[\"system_global\"]\n    )\nelse:\n    threshold_val = int(lockout_threshold)\n    ev = \"admin-lockout-threshold = \" + str(threshold_val)\n    status = \"pass\" if threshold_val <= 3 else \"fail\"\n    report.finding(\n        \"chk-0003\",\n        status,\n        ev,\n        endpoints_used=[\"system_global\"]\n    )\n\nlockout_duration = system_global_data[\"admin-lockout-duration\"] if \"admin-lockout-duration\" in system_global_data else None\n\nif lockout_duration is None:\n    report.finding(\n        \"chk-0004\",\n        \"indeterminate\",\n        \"No se encontro el campo admin-lockout-duration en system_global.\",\n        endpoints_used=[\"system_global\"]\n    )\nelse:\n    duration_val = int(lockout_duration)\n    ev = \"admin-lockout-duration = \" + str(duration_val) + \" segundos\"\n    status = \"pass\" if duration_val >= 300 else \"fail\"\n    report.finding(\n        \"chk-0004\",\n        status,\n        ev,\n        endpoints_used=[\"system_global\"]\n    )\n\nadmintimeout = system_global_data[\"admintimeout\"] if \"admintimeout\" in system_global_data else None\n\nif admintimeout is None:\n    report.finding(\n        \"chk-0005\",\n        \"indeterminate\",\n        \"No se encontro el campo admintimeout en system_global.\",\n        endpoints_used=[\"system_global\"]\n    )\nelse:\n    timeout_val = int(admintimeout)\n    ev = \"admintimeout = \" + str(timeout_val) + \" minutos\"\n    status = \"pass\" if (timeout_val >= 1 and timeout_val <= 10) else \"fail\"\n    report.finding(\n        \"chk-0005\",\n        status,\n        ev,\n        endpoints_used=[\"system_global\"]\n    )\n\nifaces_with_http = []\nfor iface in interfaces_data:\n    name = iface[\"name\"] if \"name\" in iface else \"unknown\"\n    allowaccess = iface[\"allowaccess\"] if \"allowaccess\" in iface else \"\"\n    if \"http\" in str(allowaccess):\n        ifaces_with_http = ifaces_with_http + [name]\n\nif len(ifaces_with_http) == 0:\n    report.finding(\n        \"chk-0006\",\n        \"pass\",\n        \"Ninguna interfaz tiene acceso administrativo HTTP habilitado.\",\n        endpoints_used=[\"interfaces\"]\n    )\nelse:\n    ev = \"Interfaces con HTTP habilitado: \" + str(ifaces_with_http)\n    report.finding(\n        \"chk-0006\",\n        \"fail\",\n        ev,\n        endpoints_used=[\"interfaces\"]\n    )\n\nifaces_with_telnet = []\nfor iface in interfaces_data:\n    name = iface[\"name\"] if \"name\" in iface else \"unknown\"\n    allowaccess = iface[\"allowaccess\"] if \"allowaccess\" in iface else \"\"\n    if \"telnet\" in str(allowaccess):\n        ifaces_with_telnet = ifaces_with_telnet + [name]\n\nif len(ifaces_with_telnet) == 0:\n    report.finding(\n        \"chk-0007\",\n        \"pass\",\n        \"Ninguna interfaz tiene acceso administrativo Telnet habilitado.\",\n        endpoints_used=[\"interfaces\"]\n    )\nelse:\n    ev = \"Interfaces con Telnet habilitado: \" + str(ifaces_with_telnet)\n    report.finding(\n        \"chk-0007\",\n        \"fail\",\n        ev,\n        endpoints_used=[\"interfaces\"]\n    )",
+      "input_tokens": 919,
+      "output_tokens": 2073,
+      "cache_read_tokens": 13083,
+      "cache_write_tokens": 0,
+      "latency_ms": 10299.0,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 37
+}

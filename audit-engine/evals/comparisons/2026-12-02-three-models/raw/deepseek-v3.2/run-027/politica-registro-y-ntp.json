@@ -1,0 +1,260 @@
+{
+  "policy": "politica-registro-y-ntp",
+  "started_at": "2026-12-02T21:42:44+00:00",
+  "finished_at": "2026-12-02T21:45:38+00:00",
+  "model_id": "deepseek.v3.2",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-registro-y-ntp",
+    "status": "ok",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": false,
+    "attempts_used": 3,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 3,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": true,
+    "checks_count": 5,
+    "checks_in_range": true,
+    "check_recall": 0.625,
+    "expected_matched": [
+      "centralized-logging",
+      "ntp-sync-enabled",
+      "timezone-argentina",
+      "internal-dns-servers",
+      "hostname-prefix"
+    ],
+    "expected_missed": [
+      "log-transport-encrypted",
+      "firewall-policy-logtraffic-all",
+      "implicit-deny-logging"
+    ],
+    "endpoint_precision": 1.0,
+    "endpoint_refs_ok": 6,
+    "endpoint_refs_total": 6,
+    "remediation_coverage": 1.0,
+    "input_tokens": 41534,
+    "output_tokens": 6204,
+    "cache_read_tokens": 0,
+    "latency_ms": 173125.0,
+    "wall_ms": 173915.4,
+    "model_ids": [
+      "deepseek.v3.2"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Registro de logs centralizado a servidor syslog/FAZ",
+        "endpoints": [
+          "log_syslogd",
+          "log_fortianalyzer"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Uso de NTP con servidores institucionales",
+        "endpoints": [
+          "ntp"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Configuración de zona horaria Argentina",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Uso exclusivo de DNS internos (rango 10.0.0.0/8)",
+        "endpoints": [
+          "dns"
+        ]
+      },
+      {
+        "check_id": "chk-0005",
+        "title": "Prefijo de hostname obligatorio FGT-",
+        "endpoints": [
+          "system_global"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:43:28.098Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 1315,
+      "output_tokens": 1444,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 43543.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:44:18.216Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 12263,
+      "output_tokens": 1569,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 49931.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:44:18.219Z",
+      "attempt": 1,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 2,
+      "errors": [
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 118,
+          "col": 9
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 134,
+          "col": 34
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:44:57.076Z",
+      "stage": "reduce",
+      "attempt": 2,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 13969,
+      "output_tokens": 1572,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 38630.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:44:57.082Z",
+      "attempt": 2,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 1,
+      "errors": [
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 137,
+          "col": 11
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:45:38.285Z",
+      "stage": "reduce",
+      "attempt": 3,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 13987,
+      "output_tokens": 1619,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 41021.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "field_catalog_check",
+      "ts": "2026-12-02T21:45:38.294Z",
+      "attempt": 3,
+      "fortios_version": "v7.6.8",
+      "unknown_field_references": 0,
+      "references": []
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:45:38.294Z",
+      "success": true,
+      "attempts_used": 3,
+      "failure_kinds_per_attempt": [
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ]
+      ],
+      "reduce_calls": 3,
+      "first_valid_attempt": 3,
+      "unknown_field_references": 0
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Registro de logs centralizado a servidor syslog/FAZ\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"2.1 El firewall debe enviar todos sus registros de eventos y de tráfico a la plataforma de registro centralizado de la organización (FortiAnalyzer o servidor syslog institucional).\"\n      },\n      \"endpoints\": [\"log_syslogd\", \"log_fortianalyzer\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el dispositivo esté enviando logs de eventos y tráfico a un servidor centralizado (Syslog o FortiAnalyzer) como exige la política.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el envío de logs de sistema y tráfico a la plataforma de registro centralizado.\",\n        \"steps\": [\"En CLI: `config log syslogd setting` y habilitar, configurar servidor y puerto.\", \"O bien en GUI: System > Log Settings > Log Access.\"],\n        \"fortigate_cli\": \"config log syslogd setting\\n    set status enable\\n    set server \\\"IP_DEL_SERVIDOR\\\"\\n    set port 514\\nend\"\n      }\n    },\n    {\n      \"title\": \"Uso de NTP con servidores institucionales\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"4.1 El firewall debe sincronizar su reloj mediante NTP contra los servidores de hora institucionales.\"\n      },\n      \"endpoints\": [\"ntp\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el dispositivo esté configurado para sincronizar la hora usando NTP con los servidores institucionales.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el servicio NTP con los servidores de hora institucionales.\",\n        \"steps\": [\"En GUI: System > Settings > NTP\", \"En CLI: `config system ntp` y configurar servidores.\"],\n        \"fortigate_cli\": \"config system ntp\\n    set ntpsync enable\\n    set server-mode disable\\n    config ntpserver\\n        edit 0\\n            set server \\\"IP_SERVIDOR_NTP\\\"\\n        next\\n    end\\nend\"\n      }\n    },\n    {\n      \"title\": \"Configuración de zona horaria Argentina\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"4.2 La zona horaria configurada en el equipo debe corresponder a la zona horaria de Argentina (America/Argentina/Buenos_Aires), de modo que las marcas de tiempo de los registros sean comparables con el resto de la infraestructura.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"low\",\n      \"intent\": \"Verificar que la zona horaria del dispositivo esté configurada como America/Argentina/Buenos_Aires para mantener consistencia en las marcas de tiempo de los logs.\",\n      \"remediation\": {\n        \"summary\": \"Ajustar la zona horaria del sistema a America/Argentina/Buenos_Aires.\",\n        \"steps\": [\"En GUI: System > Settings\", \"En CLI: `config system global` y establecer la opción `timezone`.\"],\n        \"fortigate_cli\": \"config system global\\n    set timezone 56\\nend\"\n      }\n    },\n    {\n      \"title\": \"Uso exclusivo de DNS internos (rango 10.0.0.0/8)\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"5.1 El firewall debe utilizar exclusivamente los servidores DNS internos de la organización, ubicados en el rango 10.0.0.0/8, como servidores DNS primario y secundario.\"\n      },\n      \"endpoints\": [\"dns\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que los servidores DNS configurados pertenecen al rango interno 10.0.0.0/8, como exige la política, y que no hay DNS públicos configurados.\",\n      \"remediation\": {\n        \"summary\": \"Configurar los servidores DNS del sistema para que usen exclusivamente direcciones IP internas en el rango 10.0.0.0/8.\",\n        \"steps\": [\"En GUI: System > Network > DNS\", \"En CLI: `config system dns` y configurar los servidores DNS.\"],\n        \"fortigate_cli\": \"config system dns\\n    set primary 10.X.X.X\\n    set secondary 10.X.X.X\\nend\"\n      }\n    },\n    {\n      \"title\": \"Prefijo de hostname obligatorio FGT-\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"6.1 El nombre de host del firewall debe seguir la convención institucional y comenzar con el prefijo FGT-.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"low\",\n      \"intent\": \"Verificar que el nombre de host del equipo comience con el prefijo 'FGT-' como especifica la política de identificación.\",\n      \"remediation\": {\n        \"summary\": \"Cambiar el nombre de host del sistema para que comience con el prefijo 'FGT-'.\",\n        \"steps\": [\"En GUI: System > Settings\", \"En CLI: `config system global` y modificar el campo `hostname`.\"],\n        \"fortigate_cli\": \"config system global\\n    set hostname FGT-NombreHOST\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1315,
+      "output_tokens": 1444,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 43543.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def audit_chk_0001():\n    ev = \"\"\n    endpoints_used = []\n    status_main = \"not_applicable\"\n    log_syslogd = fgt.get(\"log_syslogd\")\n    endpoints_used = endpoints_used + [\"log_syslogd\"]\n    if \"server\" in log_syslogd:\n        syslog_server = log_syslogd[\"server\"]\n        if syslog_server == \"\":\n            ev = \"Syslog server vacio\"\n        else:\n            ev = \"Syslog server: \" + str(syslog_server)\n            status_main = \"pass\"\n    if \"status\" in log_syslogd:\n        syslog_status = log_syslogd[\"status\"]\n        if syslog_status == \"disable\":\n            ev = \"Syslog deshabilitado\"\n            status_main = \"fail\"\n    log_fortianalyzer = fgt.get(\"log_fortianalyzer\")\n    endpoints_used = endpoints_used + [\"log_fortianalyzer\"]\n    if \"server\" in log_fortianalyzer:\n        faz_server = log_fortianalyzer[\"server\"]\n        if faz_server == \"\":\n            if ev == \"\":\n                ev = \"FortiAnalyzer server vacio\"\n        else:\n            if ev == \"\":\n                ev = \"FortiAnalyzer server: \" + str(faz_server)\n            else:\n                ev = ev + \", FortiAnalyzer server: \" + str(faz_server)\n            if status_main == \"fail\":\n                status_main = \"pass\"\n    if \"status\" in log_fortianalyzer:\n        faz_status = log_fortianalyzer[\"status\"]\n        if faz_status == \"disable\":\n            if ev == \"\":\n                ev = \"FortiAnalyzer deshabilitado\"\n            else:\n                ev = ev + \", FortiAnalyzer deshabilitado\"\n            status_main = \"fail\"\n    if ev == \"\":\n        ev = \"No se pudo determinar configuracion de logging centralizado\"\n        status_main = \"indeterminate\"\n    report.finding(\"chk-0001\", status_main, ev, endpoints_used)\n\ndef audit_chk_0002():\n    ev = \"\"\n    endpoints_used = [\"ntp\"]\n    ntp_data = fgt.get(\"ntp\")\n    if \"ntpserver\" in ntp_data:\n        servers = ntp_data[\"ntpserver\"]\n        if servers is None:\n            ev = \"No hay servidores NTP configurados\"\n            report.finding(\"chk-0002\", \"fail\", ev, endpoints_used)\n            return\n        server_list = []\n        for s in servers:\n            if \"server\" in s:\n                addr = s[\"server\"]\n                server_list = server_list + [addr]\n        if server_list == []:\n            ev = \"Servidores NTP sin direccion\"\n            report.finding(\"chk-0002\", \"indeterminate\", ev, endpoints_used)\n            return\n        ev = \"Servidores NTP encontrados: \" + str(server_list)\n        internal_servers = [\"10.\", \"192.168.\"]\n        for addr in server_list:\n            if \"10.\" in addr or \"192.168.\" in addr:\n                report.finding(\"chk-0002\", \"pass\", ev, endpoints_used)\n                return\n        ev = ev + \" (ninguno es institucional)\"\n        report.finding(\"chk-0002\", \"fail\", ev, endpoints_used)\n    else:\n        ev = \"Campo ntpserver no encontrado\"\n        report.finding(\"chk-0002\", \"indeterminate\", ev, endpoints_used)\n\ndef audit_chk_0003():\n    ev = \"\"\n    endpoints_used = [\"system_global\"]\n    global_data = fgt.get(\"system_global\")\n    if \"timezone\" in global_data:\n        tz = global_data[\"timezone\"]\n        if tz == \"04\":\n            ev = \"Zona horaria configurada como America/Argentina/Buenos_Aires (04)\"\n            report.finding(\"chk-0003\", \"pass\", ev, endpoints_used)\n        else:\n            ev = \"Zona horaria configurada como \" + str(tz) + \" no es Argentina/Buenos_Aires\"\n            report.finding(\"chk-0003\", \"fail\", ev, endpoints_used)\n    else:\n        ev = \"Campo timezone no encontrado\"\n        report.finding(\"chk-0003\", \"indeterminate\", ev, endpoints_used)\n\ndef audit_chk_0004():\n    ev = \"\"\n    endpoints_used = [\"dns\"]\n    dns_data = fgt.get(\"dns\")\n    primary = \"\"\n    secondary = \"\"\n    if \"primary\" in dns_data:\n        primary = dns_data[\"primary\"]\n    if \"secondary\" in dns_data:\n        secondary = dns_data[\"secondary\"]\n    ev_parts = []\n    if primary == \"\" and secondary == \"\":\n        ev = \"No hay DNS primario ni secundario configurado\"\n        report.finding(\"chk-0004\", \"fail\", ev, endpoints_used)\n        return\n    if primary != \"\":\n        if \"10.\" in primary:\n            ev_parts = ev_parts + [\"primario 10.x: \" + primary]\n        else:\n            ev_parts = ev_parts + [\"primario no 10.x: \" + primary]\n    if secondary != \"\":\n        if \"10.\" in secondary:\n            ev_parts = ev_parts + [\"secundario 10.x: \" + secondary]\n        else:\n            ev_parts = ev_parts + [\"secundario no 10.x: \" + secondary]\n    ev = \", \".join(ev_parts)\n    if ev == \"\":\n        ev = \"DNS no evaluable\"\n        report.finding(\"chk-0004\", \"indeterminate\", ev, endpoints_used)\n        return\n    if \"no 10.x\" in ev:\n        report.finding(\"chk-0004\", \"fail\", ev, endpoints_used)\n    else:\n        report.finding(\"chk-0004\", \"pass\", ev, endpoints_used)\n\ndef audit_chk_0005():\n    ev = \"\"\n    endpoints_used = [\"system_global\"]\n    global_data = fgt.get(\"system_global\")\n    if \"hostname\" in global_data:\n        hostname = global_data[\"hostname\"]\n        if \"FGT-\" in hostname and hostname.startswith(\"FGT-\"):\n            ev = \"Hostname cumple: \" + hostname\n            report.finding(\"chk-0005\", \"pass\", ev, endpoints_used)\n        else:\n            ev = \"Hostname no comienza con FGT-: \" + hostname\n            report.finding(\"chk-0005\", \"fail\", ev, endpoints_used)\n    else:\n        ev = \"Campo hostname no encontrado\"\n        report.finding(\"chk-0005\", \"indeterminate\", ev, endpoints_used)\n\naudit_chk_0001()\naudit_chk_0002()\naudit_chk_0003()\naudit_chk_0004()\naudit_chk_0005()",
+      "input_tokens": 12263,
+      "output_tokens": 1569,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 49931.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 2,
+      "text": "def audit_chk_0001():\n    ev = \"\"\n    endpoints_used = []\n    status_main = \"not_applicable\"\n    log_syslogd = fgt.get(\"log_syslogd\")\n    endpoints_used = endpoints_used + [\"log_syslogd\"]\n    if \"server\" in log_syslogd:\n        syslog_server = log_syslogd[\"server\"]\n        if syslog_server == \"\":\n            ev = \"Syslog server vacio\"\n        else:\n            ev = \"Syslog server: \" + str(syslog_server)\n            status_main = \"pass\"\n    if \"status\" in log_syslogd:\n        syslog_status = log_syslogd[\"status\"]\n        if syslog_status == \"disable\":\n            ev = \"Syslog deshabilitado\"\n            status_main = \"fail\"\n    log_fortianalyzer = fgt.get(\"log_fortianalyzer\")\n    endpoints_used = endpoints_used + [\"log_fortianalyzer\"]\n    if \"server\" in log_fortianalyzer:\n        faz_server = log_fortianalyzer[\"server\"]\n        if faz_server == \"\":\n            if ev == \"\":\n                ev = \"FortiAnalyzer server vacio\"\n        else:\n            if ev == \"\":\n                ev = \"FortiAnalyzer server: \" + str(faz_server)\n            else:\n                ev = ev + \", FortiAnalyzer server: \" + str(faz_server)\n            if status_main == \"fail\":\n                status_main = \"pass\"\n    if \"status\" in log_fortianalyzer:\n        faz_status = log_fortianalyzer[\"status\"]\n        if faz_status == \"disable\":\n            if ev == \"\":\n                ev = \"FortiAnalyzer deshabilitado\"\n            else:\n                ev = ev + \", FortiAnalyzer deshabilitado\"\n            status_main = \"fail\"\n    if ev == \"\":\n        ev = \"No se pudo determinar configuracion de logging centralizado\"\n        status_main = \"indeterminate\"\n    report.finding(\"chk-0001\", status_main, ev, endpoints_used)\n\ndef audit_chk_0002():\n    ev = \"\"\n    endpoints_used = [\"ntp\"]\n    ntp_data = fgt.get(\"ntp\")\n    if \"ntpserver\" in ntp_data:\n        servers = ntp_data[\"ntpserver\"]\n        if servers is None:\n            ev = \"No hay servidores NTP configurados\"\n            report.finding(\"chk-0002\", \"fail\", ev, endpoints_used)\n            return\n        server_list = []\n        for s in servers:\n            if \"server\" in s:\n                addr = s[\"server\"]\n                server_list = server_list + [addr]\n        if server_list == []:\n            ev = \"Servidores NTP sin direccion\"\n            report.finding(\"chk-0002\", \"indeterminate\", ev, endpoints_used)\n            return\n        ev = \"Servidores NTP encontrados: \" + str(server_list)\n        for addr in server_list:\n            if \"10.\" in addr or \"192.168.\" in addr:\n                report.finding(\"chk-0002\", \"pass\", ev, endpoints_used)\n                return\n        ev = ev + \" (ninguno es institucional)\"\n        report.finding(\"chk-0002\", \"fail\", ev, endpoints_used)\n    else:\n        ev = \"Campo ntpserver no encontrado\"\n        report.finding(\"chk-0002\", \"indeterminate\", ev, endpoints_used)\n\ndef audit_chk_0003():\n    ev = \"\"\n    endpoints_used = [\"system_global\"]\n    global_data = fgt.get(\"system_global\")\n    if \"timezone\" in global_data:\n        tz = global_data[\"timezone\"]\n        if tz == \"04\":\n            ev = \"Zona horaria configurada como America/Argentina/Buenos_Aires (04)\"\n            report.finding(\"chk-0003\", \"pass\", ev, endpoints_used)\n        else:\n            ev = \"Zona horaria configurada como \" + str(tz) + \" no es Argentina/Buenos_Aires\"\n            report.finding(\"chk-0003\", \"fail\", ev, endpoints_used)\n    else:\n        ev = \"Campo timezone no encontrado\"\n        report.finding(\"chk-0003\", \"indeterminate\", ev, endpoints_used)\n\ndef audit_chk_0004():\n    ev_parts = []\n    endpoints_used = [\"dns\"]\n    dns_data = fgt.get(\"dns\")\n    primary = \"\"\n    secondary = \"\"\n    if \"primary\" in dns_data:\n        primary = dns_data[\"primary\"]\n    if \"secondary\" in dns_data:\n        secondary = dns_data[\"secondary\"]\n    if primary == \"\" and secondary == \"\":\n        ev = \"No hay DNS primario ni secundario configurado\"\n        report.finding(\"chk-0004\", \"fail\", ev, endpoints_used)\n        return\n    if primary != \"\":\n        if \"10.\" in primary:\n            ev_parts = ev_parts + [\"primario 10.x: \" + primary]\n        else:\n            ev_parts = ev_parts + [\"primario no 10.x: \" + primary]\n    if secondary != \"\":\n        if \"10.\" in secondary:\n            ev_parts = ev_parts + [\"secundario 10.x: \" + secondary]\n        else:\n            ev_parts = ev_parts + [\"secundario no 10.x: \" + secondary]\n    ev = \"\"\n    for i, part in enumerate(ev_parts):\n        if i == 0:\n            ev = part\n        else:\n            ev = ev + \", \" + part\n    if ev == \"\":\n        ev = \"DNS no evaluable\"\n        report.finding(\"chk-0004\", \"indeterminate\", ev, endpoints_used)\n        return\n    if \"no 10.x\" in ev:\n        report.finding(\"chk-0004\", \"fail\", ev, endpoints_used)\n    else:\n        report.finding(\"chk-0004\", \"pass\", ev, endpoints_used)\n\ndef audit_chk_0005():\n    ev = \"\"\n    endpoints_used = [\"system_global\"]\n    global_data = fgt.get(\"system_global\")\n    if \"hostname\" in global_data:\n        hostname = global_data[\"hostname\"]\n        if hostname.startswith(\"FGT-\"):\n            ev = \"Hostname cumple: \" + hostname\n            report.finding(\"chk-0005\", \"pass\", ev, endpoints_used)\n        else:\n            ev = \"Hostname no comienza con FGT-: \" + hostname\n            report.finding(\"chk-0005\", \"fail\", ev, endpoints_used)\n    else:\n        ev = \"Campo hostname no encontrado\"\n        report.finding(\"chk-0005\", \"indeterminate\", ev, endpoints_used)\n\naudit_chk_0001()\naudit_chk_0002()\naudit_chk_0003()\naudit_chk_0004()\naudit_chk_0005()",
+      "input_tokens": 13969,
+      "output_tokens": 1572,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 38630.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 3,
+      "text": "def audit_chk_0001():\n    ev = \"\"\n    endpoints_used = []\n    status_main = \"not_applicable\"\n    log_syslogd = fgt.get(\"log_syslogd\")\n    endpoints_used = endpoints_used + [\"log_syslogd\"]\n    if \"server\" in log_syslogd:\n        syslog_server = log_syslogd[\"server\"]\n        if syslog_server == \"\":\n            ev = \"Syslog server vacio\"\n        else:\n            ev = \"Syslog server: \" + str(syslog_server)\n            status_main = \"pass\"\n    if \"status\" in log_syslogd:\n        syslog_status = log_syslogd[\"status\"]\n        if syslog_status == \"disable\":\n            ev = \"Syslog deshabilitado\"\n            status_main = \"fail\"\n    log_fortianalyzer = fgt.get(\"log_fortianalyzer\")\n    endpoints_used = endpoints_used + [\"log_fortianalyzer\"]\n    if \"server\" in log_fortianalyzer:\n        faz_server = log_fortianalyzer[\"server\"]\n        if faz_server == \"\":\n            if ev == \"\":\n                ev = \"FortiAnalyzer server vacio\"\n        else:\n            if ev == \"\":\n                ev = \"FortiAnalyzer server: \" + str(faz_server)\n            else:\n                ev = ev + \", FortiAnalyzer server: \" + str(faz_server)\n            if status_main == \"fail\":\n                status_main = \"pass\"\n    if \"status\" in log_fortianalyzer:\n        faz_status = log_fortianalyzer[\"status\"]\n        if faz_status == \"disable\":\n            if ev == \"\":\n                ev = \"FortiAnalyzer deshabilitado\"\n            else:\n                ev = ev + \", FortiAnalyzer deshabilitado\"\n            status_main = \"fail\"\n    if ev == \"\":\n        ev = \"No se pudo determinar configuracion de logging centralizado\"\n        status_main = \"indeterminate\"\n    report.finding(\"chk-0001\", status_main, ev, endpoints_used)\n\ndef audit_chk_0002():\n    ev = \"\"\n    endpoints_used = [\"ntp\"]\n    ntp_data = fgt.get(\"ntp\")\n    if \"ntpserver\" in ntp_data:\n        servers = ntp_data[\"ntpserver\"]\n        if servers is None:\n            ev = \"No hay servidores NTP configurados\"\n            report.finding(\"chk-0002\", \"fail\", ev, endpoints_used)\n            return\n        server_list = []\n        for s in servers:\n            if \"server\" in s:\n                addr = s[\"server\"]\n                server_list = server_list + [addr]\n        if server_list == []:\n            ev = \"Servidores NTP sin direccion\"\n            report.finding(\"chk-0002\", \"indeterminate\", ev, endpoints_used)\n            return\n        ev = \"Servidores NTP encontrados: \" + str(server_list)\n        for addr in server_list:\n            if \"10.\" in addr or \"192.168.\" in addr:\n                report.finding(\"chk-0002\", \"pass\", ev, endpoints_used)\n                return\n        ev = ev + \" (ninguno es institucional)\"\n        report.finding(\"chk-0002\", \"fail\", ev, endpoints_used)\n    else:\n        ev = \"Campo ntpserver no encontrado\"\n        report.finding(\"chk-0002\", \"indeterminate\", ev, endpoints_used)\n\ndef audit_chk_0003():\n    ev = \"\"\n    endpoints_used = [\"system_global\"]\n    global_data = fgt.get(\"system_global\")\n    if \"timezone\" in global_data:\n        tz = global_data[\"timezone\"]\n        if tz == \"04\":\n            ev = \"Zona horaria configurada como America/Argentina/Buenos_Aires (04)\"\n            report.finding(\"chk-0003\", \"pass\", ev, endpoints_used)\n        else:\n            ev = \"Zona horaria configurada como \" + str(tz) + \" no es Argentina/Buenos_Aires\"\n            report.finding(\"chk-0003\", \"fail\", ev, endpoints_used)\n    else:\n        ev = \"Campo timezone no encontrado\"\n        report.finding(\"chk-0003\", \"indeterminate\", ev, endpoints_used)\n\ndef audit_chk_0004():\n    ev_parts = []\n    endpoints_used = [\"dns\"]\n    dns_data = fgt.get(\"dns\")\n    primary = \"\"\n    secondary = \"\"\n    if \"primary\" in dns_data:\n        primary = dns_data[\"primary\"]\n    if \"secondary\" in dns_data:\n        secondary = dns_data[\"secondary\"]\n    if primary == \"\" and secondary == \"\":\n        ev = \"No hay DNS primario ni secundario configurado\"\n        report.finding(\"chk-0004\", \"fail\", ev, endpoints_used)\n        return\n    if primary != \"\":\n        if \"10.\" in primary:\n            ev_parts = ev_parts + [\"primario 10.x: \" + primary]\n        else:\n            ev_parts = ev_parts + [\"primario no 10.x: \" + primary]\n    if secondary != \"\":\n        if \"10.\" in secondary:\n            ev_parts = ev_parts + [\"secundario 10.x: \" + secondary]\n        else:\n            ev_parts = ev_parts + [\"secundario no 10.x: \" + secondary]\n    ev = \"\"\n    for i, part in enumerate(ev_parts):\n        if i == 0:\n            ev = part\n        else:\n            ev = ev + \", \" + part\n    if ev == \"\":\n        ev = \"DNS no evaluable\"\n        report.finding(\"chk-0004\", \"indeterminate\", ev, endpoints_used)\n        return\n    if \"no 10.x\" in ev:\n        report.finding(\"chk-0004\", \"fail\", ev, endpoints_used)\n    else:\n        report.finding(\"chk-0004\", \"pass\", ev, endpoints_used)\n\ndef start_test_fgt(text):\n    inicio = 0\n    largo = 3\n    if inicio + largo <= len(text):\n        return text[inicio:inicio + largo]\n    return \"\"\n\ndef audit_chk_0005():\n    ev = \"\"\n    endpoints_used = [\"system_global\"]\n    global_data = fgt.get(\"system_global\")\n    if \"hostname\" in global_data:\n        hostname = global_data[\"hostname\"]\n        if start_test_fgt(hostname) == \"FGT\":\n            ev = \"Hostname cumple: \" + hostname\n            report.finding(\"chk-0005\", \"pass\", ev, endpoints_used)\n        else:\n            ev = \"Hostname no comienza con FGT: \" + hostname\n            report.finding(\"chk-0005\", \"fail\", ev, endpoints_used)\n    else:\n        ev = \"Campo hostname no encontrado\"\n        report.finding(\"chk-0005\", \"indeterminate\", ev, endpoints_used)\n\naudit_chk_0001()\naudit_chk_0002()\naudit_chk_0003()\naudit_chk_0004()\naudit_chk_0005()",
+      "input_tokens": 13987,
+      "output_tokens": 1619,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 41021.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 27
+}

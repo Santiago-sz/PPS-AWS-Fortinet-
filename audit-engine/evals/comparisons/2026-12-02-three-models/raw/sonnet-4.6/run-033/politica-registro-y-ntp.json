@@ -1,0 +1,187 @@
+{
+  "policy": "politica-registro-y-ntp",
+  "started_at": "2026-12-02T21:26:24+00:00",
+  "finished_at": "2026-12-02T21:26:55+00:00",
+  "model_id": "us.anthropic.claude-sonnet-4-6",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-registro-y-ntp",
+    "status": "ok",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": true,
+    "attempts_used": 1,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 1,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": true,
+    "checks_count": 9,
+    "checks_in_range": true,
+    "check_recall": 0.875,
+    "expected_matched": [
+      "centralized-logging",
+      "log-transport-encrypted",
+      "firewall-policy-logtraffic-all",
+      "ntp-sync-enabled",
+      "timezone-argentina",
+      "internal-dns-servers",
+      "hostname-prefix"
+    ],
+    "expected_missed": [
+      "implicit-deny-logging"
+    ],
+    "endpoint_precision": 1.0,
+    "endpoint_refs_ok": 9,
+    "endpoint_refs_total": 9,
+    "remediation_coverage": 1.0,
+    "input_tokens": 2526,
+    "output_tokens": 5663,
+    "cache_read_tokens": 13083,
+    "latency_ms": 30323.0,
+    "wall_ms": 30679.1,
+    "model_ids": [
+      "us.anthropic.claude-sonnet-4-6"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Registro centralizado habilitado hacia FortiAnalyzer",
+        "endpoints": [
+          "log_fortianalyzer"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Registro centralizado habilitado hacia servidor Syslog",
+        "endpoints": [
+          "log_syslogd"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Canal cifrado para envío de logs a FortiAnalyzer",
+        "endpoints": [
+          "log_fortianalyzer"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Canal cifrado para envío de logs a Syslog",
+        "endpoints": [
+          "log_syslogd"
+        ]
+      },
+      {
+        "check_id": "chk-0005",
+        "title": "Registro de tráfico habilitado en todas las políticas de firewall",
+        "endpoints": [
+          "firewall_policies"
+        ]
+      },
+      {
+        "check_id": "chk-0006",
+        "title": "Sincronización NTP configurada y habilitada",
+        "endpoints": [
+          "ntp"
+        ]
+      },
+      {
+        "check_id": "chk-0007",
+        "title": "Zona horaria configurada como America/Argentina/Buenos_Aires",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0008",
+        "title": "Servidores DNS configurados exclusivamente en el rango 10.0.0.0/8",
+        "endpoints": [
+          "dns"
+        ]
+      },
+      {
+        "check_id": "chk-0009",
+        "title": "Nombre de host del firewall comienza con el prefijo FGT-",
+        "endpoints": [
+          "system_global"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:26:40.538Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "input_tokens": 1438,
+      "output_tokens": 3071,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 15915.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:26:55.120Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "input_tokens": 1088,
+      "output_tokens": 2592,
+      "cache_read_tokens": 13083,
+      "cache_write_tokens": 0,
+      "latency_ms": 14408.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "field_catalog_check",
+      "ts": "2026-12-02T21:26:55.134Z",
+      "attempt": 1,
+      "fortios_version": "v7.6.8",
+      "unknown_field_references": 0,
+      "references": []
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:26:55.134Z",
+      "success": true,
+      "attempts_used": 1,
+      "failure_kinds_per_attempt": [],
+      "reduce_calls": 1,
+      "first_valid_attempt": 1,
+      "unknown_field_references": 0
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Registro centralizado habilitado hacia FortiAnalyzer\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El firewall debe enviar todos sus registros de eventos y de tráfico a la plataforma de registro centralizado de la organización (FortiAnalyzer o servidor syslog institucional).\"\n      },\n      \"endpoints\": [\"log_fortianalyzer\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el envío de logs hacia FortiAnalyzer esté configurado y habilitado.\",\n      \"remediation\": {\n        \"summary\": \"Configurar y habilitar el envío de registros hacia el servidor FortiAnalyzer institucional.\",\n        \"steps\": [\n          \"Ir a Log & Report > Log Settings > FortiAnalyzer/FortiManager.\",\n          \"Ingresar la IP del servidor FortiAnalyzer institucional.\",\n          \"Habilitar la opción 'Send Logs to FortiAnalyzer'.\",\n          \"Aplicar y verificar la conectividad.\"\n        ],\n        \"fortigate_cli\": \"config log fortianalyzer setting\\n  set status enable\\n  set server <IP_FORTIANALYZER>\\nend\"\n      }\n    },\n    {\n      \"title\": \"Registro centralizado habilitado hacia servidor Syslog\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El firewall debe enviar todos sus registros de eventos y de tráfico a la plataforma de registro centralizado de la organización (FortiAnalyzer o servidor syslog institucional).\"\n      },\n      \"endpoints\": [\"log_syslogd\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el envío de logs hacia el servidor syslog institucional esté configurado y habilitado.\",\n      \"remediation\": {\n        \"summary\": \"Configurar y habilitar el envío de registros hacia el servidor syslog institucional.\",\n        \"steps\": [\n          \"Ir a Log & Report > Log Settings > Syslog.\",\n          \"Ingresar la IP del servidor syslog institucional.\",\n          \"Habilitar la opción 'Send Logs to Syslog'.\",\n          \"Aplicar y verificar la conectividad.\"\n        ],\n        \"fortigate_cli\": \"config log syslogd setting\\n  set status enable\\n  set server <IP_SYSLOG>\\nend\"\n      }\n    },\n    {\n      \"title\": \"Canal cifrado para envío de logs a FortiAnalyzer\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El envío de registros debe utilizar un canal cifrado cuando la plataforma de destino lo soporte.\"\n      },\n      \"endpoints\": [\"log_fortianalyzer\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la conexión hacia FortiAnalyzer utilice cifrado (SSL/TLS).\",\n      \"remediation\": {\n        \"summary\": \"Habilitar el cifrado en la conexión de envío de logs hacia FortiAnalyzer.\",\n        \"steps\": [\n          \"Ir a Log & Report > Log Settings > FortiAnalyzer/FortiManager.\",\n          \"Habilitar la opción de cifrado o 'Secure Connection'.\",\n          \"Aplicar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config log fortianalyzer setting\\n  set enc-algorithm high\\nend\"\n      }\n    },\n    {\n      \"title\": \"Canal cifrado para envío de logs a Syslog\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El envío de registros debe utilizar un canal cifrado cuando la plataforma de destino lo soporte.\"\n      },\n      \"endpoints\": [\"log_syslogd\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la conexión hacia el servidor syslog utilice cifrado (TLS) cuando esté disponible.\",\n      \"remediation\": {\n        \"summary\": \"Habilitar el modo seguro (TLS) en la configuración del servidor syslog.\",\n        \"steps\": [\n          \"Acceder a la configuración del servidor syslog en Log & Report > Log Settings > Syslog.\",\n          \"Cambiar el modo de comunicación a 'Reliable' con soporte TLS si el servidor lo soporta.\",\n          \"Aplicar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config log syslogd setting\\n  set mode reliable\\n  set enc-algorithm high\\nend\"\n      }\n    },\n    {\n      \"title\": \"Registro de tráfico habilitado en todas las políticas de firewall\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"Toda política de firewall debe tener habilitado el registro de tráfico para todas las sesiones (registro de sesiones permitidas y denegadas), no solo para las violaciones de seguridad.\"\n      },\n      \"endpoints\": [\"firewall_policies\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que ninguna política de firewall tenga el registro de tráfico deshabilitado (logtraffic debe ser 'all' en todas las políticas).\",\n      \"remediation\": {\n        \"summary\": \"Habilitar el registro de tráfico completo (sesiones permitidas y denegadas) en todas las políticas de firewall que lo tengan deshabilitado.\",\n        \"steps\": [\n          \"Ir a Policy & Objects > Firewall Policy.\",\n          \"Revisar cada política y asegurarse que 'Log Allowed Traffic' esté en 'All Sessions' y 'Log Security Events' esté habilitado.\",\n          \"Corregir las políticas que no cumplan el requisito.\"\n        ],\n        \"fortigate_cli\": \"config firewall policy\\n  edit <policy_id>\\n    set logtraffic all\\n  next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Sincronización NTP configurada y habilitada\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El firewall debe sincronizar su reloj mediante NTP contra los servidores de hora institucionales.\"\n      },\n      \"endpoints\": [\"ntp\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que NTP esté habilitado y apuntando a servidores institucionales.\",\n      \"remediation\": {\n        \"summary\": \"Configurar los servidores NTP institucionales y habilitar la sincronización horaria en el firewall.\",\n        \"steps\": [\n          \"Ir a System > Settings.\",\n          \"En la sección NTP, seleccionar 'Specify' y agregar los servidores NTP institucionales.\",\n          \"Habilitar la sincronización NTP y aplicar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system ntp\\n  set type custom\\n  set ntpsync enable\\n  config ntpserver\\n    edit 1\\n      set server <IP_NTP_INSTITUCIONAL>\\n    next\\n  end\\nend\"\n      }\n    },\n    {\n      \"title\": \"Zona horaria configurada como America/Argentina/Buenos_Aires\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"La zona horaria configurada en el equipo debe corresponder a la zona horaria de Argentina (America/Argentina/Buenos_Aires), de modo que las marcas de tiempo de los registros sean comparables con el resto de la infraestructura.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la zona horaria del sistema sea la de Argentina (America/Argentina/Buenos_Aires).\",\n      \"remediation\": {\n        \"summary\": \"Configurar la zona horaria del firewall a America/Argentina/Buenos_Aires.\",\n        \"steps\": [\n          \"Ir a System > Settings.\",\n          \"En el campo 'Time Zone', seleccionar '(GMT-3:00) Buenos Aires'.\",\n          \"Aplicar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system global\\n  set timezone 75\\nend\"\n      }\n    },\n    {\n      \"title\": \"Servidores DNS configurados exclusivamente en el rango 10.0.0.0/8\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El firewall debe utilizar exclusivamente los servidores DNS internos de la organización, ubicados en el rango 10.0.0.0/8, como servidores DNS primario y secundario.\"\n      },\n      \"endpoints\": [\"dns\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que los servidores DNS primario y secundario configurados pertenezcan al rango 10.0.0.0/8 y no sean resolutores públicos.\",\n      \"remediation\": {\n        \"summary\": \"Reemplazar los servidores DNS configurados por los servidores DNS internos de la organización en el rango 10.0.0.0/8.\",\n        \"steps\": [\n          \"Ir a Network > DNS.\",\n          \"Configurar el servidor DNS primario con la IP del DNS interno (rango 10.0.0.0/8).\",\n          \"Configurar el servidor DNS secundario con la IP del DNS interno (rango 10.0.0.0/8).\",\n          \"Aplicar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system dns\\n  set primary <IP_DNS_INTERNO_1>\\n  set secondary <IP_DNS_INTERNO_2>\\nend\"\n      }\n    },\n    {\n      \"title\": \"Nombre de host del firewall comienza con el prefijo FGT-\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El nombre de host del firewall debe seguir la convención institucional y comenzar con el prefijo FGT-.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"low\",\n      \"intent\": \"Verificar que el hostname del equipo comience con el prefijo 'FGT-' según la convención institucional.\",\n      \"remediation\": {\n        \"summary\": \"Renombrar el hostname del firewall para que comience con el prefijo 'FGT-' según la convención institucional.\",\n        \"steps\": [\n          \"Ir a System > Settings.\",\n          \"En el campo 'Host Name', modificar el nombre para que comience con 'FGT-'.\",\n          \"Aplicar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system global\\n  set hostname FGT-<nombre_institucional>\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1438,
+      "output_tokens": 3071,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 15915.0,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "faz = fgt.get(\"log_fortianalyzer\")\nsyslog = fgt.get(\"log_syslogd\")\npolicies = fgt.get(\"firewall_policies\")\nntp_cfg = fgt.get(\"ntp\")\nsys_global = fgt.get(\"system_global\")\ndns_cfg = fgt.get(\"dns\")\n\ndef in_10_range(ip_str):\n    if ip_str is None:\n        return False\n    parts = ip_str + \"...\"\n    octets = []\n    current = \"\"\n    for ch in ip_str:\n        if ch == \".\":\n            octets = octets + [current]\n            current = \"\"\n        if ch != \".\":\n            current = current + ch\n    octets = octets + [current]\n    if len(octets) < 1:\n        return False\n    first = int(octets[0]) if octets[0] != \"\" else -1\n    return first == 10\n\nfaz_status = faz[\"status\"] if \"status\" in faz else None\nfaz_server = faz[\"server\"] if \"server\" in faz else None\nfaz_enabled = faz_status == \"enable\"\nfaz_configured = faz_server is not None and faz_server != \"\"\nif faz_enabled and faz_configured:\n    report.finding(\"chk-0001\", \"pass\", \"FortiAnalyzer habilitado y configurado con servidor: \" + str(faz_server), endpoints_used=[\"log_fortianalyzer\"])\nif not faz_configured and not faz_enabled:\n    report.finding(\"chk-0001\", \"fail\", \"FortiAnalyzer sin servidor configurado y deshabilitado.\", endpoints_used=[\"log_fortianalyzer\"])\nif faz_configured and not faz_enabled:\n    report.finding(\"chk-0001\", \"fail\", \"FortiAnalyzer configurado con servidor \" + str(faz_server) + \" pero status=\" + str(faz_status), endpoints_used=[\"log_fortianalyzer\"])\nif not faz_configured and faz_enabled:\n    report.finding(\"chk-0001\", \"fail\", \"FortiAnalyzer habilitado pero sin servidor configurado.\", endpoints_used=[\"log_fortianalyzer\"])\n\nsyslog_status = syslog[\"status\"] if \"status\" in syslog else None\nsyslog_server = syslog[\"server\"] if \"server\" in syslog else None\nsyslog_enabled = syslog_status == \"enable\"\nsyslog_configured = syslog_server is not None and syslog_server != \"\"\nif syslog_enabled and syslog_configured:\n    report.finding(\"chk-0002\", \"pass\", \"Syslog habilitado y configurado con servidor: \" + str(syslog_server), endpoints_used=[\"log_syslogd\"])\nif not syslog_configured and not syslog_enabled:\n    report.finding(\"chk-0002\", \"fail\", \"Syslog sin servidor configurado y deshabilitado.\", endpoints_used=[\"log_syslogd\"])\nif syslog_configured and not syslog_enabled:\n    report.finding(\"chk-0002\", \"fail\", \"Syslog configurado con servidor \" + str(syslog_server) + \" pero status=\" + str(syslog_status), endpoints_used=[\"log_syslogd\"])\nif not syslog_configured and syslog_enabled:\n    report.finding(\"chk-0002\", \"fail\", \"Syslog habilitado pero sin servidor configurado.\", endpoints_used=[\"log_syslogd\"])\n\nfaz_enc = faz[\"enc-algorithm\"] if \"enc-algorithm\" in faz else None\nfaz_enc_ok = faz_enc in (\"high\", \"low\", \"high-medium\", \"default\")\nif not faz_enabled:\n    report.finding(\"chk-0003\", \"not_applicable\", \"FortiAnalyzer no habilitado; cifrado no evaluable.\", endpoints_used=[\"log_fortianalyzer\"])\nif faz_enabled and faz_enc_ok:\n    report.finding(\"chk-0003\", \"pass\", \"FortiAnalyzer usa enc-algorithm=\" + str(faz_enc), endpoints_used=[\"log_fortianalyzer\"])\nif faz_enabled and not faz_enc_ok:\n    report.finding(\"chk-0003\", \"fail\", \"FortiAnalyzer enc-algorithm=\" + str(faz_enc) + \" no garantiza cifrado.\", endpoints_used=[\"log_fortianalyzer\"])\n\nsyslog_enc = syslog[\"enc-algorithm\"] if \"enc-algorithm\" in syslog else None\nsyslog_mode = syslog[\"mode\"] if \"mode\" in syslog else None\nsyslog_tls = syslog_mode == \"reliable\" and syslog_enc in (\"high\", \"low\", \"high-medium\", \"default\")\nif not syslog_enabled:\n    report.finding(\"chk-0004\", \"not_applicable\", \"Syslog no habilitado; cifrado no evaluable.\", endpoints_used=[\"log_syslogd\"])\nif syslog_enabled and syslog_tls:\n    report.finding(\"chk-0004\", \"pass\", \"Syslog usa modo reliable con enc-algorithm=\" + str(syslog_enc), endpoints_used=[\"log_syslogd\"])\nif syslog_enabled and not syslog_tls:\n    report.finding(\"chk-0004\", \"fail\", \"Syslog mode=\" + str(syslog_mode) + \" enc-algorithm=\" + str(syslog_enc) + \"; no usa TLS cifrado.\", endpoints_used=[\"log_syslogd\"])\n\ndef policy_log_ok(p):\n    lt = p[\"logtraffic\"] if \"logtraffic\" in p else None\n    return lt == \"all\"\n\nbad_policies = [str(p[\"policyid\"]) if \"policyid\" in p else \"?\" for p in policies if not policy_log_ok(p)]\nif len(bad_policies) == 0:\n    report.finding(\"chk-0005\", \"pass\", \"Todas las politicas tienen logtraffic=all.\", endpoints_used=[\"firewall_policies\"])\nif len(bad_policies) > 0:\n    evidence = \"Politicas sin logtraffic=all: \" + str(len(bad_policies)) + \" ids=\" + str(bad_policies)\n    report.finding(\"chk-0005\", \"fail\", evidence, endpoints_used=[\"firewall_policies\"])\n\nntp_sync = ntp_cfg[\"ntpsync\"] if \"ntpsync\" in ntp_cfg else None\nntp_servers = ntp_cfg[\"ntpserver\"] if \"ntpserver\" in ntp_cfg else []\nntp_server_list = [s[\"server\"] if \"server\" in s else \"\" for s in ntp_servers]\nntp_enabled = ntp_sync == \"enable\"\nntp_has_servers = len(ntp_server_list) > 0\nif ntp_enabled and ntp_has_servers:\n    report.finding(\"chk-0006\", \"pass\", \"NTP habilitado con servidores: \" + str(ntp_server_list), endpoints_used=[\"ntp\"])\nif not ntp_enabled and not ntp_has_servers:\n    report.finding(\"chk-0006\", \"fail\", \"NTP deshabilitado y sin servidores configurados.\", endpoints_used=[\"ntp\"])\nif ntp_enabled and not ntp_has_servers:\n    report.finding(\"chk-0006\", \"fail\", \"NTP habilitado pero sin servidores configurados.\", endpoints_used=[\"ntp\"])\nif not ntp_enabled and ntp_has_servers:\n    report.finding(\"chk-0006\", \"fail\", \"NTP tiene servidores configurados \" + str(ntp_server_list) + \" pero ntpsync=disable.\", endpoints_used=[\"ntp\"])\n\ntz = sys_global[\"timezone\"] if \"timezone\" in sys_global else None\narg_tzs = [\"Argentina/Buenos_Aires\", \"America/Argentina/Buenos_Aires\", \"26\", \"(GMT-3:00)Argentina\"]\ntz_ok = False\nfor atz in arg_tzs:\n    if tz == atz:\n        tz_ok = True\nif tz_ok:\n    report.finding(\"chk-0007\", \"pass\", \"Zona horaria configurada correctamente: \" + str(tz), endpoints_used=[\"system_global\"])\nif not tz_ok:\n    report.finding(\"chk-0007\", \"fail\", \"Zona horaria es \" + str(tz) + \"; se esperaba America/Argentina/Buenos_Aires.\", endpoints_used=[\"system_global\"])\n\ndns_primary = dns_cfg[\"primary\"] if \"primary\" in dns_cfg else None\ndns_secondary = dns_cfg[\"secondary\"] if \"secondary\" in dns_cfg else None\nprimary_ok = in_10_range(dns_primary)\nsecondary_ok = dns_secondary is None or dns_secondary == \"\" or in_10_range(dns_secondary)\nif primary_ok and secondary_ok:\n    report.finding(\"chk-0008\", \"pass\", \"DNS primary=\" + str(dns_primary) + \" secondary=\" + str(dns_secondary) + \" en rango 10.0.0.0/8.\", endpoints_used=[\"dns\"])\nif not primary_ok or not secondary_ok:\n    report.finding(\"chk-0008\", \"fail\", \"DNS fuera del rango 10.0.0.0/8: primary=\" + str(dns_primary) + \" secondary=\" + str(dns_secondary), endpoints_used=[\"dns\"])\n\nhostname = sys_global[\"hostname\"] if \"hostname\" in sys_global else None\nhostname_ok = False\nif hostname is not None:\n    if len(hostname) >= 4:\n        prefix = hostname[0] + hostname[1] + hostname[2] + hostname[3]\n        hostname_ok = prefix == \"FGT-\"\nif hostname_ok:\n    report.finding(\"chk-0009\", \"pass\", \"Hostname '\" + str(hostname) + \"' cumple el prefijo FGT-.\", endpoints_used=[\"system_global\"])\nif not hostname_ok:\n    report.finding(\"chk-0009\", \"fail\", \"Hostname '\" + str(hostname) + \"' no comienza con FGT-.\", endpoints_used=[\"system_global\"])",
+      "input_tokens": 1088,
+      "output_tokens": 2592,
+      "cache_read_tokens": 13083,
+      "cache_write_tokens": 0,
+      "latency_ms": 14408.0,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 33
+}

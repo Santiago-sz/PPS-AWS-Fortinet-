@@ -1,0 +1,169 @@
+{
+  "policy": "politica-acceso-administrativo",
+  "started_at": "2026-12-02T21:14:13+00:00",
+  "finished_at": "2026-12-02T21:16:07+00:00",
+  "model_id": "deepseek.v3.2",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-acceso-administrativo",
+    "status": "ok",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": true,
+    "attempts_used": 1,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 1,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": true,
+    "checks_count": 7,
+    "checks_in_range": true,
+    "check_recall": 1.0,
+    "expected_matched": [
+      "trusted-hosts",
+      "lockout-threshold",
+      "lockout-duration",
+      "admin-idle-timeout",
+      "https-only-management"
+    ],
+    "expected_missed": [],
+    "endpoint_precision": 0.714,
+    "endpoint_refs_ok": 5,
+    "endpoint_refs_total": 7,
+    "remediation_coverage": 1.0,
+    "input_tokens": 13647,
+    "output_tokens": 3114,
+    "cache_read_tokens": 0,
+    "latency_ms": 111331.0,
+    "wall_ms": 113953.6,
+    "model_ids": [
+      "deepseek.v3.2"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Configuración de hosts de confianza en cuentas administrativas",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Prevención de cuentas administrativas sin restricción de origen",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Bloqueo automático tras intentos fallidos de autenticación",
+        "endpoints": [
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Duración mínima del bloqueo por intentos fallidos",
+        "endpoints": [
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0005",
+        "title": "Tiempo de cierre de sesión por inactividad",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0006",
+        "title": "Uso exclusivo de HTTPS para administración",
+        "endpoints": [
+          "interfaces"
+        ]
+      },
+      {
+        "check_id": "chk-0007",
+        "title": "Prohibición de HTTP y Telnet como protocolos administrativos",
+        "endpoints": [
+          "interfaces"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:15:04.456Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 1273,
+      "output_tokens": 1912,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 48382.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:16:07.733Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 12374,
+      "output_tokens": 1202,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 62949.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "field_catalog_check",
+      "ts": "2026-12-02T21:16:07.740Z",
+      "attempt": 1,
+      "fortios_version": "v7.6.8",
+      "unknown_field_references": 0,
+      "references": []
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:16:07.741Z",
+      "success": true,
+      "attempts_used": 1,
+      "failure_kinds_per_attempt": [],
+      "reduce_calls": 1,
+      "first_valid_attempt": 1,
+      "unknown_field_references": 0
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Configuración de hosts de confianza en cuentas administrativas\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"2.1 Toda cuenta de administrador debe tener configurados hosts de confianza (trusted hosts) que restrinjan el origen de las sesiones de administración a las redes de gestión autorizadas.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que todas las cuentas de administrador tengan hosts de confianza configurados para restringir el origen de conexiones administrativas.\",\n      \"remediation\": {\n        \"summary\": \"Configurar hosts de confianza específicos para cada cuenta de administrador.\",\n        \"steps\": [\n          \"Ir a System > Administrators\",\n          \"Seleccionar la cuenta administrativa\",\n          \"En Trusted Hosts, definir las redes específicas permitidas\",\n          \"Guardar la configuración\"\n        ],\n        \"fortigate_cli\": \"config system admin\\nedit \\\"admin_username\\\"\\nset accprofile \\\"profile_name\\\"\\nset trustedhost1 \\\"x.x.x.x 255.255.255.255\\\"\\nend\"\n      }\n    },\n    {\n      \"title\": \"Prevención de cuentas administrativas sin restricción de origen\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"2.2 No se permiten cuentas de administrador sin restricción de origen, es decir, con hosts de confianza equivalentes a 0.0.0.0/0.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"critical\",\n      \"intent\": \"Verificar que ninguna cuenta de administrador tenga configurado 0.0.0.0/0 como host de confianza.\",\n      \"remediation\": {\n        \"summary\": \"Eliminar hosts de confianza que permitan acceso desde cualquier origen.\",\n        \"steps\": [\n          \"Ir a System > Administrators\",\n          \"Revisar todas las cuentas\",\n          \"Asegurarse que ninguna tenga Trusted Hosts configurado como 0.0.0.0/0\",\n          \"Actualizar con redes específicas si es necesario\"\n        ],\n        \"fortigate_cli\": \"config system admin\\nedit \\\"admin_username\\\"\\nset trustedhost1 \\\"x.x.x.x 255.255.255.0\\\"\\nend\"\n      }\n    },\n    {\n      \"title\": \"Bloqueo automático tras intentos fallidos de autenticación\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"3.1 Tras un máximo de tres (3) intentos fallidos consecutivos de autenticación, la cuenta de administrador debe bloquearse automáticamente.\"\n      },\n      \"endpoints\": [\"password_policy\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la política de contraseñas configure el bloqueo automático tras 3 intentos fallidos.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el umbral de intentos fallidos para activar el bloqueo de cuentas.\",\n        \"steps\": [\n          \"Ir a System > Settings\",\n          \"Sección Password Policy\",\n          \"Establecer 'Lockout fail count' en 3 o menos\",\n          \"Habilitar 'Lockout'\"\n        ],\n        \"fortigate_cli\": \"config system password-policy\\nset lockout-fail-count 3\\nset lockout enable\\nend\"\n      }\n    },\n    {\n      \"title\": \"Duración mínima del bloqueo por intentos fallidos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"3.2 La duración del bloqueo por intentos fallidos no debe ser inferior a trescientos (300) segundos.\"\n      },\n      \"endpoints\": [\"password_policy\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la duración del bloqueo sea de al menos 300 segundos tras intentos fallidos.\",\n      \"remediation\": {\n        \"summary\": \"Ajustar la duración del bloqueo de cuentas a un mínimo de 300 segundos.\",\n        \"steps\": [\n          \"Ir a System > Settings\",\n          \"Sección Password Policy\",\n          \"Configurar 'Lockout duration' en 300 segundos o más\"\n        ],\n        \"fortigate_cli\": \"config system password-policy\\nset lockout-duration 300\\nend\"\n      }\n    },\n    {\n      \"title\": \"Tiempo de cierre de sesión por inactividad\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"4.1 Las sesiones administrativas deben cerrarse automáticamente tras un máximo de diez (10) minutos de inactividad.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el cierre automático de sesión por inactividad esté configurado en 10 minutos o menos.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el timeout de inactividad para sesiones administrativas.\",\n        \"steps\": [\n          \"Ir a System > Settings\",\n          \"Sección Administrators\",\n          \"Configurar 'Idle Timeout' en 10 minutos o menos\"\n        ],\n        \"fortigate_cli\": \"config system global\\nset admintimeout 10\\nend\"\n      }\n    },\n    {\n      \"title\": \"Uso exclusivo de HTTPS para administración\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"5.1 La administración del equipo debe realizarse exclusivamente mediante HTTPS; el acceso HTTP sin cifrar a la interfaz de administración debe estar deshabilitado o redirigido a HTTPS.\"\n      },\n      \"endpoints\": [\"interfaces\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el acceso administrativo HTTP esté deshabilitado en las interfaces.\",\n      \"remediation\": {\n        \"summary\": \"Deshabilitar el acceso HTTP y habilitar solo HTTPS en las interfaces administrativas.\",\n        \"steps\": [\n          \"Ir a Network > Interfaces\",\n          \"Seleccionar la interfaz administrativa\",\n          \"En Administrative Access, desmarcar 'HTTP'\",\n          \"Marcar 'HTTPS'\"\n        ],\n        \"fortigate_cli\": \"config system interface\\nedit \\\"interface_name\\\"\\nset allowaccess https ssh\\nunset allowaccess http\\nend\"\n      }\n    },\n    {\n      \"title\": \"Prohibición de HTTP y Telnet como protocolos administrativos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"5.2 Ninguna interfaz de red debe permitir administración mediante HTTP ni Telnet.\"\n      },\n      \"endpoints\": [\"interfaces\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que ninguna interfaz tenga habilitado acceso administrativo HTTP o Telnet.\",\n      \"remediation\": {\n        \"summary\": \"Deshabilitar HTTP y Telnet en todas las interfaces del equipo.\",\n        \"steps\": [\n          \"Revisar todas las interfaces en Network > Interfaces\",\n          \"Verificar que ninguna tenga marcado 'HTTP' o 'Telnet' en Administrative Access\",\n          \"Corregir aquellas que lo tengan habilitado\"\n        ],\n        \"fortigate_cli\": \"config system interface\\nedit \\\"interface_name\\\"\\nunset allowaccess http\\nunset allowaccess telnet\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1273,
+      "output_tokens": 1912,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 48382.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def main():\n    audit_check_0001()\n    audit_check_0002()\n    audit_check_0003()\n    audit_check_0004()\n    audit_check_0005()\n    audit_check_0006()\n    audit_check_0007()\n\ndef audit_check_0001():\n    data = fgt.get(\"admins\")\n    status = \"pass\"\n    evidence = \"\"\n    endpoints_used = [\"admins\"]\n    for admin in data:\n        name_val = admin[\"name\"] if \"name\" in admin else None\n        trusthosts = []\n        for i in range(1, 11):\n            trusthost_key = \"trusthost\" + str(i)\n            trusthost_val = admin[trusthost_key] if trusthost_key in admin else None\n            if trusthost_val:\n                trusthosts = trusthosts + [trusthost_val]\n        for i in range(1, 11):\n            trusthost_key = \"ip6-trusthost\" + str(i)\n            trusthost_val = admin[trusthost_key] if trusthost_key in admin else None\n            if trusthost_val:\n                trusthosts = trusthosts + [trusthost_val]\n        if len(trusthosts) == 0:\n            status = \"fail\"\n            evidence = evidence + \"Admin \" + str(name_val) + \" sin trusthost; \"\n    if status == \"pass\":\n        evidence = \"Todos admins con trusthost\"\n    report.finding(\"chk-0001\", status, evidence, endpoints_used)\n\ndef audit_check_0002():\n    data = fgt.get(\"admins\")\n    status = \"pass\"\n    evidence = \"\"\n    endpoints_used = [\"admins\"]\n    for admin in data:\n        name_val = admin[\"name\"] if \"name\" in admin else None\n        for i in range(1, 11):\n            trusthost_key = \"trusthost\" + str(i)\n            trusthost_val = admin[trusthost_key] if trusthost_key in admin else None\n            if trusthost_val == \"0.0.0.0 0.0.0.0\":\n                status = \"fail\"\n                evidence = evidence + \"Admin \" + str(name_val) + \" trusthost \" + trusthost_val + \"; \"\n    if status == \"pass\":\n        evidence = \"Ningun admin tiene 0.0.0.0/0\"\n    report.finding(\"chk-0002\", status, evidence, endpoints_used)\n\ndef audit_check_0003():\n    data = fgt.get(\"password_policy\")\n    status = \"indeterminate\"\n    evidence = \"Falta campo para bloqueo tras intentos\"\n    endpoints_used = [\"password_policy\"]\n    report.finding(\"chk-0003\", status, evidence, endpoints_used)\n\ndef audit_check_0004():\n    data = fgt.get(\"password_policy\")\n    status = \"indeterminate\"\n    evidence = \"Falta campo de duracion de bloqueo\"\n    endpoints_used = [\"password_policy\"]\n    report.finding(\"chk-0004\", status, evidence, endpoints_used)\n\ndef audit_check_0005():\n    data = fgt.get(\"system_global\")\n    status = \"indeterminate\"\n    evidence = \"Falta campo admintimeout\"\n    endpoints_used = [\"system_global\"]\n    if \"admintimeout\" in data:\n        admintimeout_val = data[\"admintimeout\"]\n        if admintimeout_val <= 10:\n            status = \"pass\"\n            evidence = \"admintimeout \" + str(admintimeout_val) + \" <=10 min\"\n        else:\n            status = \"fail\"\n            evidence = \"admintimeout \" + str(admintimeout_val) + \" >10 min\"\n    report.finding(\"chk-0005\", status, evidence, endpoints_used)\n\ndef audit_check_0006():\n    data = fgt.get(\"interfaces\")\n    status = \"pass\"\n    evidence = \"\"\n    endpoints_used = [\"interfaces\"]\n    for iface in data:\n        name_val = iface[\"name\"] if \"name\" in iface else None\n        allowaccess_val = iface[\"allowaccess\"] if \"allowaccess\" in iface else None\n        if allowaccess_val and \"https\" not in allowaccess_val:\n            status = \"fail\"\n            evidence = evidence + \"Interfaz \" + str(name_val) + \" sin HTTPS; \"\n    if status == \"pass\":\n        evidence = \"Interfaces con HTTPS\"\n    report.finding(\"chk-0006\", status, evidence, endpoints_used)\n\ndef audit_check_0007():\n    data = fgt.get(\"interfaces\")\n    status = \"pass\"\n    evidence = \"\"\n    endpoints_used = [\"interfaces\"]\n    for iface in data:\n        name_val = iface[\"name\"] if \"name\" in iface else None\n        allowaccess_val = iface[\"allowaccess\"] if \"allowaccess\" in iface else None\n        if allowaccess_val:\n            if \"http\" in allowaccess_val:\n                status = \"fail\"\n                evidence = evidence + \"Interfaz \" + str(name_val) + \" permite HTTP; \"\n            if \"telnet\" in allowaccess_val:\n                status = \"fail\"\n                evidence = evidence + \"Interfaz \" + str(name_val) + \" permite Telnet; \"\n    if status == \"pass\":\n        evidence = \"Ninguna interfaz tiene HTTP ni Telnet\"\n    report.finding(\"chk-0007\", status, evidence, endpoints_used)\n\nmain()",
+      "input_tokens": 12374,
+      "output_tokens": 1202,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 62949.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 9
+}

@@ -1,0 +1,359 @@
+{
+  "policy": "politica-contrasenas",
+  "started_at": "2026-12-02T21:24:59+00:00",
+  "finished_at": "2026-12-02T21:26:32+00:00",
+  "model_id": "mistral.mistral-large-3-675b-instruct",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-contrasenas",
+    "status": "generation_failed",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": false,
+    "attempts_used": 3,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 3,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": false,
+    "checks_count": 9,
+    "checks_in_range": true,
+    "check_recall": 1.0,
+    "expected_matched": [
+      "password-min-length",
+      "password-complexity",
+      "password-reuse-history",
+      "admin-password-expiry",
+      "admin-force-password-change",
+      "local-user-two-factor",
+      "disabled-local-users",
+      "sslvpn-idle-timeout"
+    ],
+    "expected_missed": [],
+    "endpoint_precision": 1.0,
+    "endpoint_refs_ok": 14,
+    "endpoint_refs_total": 14,
+    "remediation_coverage": 1.0,
+    "input_tokens": 43657,
+    "output_tokens": 10776,
+    "cache_read_tokens": 0,
+    "latency_ms": 91579.0,
+    "wall_ms": 92290.2,
+    "model_ids": [
+      "mistral.mistral-large-3-675b-instruct"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Longitud mínima de contraseñas de administradores y usuarios locales",
+        "endpoints": [
+          "password_policy",
+          "local_users",
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Complejidad de contraseñas de administradores y usuarios locales",
+        "endpoints": [
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Historial de contraseñas para evitar reutilización",
+        "endpoints": [
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Caducidad de contraseñas para cuentas de administrador",
+        "endpoints": [
+          "password_policy",
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0005",
+        "title": "Cambio de contraseña obligatorio en primer inicio para administradores",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0006",
+        "title": "Doble factor de autenticación para usuarios locales de acceso remoto",
+        "endpoints": [
+          "local_users",
+          "vpn_ssl"
+        ]
+      },
+      {
+        "check_id": "chk-0007",
+        "title": "Prohibición de usuarios locales de acceso remoto autenticados solo con contraseña",
+        "endpoints": [
+          "local_users",
+          "vpn_ssl"
+        ]
+      },
+      {
+        "check_id": "chk-0008",
+        "title": "Cierre de sesiones inactivas en el portal SSL-VPN",
+        "endpoints": [
+          "vpn_ssl"
+        ]
+      },
+      {
+        "check_id": "chk-0009",
+        "title": "Límite de duración máxima de sesiones SSL-VPN",
+        "endpoints": [
+          "vpn_ssl"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:25:16.711Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 1247,
+      "output_tokens": 2425,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 16794.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:25:29.752Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 12163,
+      "output_tokens": 2994,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 12871.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:25:29.765Z",
+      "attempt": 1,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 6,
+      "errors": [
+        {
+          "rule_id": "max_nesting_exceeded",
+          "failure_kind": "allowlist",
+          "message": "nesting depth 5 exceeds the cap of 4",
+          "line": 39,
+          "col": 16
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.add' is only allowed on fgt/report",
+          "line": 250,
+          "col": 16
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.append' is only allowed on fgt/report",
+          "line": 257,
+          "col": 12
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 261,
+          "col": 63
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.append' is only allowed on fgt/report",
+          "line": 288,
+          "col": 16
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 293,
+          "col": 67
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:25:55.284Z",
+      "stage": "reduce",
+      "attempt": 2,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 15312,
+      "output_tokens": 2589,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 25351.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:25:55.293Z",
+      "attempt": 2,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 4,
+      "errors": [
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 152,
+          "col": 98
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 166,
+          "col": 96
+        },
+        {
+          "rule_id": "check_id_not_literal",
+          "failure_kind": "allowlist",
+          "message": "argument 0 must be a string literal",
+          "line": 174,
+          "col": 8
+        },
+        {
+          "rule_id": "check_id_not_literal",
+          "failure_kind": "allowlist",
+          "message": "argument 0 must be a string literal",
+          "line": 178,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:26:32.033Z",
+      "stage": "reduce",
+      "attempt": 3,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 14935,
+      "output_tokens": 2768,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 36563.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:26:32.043Z",
+      "attempt": 3,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 2,
+      "errors": [
+        {
+          "rule_id": "check_id_not_literal",
+          "failure_kind": "allowlist",
+          "message": "argument 0 must be a string literal",
+          "line": 192,
+          "col": 8
+        },
+        {
+          "rule_id": "check_id_not_literal",
+          "failure_kind": "allowlist",
+          "message": "argument 0 must be a string literal",
+          "line": 196,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:26:32.043Z",
+      "success": false,
+      "attempts_used": 3,
+      "failure_kinds_per_attempt": [
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ]
+      ],
+      "reduce_calls": 3,
+      "first_valid_attempt": null
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Longitud mínima de contraseñas de administradores y usuarios locales\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"2.1 Las contraseñas deben tener una longitud mínima de doce (12) caracteres.\"\n      },\n      \"endpoints\": [\"password_policy\", \"local_users\", \"admins\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la política de contraseñas exige al menos 12 caracteres y que las cuentas existentes cumplen con este requisito.\",\n      \"remediation\": {\n        \"summary\": \"Configurar la política de contraseñas para exigir una longitud mínima de 12 caracteres y actualizar las contraseñas que no cumplan.\",\n        \"steps\": [\n          \"1. Ir a System > Settings.\",\n          \"2. Configurar 'Minimum password length' a 12 en la sección 'Password Policy'.\",\n          \"3. Revisar y actualizar las contraseñas de administradores y usuarios locales que no cumplan con este requisito.\"\n        ],\n        \"fortigate_cli\": \"config system password-policy\\nset min-change-chars 1\\nset min-length 12\\nend\"\n      }\n    },\n    {\n      \"title\": \"Complejidad de contraseñas de administradores y usuarios locales\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"2.2 Las contraseñas deben combinar al menos tres de las siguientes cuatro categorías: letras mayúsculas, letras minúsculas, dígitos y símbolos.\"\n      },\n      \"endpoints\": [\"password_policy\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la política de contraseñas exige al menos tres categorías de complejidad.\",\n      \"remediation\": {\n        \"summary\": \"Configurar la política de contraseñas para exigir al menos tres categorías de complejidad.\",\n        \"steps\": [\n          \"1. Ir a System > Settings.\",\n          \"2. En la sección 'Password Policy', activar al menos tres de las opciones: 'Require Uppercase Letters', 'Require Lowercase Letters', 'Require Numbers', 'Require Special Characters'.\"\n        ],\n        \"fortigate_cli\": \"config system password-policy\\nset change-password enable\\nset min-upper-case-letters 1\\nset min-lower-case-letters 1\\nset min-non-alphanumeric 1\\nend\"\n      }\n    },\n    {\n      \"title\": \"Historial de contraseñas para evitar reutilización\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"2.3 No se permite reutilizar ninguna de las últimas cuatro (4) contraseñas.\"\n      },\n      \"endpoints\": [\"password_policy\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la política de contraseñas no permita reutilizar las últimas 4 contraseñas.\",\n      \"remediation\": {\n        \"summary\": \"Configurar la política de contraseñas para recordar las últimas 4 contraseñas y evitar su reutilización.\",\n        \"steps\": [\n          \"1. Ir a System > Settings.\",\n          \"2. En la sección 'Password Policy', establecer 'Password History' a 4.\"\n        ],\n        \"fortigate_cli\": \"config system password-policy\\nset password-history 4\\nend\"\n      }\n    },\n    {\n      \"title\": \"Caducidad de contraseñas para cuentas de administrador\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"3.1 Las contraseñas de las cuentas de administrador deben tener una fecha de caducidad configurada y renovarse al menos cada noventa (90) días.\"\n      },\n      \"endpoints\": [\"password_policy\", \"admins\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la política de contraseñas exige renovación cada 90 días y que las cuentas de administrador tienen esta configuración aplicada.\",\n      \"remediation\": {\n        \"summary\": \"Configurar la política de contraseñas para exigir renovación cada 90 días.\",\n        \"steps\": [\n          \"1. Ir a System > Settings.\",\n          \"2. En la sección 'Password Policy', establecer 'Password Expiration' a 90 días.\",\n          \"3. Verificar que todas las cuentas de administrador tienen activada la opción 'Enforce Change On Next Login' si no han cambiado su contraseña en los últimos 90 días.\"\n        ],\n        \"fortigate_cli\": \"config system password-policy\\nset expire-day 90\\nend\"\n      }\n    },\n    {\n      \"title\": \"Cambio de contraseña obligatorio en primer inicio para administradores\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"3.2 Las cuentas de administrador creadas con contraseña inicial deben forzar el cambio de contraseña en el primer inicio de sesión.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que las cuentas de administrador recién creadas exigen cambio de contraseña en el primer inicio de sesión.\",\n      \"remediation\": {\n        \"summary\": \"Configurar las cuentas de administrador para exigir cambio de contraseña en el primer inicio de sesión.\",\n        \"steps\": [\n          \"1. Ir a System > Admin > Administrators.\",\n          \"2. Para cada cuenta de administrador, activar la opción 'Force password change on next login'.\"\n        ],\n        \"fortigate_cli\": \"config system admin\\nedit <admin_name>\\nset force-password-change enable\\nnext\\nend\"\n      }\n    },\n    {\n      \"title\": \"Doble factor de autenticación para usuarios locales de acceso remoto\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"4.1 Todo usuario local habilitado para acceso remoto debe tener activado un segundo factor de autenticación (token FortiToken, correo electrónico o SMS).\"\n      },\n      \"endpoints\": [\"local_users\", \"vpn_ssl\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que todos los usuarios locales habilitados para acceso remoto tienen activado un segundo factor de autenticación.\",\n      \"remediation\": {\n        \"summary\": \"Configurar doble factor de autenticación para todos los usuarios locales de acceso remoto.\",\n        \"steps\": [\n          \"1. Ir a User & Authentication > User Definition.\",\n          \"2. Editar cada usuario local habilitado para acceso remoto y activar la opción 'Two-factor Authentication'.\",\n          \"3. Configurar método de autenticación de dos factores (FortiToken, email o SMS).\"\n        ],\n        \"fortigate_cli\": \"config user local\\nedit <user_name>\\nset two-factor <fortitoken|email|sms>\\nnext\\nend\"\n      }\n    },\n    {\n      \"title\": \"Prohibición de usuarios locales de acceso remoto autenticados solo con contraseña\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"4.2 No se admiten usuarios locales de acceso remoto autenticados únicamente con contraseña.\"\n      },\n      \"endpoints\": [\"local_users\", \"vpn_ssl\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que ningún usuario local habilitado para acceso remoto se autentica únicamente con contraseña.\",\n      \"remediation\": {\n        \"summary\": \"Configurar todos los usuarios locales para que utilicen doble factor de autenticación y no solo contraseña.\",\n        \"steps\": [\n          \"1. Ir a User & Authentication > User Definition.\",\n          \"2. Revisar cada usuario local con acceso remoto y verificar que tenga habilitado un segundo factor de autenticación.\"\n        ],\n        \"fortigate_cli\": null\n      }\n    },\n    {\n      \"title\": \"Cierre de sesiones inactivas en el portal SSL-VPN\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"6.1 El portal SSL-VPN debe cerrar las sesiones inactivas tras un máximo de cinco (5) minutos sin actividad.\"\n      },\n      \"endpoints\": [\"vpn_ssl\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el portal SSL-VPN cierra sesiones inactivas tras 5 minutos.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el portal SSL-VPN para cerrar sesiones inactivas tras 5 minutos.\",\n        \"steps\": [\n          \"1. Ir a VPN > SSL-VPN Settings.\",\n          \"2. En 'Authentication Timeout', establecer el valor a 5 minutos.\"\n        ],\n        \"fortigate_cli\": \"config vpn ssl settings\\nset auth-timeout 5\\nend\"\n      }\n    },\n    {\n      \"title\": \"Límite de duración máxima de sesiones SSL-VPN\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"6.2 El tiempo máximo total de una sesión SSL-VPN no debe superar las ocho (8) horas.\"\n      },\n      \"endpoints\": [\"vpn_ssl\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el portal SSL-VPN limita la duración máxima de las sesiones a 8 horas.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el límite máximo de duración de sesiones SSL-VPN a 8 horas.\",\n        \"steps\": [\n          \"1. Ir a VPN > SSL-VPN Settings.\",\n          \"2. En 'Idle Timeout', establecer 'Session Timeout' a 8 horas (480 minutos).\"\n        ],\n        \"fortigate_cli\": \"config vpn ssl settings\\nset login-timeout 480\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1247,
+      "output_tokens": 2425,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 16794.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def audit_password_policy_min_length():\n    policy = fgt.get(\"password_policy\")\n    evidence = \"\"\n    status = \"fail\"\n    min_len = 0\n    if policy and \"minimum-length\" in policy:\n        min_len = policy[\"minimum-length\"]\n        evidence = f\"Minimum password length in policy: {min_len}\"\n        if min_len >= 12:\n            status = \"pass\"\n        else:\n            status = \"fail\"\n    else:\n        evidence = \"Field 'minimum-length' not found in password_policy\"\n        status = \"indeterminate\"\n\n    report.finding(\"chk-0001\", status, evidence)\n\ndef audit_local_users_min_password_length():\n    local_users = fgt.get(\"local_users\")\n    policy = fgt.get(\"password_policy\")\n    evidence = \"\"\n    status = \"not_applicable\"\n    policy_min_len = 0\n    compliance_failure = False\n\n    if policy and \"minimum-length\" in policy:\n        policy_min_len = policy[\"minimum-length\"]\n    else:\n        evidence = \"Field 'minimum-length' not found in password_policy\"\n        report.finding(\"chk-0001\", \"indeterminate\", evidence)\n        return\n\n    if local_users:\n        status = \"pass\"\n        for user in local_users:\n            if \"passwd\" in user:\n                passwd = user[\"passwd\"]\n                if not passwd or len(passwd) < policy_min_len:\n                    compliance_failure = True\n                    evidence = evidence + f\"User '{user['name']}' has password shorter than {policy_min_len}. \"\n        if compliance_failure:\n            status = \"fail\"\n            evidence = \"Policy minimum length: \" + str(policy_min_len) + \". Evidence: \" + evidence\n        else:\n            evidence = \"Policy minimum length: \" + str(policy_min_len) + \". All local users comply.\"\n    else:\n        evidence = \"No local_users found\"\n        status = \"not_applicable\"\n\n    report.finding(\"chk-0001\", status, evidence, [\"local_users\"])\n\ndef audit_admins_min_password_length():\n    admins = fgt.get(\"admins\")\n    policy = fgt.get(\"password_policy\")\n    evidence = \"\"\n    status = \"not_applicable\"\n    policy_min_len = 0\n    compliance_failure = False\n\n    if policy and \"minimum-length\" in policy:\n        policy_min_len = policy[\"minimum-length\"]\n    else:\n        evidence = \"Field 'minimum-length' not found in password_policy\"\n        report.finding(\"chk-0001\", \"indeterminate\", evidence)\n        return\n\n    if admins:\n        status = \"pass\"\n        for admin in admins:\n            if \"password\" in admin:\n                password = admin[\"password\"]\n                if not password or len(password) < policy_min_len:\n                    compliance_failure = True\n                    evidence = evidence + f\"Admin '{admin['name']}' has password shorter than {policy_min_len}. \"\n        if compliance_failure:\n            status = \"fail\"\n            evidence = \"Policy minimum length: \" + str(policy_min_len) + \". Evidence: \" + evidence\n        else:\n            evidence = \"Policy minimum length: \" + str(policy_min_len) + \". All admins comply.\"\n    else:\n        evidence = \"No admins found\"\n        status = \"not_applicable\"\n\n    report.finding(\"chk-0001\", status, evidence, [\"admins\"])\n\ndef check_password_complexity():\n    policy = fgt.get(\"password_policy\")\n    evidence = \"\"\n    status = \"fail\"\n    min_lower = 0\n    min_upper = 0\n    min_number = 0\n    min_non_alnum = 0\n\n    if policy:\n        if \"min-lower-case-letter\" in policy:\n            min_lower = policy[\"min-lower-case-letter\"]\n        if \"min-upper-case-letter\" in policy:\n            min_upper = policy[\"min-upper-case-letter\"]\n        if \"min-number\" in policy:\n            min_number = policy[\"min-number\"]\n        if \"min-non-alphanumeric\" in policy:\n            min_non_alnum = policy[\"min-non-alphanumeric\"]\n\n        categories = 0\n        if min_lower > 0:\n            categories = categories + 1\n        if min_upper > 0:\n            categories = categories + 1\n        if min_number > 0:\n            categories = categories + 1\n        if min_non_alnum > 0:\n            categories = categories + 1\n\n        evidence = (\n            f\"Lowercase: {min_lower}, Uppercase: {min_upper}, \"\n            f\"Number: {min_number}, Non-alphanumeric: {min_non_alnum}. \"\n            f\"Categories met: {categories}\"\n        )\n\n        if categories >= 3:\n            status = \"pass\"\n    else:\n        evidence = \"password_policy endpoint not found\"\n        status = \"indeterminate\"\n\n    report.finding(\"chk-0002\", status, evidence)\n\ndef check_password_history():\n    policy = fgt.get(\"password_policy\")\n    evidence = \"\"\n    status = \"fail\"\n    reuse_limit = 0\n\n    if policy and \"reuse-password\" in policy and \"reuse-password-limit\" in policy:\n        reuse = policy[\"reuse-password\"]\n        reuse_limit = policy[\"reuse-password-limit\"]\n        evidence = f\"Password reuse: {reuse}, reuse limit: {reuse_limit}\"\n        if reuse == \"enable\" and reuse_limit >= 4:\n            status = \"pass\"\n        else:\n            status = \"fail\"\n    else:\n        if not policy:\n            evidence = \"password_policy endpoint not found\"\n        else:\n            evidence = \"Required fields ('reuse-password', 'reuse-password-limit') not found\"\n        status = \"indeterminate\"\n\n    report.finding(\"chk-0003\", status, evidence)\n\ndef check_password_expiry():\n    policy = fgt.get(\"password_policy\")\n    evidence = \"\"\n    status = \"fail\"\n    expire_status = \"disable\"\n    expire_days = 0\n\n    if policy and \"expire-status\" in policy and \"expire-day\" in policy:\n        expire_status = policy[\"expire-status\"]\n        expire_days = policy[\"expire-day\"]\n        evidence = f\"Password expiry: {expire_status}, expiry days: {expire_days}\"\n        if expire_status == \"enable\" and expire_days <= 90:\n            status = \"pass\"\n        else:\n            status = \"fail\"\n    else:\n        if not policy:\n            evidence = \"password_policy endpoint not found\"\n        else:\n            evidence = \"Required fields ('expire-status', 'expire-day') not found\"\n        status = \"indeterminate\"\n\n    report.finding(\"chk-0004\", status, evidence)\n\ndef check_admin_password_expiry():\n    admins = fgt.get(\"admins\")\n    policy = fgt.get(\"password_policy\")\n    evidence = \"\"\n    status = \"not_applicable\"\n    expire_status = \"disable\"\n    expire_days = 0\n    compliance_failure = False\n\n    if policy and \"expire-status\" in policy and \"expire-day\" in policy:\n        expire_status = policy[\"expire-status\"]\n        expire_days = policy[\"expire-day\"]\n    else:\n        if not policy:\n            evidence = \"password_policy endpoint not found\"\n        else:\n            evidence = \"Required fields ('expire-status', 'expire-day') not found in password_policy\"\n        report.finding(\"chk-0004\", \"indeterminate\", evidence)\n        return\n\n    if admins:\n        status = \"pass\"\n        for admin in admins:\n            if \"force-password-change\" in admin and admin[\"force-password-change\"] != \"enable\":\n                compliance_failure = True\n                evidence = evidence + f\"Admin '{admin['name']}' not forced to change password. \"\n        if not compliance_failure:\n            evidence = f\"Policy: expiry days {expire_days}, status {expire_status}. All admins forced to change password.\"\n        else:\n            evidence = f\"Policy: expiry days {expire_days}, status {expire_status}. Evidence: \" + evidence\n            status = \"fail\"\n    else:\n        evidence = \"No admins found\"\n        status = \"not_applicable\"\n\n    report.finding(\"chk-0004\", status, evidence, [\"admins\"])\n\ndef check_admin_force_password_change():\n    admins = fgt.get(\"admins\")\n    evidence = \"\"\n    status = \"not_applicable\"\n    compliance_failure = False\n\n    if admins:\n        status = \"pass\"\n        for admin in admins:\n            if \"force-password-change\" in admin and admin[\"force-password-change\"] != \"enable\":\n                compliance_failure = True\n                evidence = evidence + f\"Admin '{admin['name']}' does not require password change on first login. \"\n        if compliance_failure:\n            status = \"fail\"\n            evidence = \"Evidence: \" + evidence\n        else:\n            evidence = \"All admins require password change on first login\"\n    else:\n        evidence = \"No admins found\"\n\n    report.finding(\"chk-0005\", status, evidence)\n\ndef check_local_users_two_factor_remote_access():\n    local_users = fgt.get(\"local_users\")\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    evidence = \"\"\n    status = \"not_applicable\"\n    vpn_users_two_factor = set()\n    vpn_enabled = False\n\n    if vpn_ssl and \"status\" in vpn_ssl and vpn_ssl[\"status\"] == \"enable\":\n        vpn_enabled = True\n\n    if local_users:\n        for user in local_users:\n            if \"two-factor\" in user and user[\"two-factor\"] != \"disable\":\n                vpn_users_two_factor.add(user[\"name\"])\n\n    if vpn_enabled and local_users:\n        compliance_failure = []\n        for user in local_users:\n            if \"name\" in user and user[\"name\"] in vpn_users_two_factor:\n                continue\n            compliance_failure.append(user[\"name\"])\n\n        if compliance_failure:\n            status = \"fail\"\n            evidence = f\"Local users without two-factor auth: {', '.join(compliance_failure)}\"\n        else:\n            status = \"pass\"\n            evidence = \"All local users for remote access have two-factor authentication enabled\"\n    else:\n        if not vpn_enabled:\n            evidence = \"VPN SSL not enabled\"\n        if not local_users:\n            evidence = \"No local users found\"\n        status = \"not_applicable\"\n\n    report.finding(\"chk-0006\", status, evidence)\n\ndef check_local_users_no_password_only_auth():\n    local_users = fgt.get(\"local_users\")\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    evidence = \"\"\n    status = \"not_applicable\"\n    vpn_enabled = False\n    password_only_users = []\n\n    if vpn_ssl and \"status\" in vpn_ssl and vpn_ssl[\"status\"] == \"enable\":\n        vpn_enabled = True\n\n    if local_users:\n        for user in local_users:\n            if \"two-factor\" in user and user[\"two-factor\"] == \"disable\" and \"type\" not in user:\n                password_only_users.append(user[\"name\"])\n\n    if vpn_enabled and local_users:\n        if password_only_users:\n            status = \"fail\"\n            evidence = f\"Users with password-only authentication: {', '.join(password_only_users)}\"\n        else:\n            status = \"pass\"\n            evidence = \"No local users with password-only authentication for remote access\"\n    else:\n        if not vpn_enabled:\n            evidence = \"VPN SSL not enabled\"\n        if not local_users:\n            evidence = \"No local users found\"\n        status = \"not_applicable\"\n\n    report.finding(\"chk-0007\", status, evidence)\n\ndef check_ssl_vpn_idle_timeout():\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    evidence = \"\"\n    status = \"fail\"\n    timeout = 0\n\n    if vpn_ssl and \"idle-timeout\" in vpn_ssl:\n        timeout = vpn_ssl[\"idle-timeout\"]\n        evidence = f\"SSL VPN idle timeout: {timeout} minutes\"\n        if timeout <= 5:\n            status = \"pass\"\n        else:\n            status = \"fail\"\n    else:\n        if not vpn_ssl:\n            evidence = \"vpn_ssl endpoint not found\"\n        else:\n            evidence = \"Field 'idle-timeout' not found in vpn_ssl\"\n        status = \"indeterminate\"\n\n    report.finding(\"chk-0008\", status, evidence)\n\ndef check_ssl_vpn_session_timeout():\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    evidence = \"\"\n    status = \"fail\"\n    timeout = 0\n\n    if vpn_ssl and \"auth-timeout\" in vpn_ssl:\n        timeout = vpn_ssl[\"auth-timeout\"]\n        evidence = f\"SSL VPN session timeout: {timeout} minutes\"\n        if timeout == 480:\n            status = \"pass\"\n        else:\n            status = \"fail\"\n    else:\n        if not vpn_ssl:\n            evidence = \"vpn_ssl endpoint not found\"\n        else:\n            evidence = \"Field 'auth-timeout' not found in vpn_ssl\"\n        status = \"indeterminate\"\n\n    report.finding(\"chk-0009\", status, evidence)\n\naudit_password_policy_min_length()\naudit_local_users_min_password_length()\naudit_admins_min_password_length()\ncheck_password_complexity()\ncheck_password_history()\ncheck_password_expiry()\ncheck_admin_password_expiry()\ncheck_admin_force_password_change()\ncheck_local_users_two_factor_remote_access()\ncheck_local_users_no_password_only_auth()\ncheck_ssl_vpn_idle_timeout()\ncheck_ssl_vpn_session_timeout()",
+      "input_tokens": 12163,
+      "output_tokens": 2994,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 12871.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 2,
+      "text": "```python\ndef audit_password_policy_min_length():\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"minimum-length\" not in policy:\n        report.finding(\"chk-0001\", \"indeterminate\", \"Field 'minimum-length' not found in password_policy\")\n        return\n    min_len = policy[\"minimum-length\"]\n    status = \"pass\" if min_len >= 12 else \"fail\"\n    report.finding(\"chk-0001\", status, f\"Minimum password length: {min_len}\")\n\ndef check_local_users_compliance():\n    local_users = fgt.get(\"local_users\")\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"minimum-length\" not in policy:\n        return False, \"\"\n    policy_min_len = policy[\"minimum-length\"]\n    if not local_users:\n        return True, \"No local_users found\"\n    evidence = \"\"\n    compliant = True\n    for user in local_users:\n        if \"passwd\" in user and (not user[\"passwd\"] or len(user[\"passwd\"]) < policy_min_len):\n            compliant = False\n            evidence += f\"User '{user['name']}' has password shorter than {policy_min_len}. \"\n    return compliant, evidence\n\ndef audit_local_users_min_password_length():\n    compliant, evidence = check_local_users_compliance()\n    if evidence == \"No local_users found\":\n        report.finding(\"chk-0001\", \"not_applicable\", evidence, [\"local_users\"])\n        return\n    policy = fgt.get(\"password_policy\")\n    policy_min_len = policy[\"minimum-length\"] if policy and \"minimum-length\" in policy else 0\n    status = \"pass\" if compliant else \"fail\"\n    full_evidence = f\"Policy minimum length: {policy_min_len}. \" + evidence\n    report.finding(\"chk-0001\", status, full_evidence, [\"local_users\"])\n\ndef check_admins_compliance():\n    admins = fgt.get(\"admins\")\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"minimum-length\" not in policy:\n        return False, \"\"\n    policy_min_len = policy[\"minimum-length\"]\n    if not admins:\n        return True, \"No admins found\"\n    evidence = \"\"\n    compliant = True\n    for admin in admins:\n        if \"password\" in admin and (not admin[\"password\"] or len(admin[\"password\"]) < policy_min_len):\n            compliant = False\n            evidence += f\"Admin '{admin['name']}' has password shorter than {policy_min_len}. \"\n    return compliant, evidence\n\ndef audit_admins_min_password_length():\n    compliant, evidence = check_admins_compliance()\n    if evidence == \"No admins found\":\n        report.finding(\"chk-0001\", \"not_applicable\", evidence, [\"admins\"])\n        return\n    policy = fgt.get(\"password_policy\")\n    policy_min_len = policy[\"minimum-length\"] if policy and \"minimum-length\" in policy else 0\n    status = \"pass\" if compliant else \"fail\"\n    full_evidence = f\"Policy minimum length: {policy_min_len}. \" + evidence\n    report.finding(\"chk-0001\", status, full_evidence, [\"admins\"])\n\ndef check_password_complexity():\n    policy = fgt.get(\"password_policy\")\n    if not policy:\n        report.finding(\"chk-0002\", \"indeterminate\", \"password_policy endpoint not found\")\n        return\n    min_lower = policy[\"min-lower-case-letter\"] if \"min-lower-case-letter\" in policy else 0\n    min_upper = policy[\"min-upper-case-letter\"] if \"min-upper-case-letter\" in policy else 0\n    min_number = policy[\"min-number\"] if \"min-number\" in policy else 0\n    min_non_alnum = policy[\"min-non-alphanumeric\"] if \"min-non-alphanumeric\" in policy else 0\n    categories = (min_lower > 0) + (min_upper > 0) + (min_number > 0) + (min_non_alnum > 0)\n    status = \"pass\" if categories >= 3 else \"fail\"\n    report.finding(\"chk-0002\", status,\n                   f\"Categories: lowercase={min_lower}, uppercase={min_upper}, number={min_number}, non-alnum={min_non_alnum}. Total: {categories}\")\n\ndef check_password_history():\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"reuse-password\" not in policy or \"reuse-password-limit\" not in policy:\n        status = \"indeterminate\"\n        evidence = \"Required fields not found in password_policy\" if policy else \"password_policy endpoint not found\"\n        report.finding(\"chk-0003\", status, evidence)\n        return\n    reuse = policy[\"reuse-password\"]\n    reuse_limit = policy[\"reuse-password-limit\"]\n    status = \"pass\" if reuse == \"enable\" and reuse_limit >= 4 else \"fail\"\n    report.finding(\"chk-0003\", status, f\"Password reuse: {reuse}, limit: {reuse_limit}\")\n\ndef check_password_expiry():\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"expire-status\" not in policy or \"expire-day\" not in policy:\n        status = \"indeterminate\"\n        evidence = \"Required fields not found in password_policy\" if policy else \"password_policy endpoint not found\"\n        report.finding(\"chk-0004\", status, evidence)\n        return\n    expire_status = policy[\"expire-status\"]\n    expire_days = policy[\"expire-day\"]\n    status = \"pass\" if expire_status == \"enable\" and expire_days <= 90 else \"fail\"\n    report.finding(\"chk-0004\", status, f\"Password expiry: {expire_status}, days: {expire_days}\")\n\ndef check_admin_expiry_compliance():\n    admins = fgt.get(\"admins\")\n    if not admins:\n        return True, \"No admins found\"\n    compliance_failure = False\n    evidence = \"\"\n    for admin in admins:\n        if \"force-password-change\" in admin and admin[\"force-password-change\"] != \"enable\":\n            compliance_failure = True\n            evidence += f\"Admin '{admin['name']}' not forced to change password. \"\n    return not compliance_failure, evidence\n\ndef check_admin_password_expiry():\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"expire-status\" not in policy or \"expire-day\" not in policy:\n        status = \"indeterminate\"\n        evidence = \"Required fields not found in password_policy\" if policy else \"password_policy endpoint not found\"\n        report.finding(\"chk-0004\", status, evidence)\n        return\n    compliant, evidence = check_admin_expiry_compliance()\n    status = \"pass\" if compliant else \"fail\"\n    policy_evidence = f\"Policy: expiry days {policy['expire-day']}, status {policy['expire-status']}. \"\n    report.finding(\"chk-0004\", status, policy_evidence + evidence, [\"admins\"])\n\ndef check_admin_force_password_change():\n    admins = fgt.get(\"admins\")\n    if not admins:\n        report.finding(\"chk-0005\", \"not_applicable\", \"No admins found\")\n        return\n    compliant = True\n    evidence = \"\"\n    for admin in admins:\n        if \"force-password-change\" in admin and admin[\"force-password-change\"] != \"enable\":\n            compliant = False\n            evidence += f\"Admin '{admin['name']}' does not require password change on first login. \"\n    status = \"pass\" if compliant else \"fail\"\n    report.finding(\"chk-0005\", status, evidence)\n\ndef check_local_users_two_factor():\n    local_users = fgt.get(\"local_users\")\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    if not vpn_ssl or \"status\" not in vpn_ssl or vpn_ssl[\"status\"] != \"enable\":\n        report.finding(\"chk-0006\", \"not_applicable\", \"VPN SSL not enabled\")\n        return\n    if not local_users:\n        report.finding(\"chk-0006\", \"not_applicable\", \"No local users found\")\n        return\n    vpn_users = {user[\"name\"] for user in local_users if \"two-factor\" in user and user[\"two-factor\"] != \"disable\"}\n    non_compliant = [user[\"name\"] for user in local_users if user[\"name\"] not in vpn_users]\n    status = \"pass\" if not non_compliant else \"fail\"\n    evidence = \"All users have two-factor\" if not non_compliant else f\"Users without two-factor: {', '.join(non_compliant)}\"\n    report.finding(\"chk-0006\", status, evidence)\n\ndef check_local_users_no_password_only():\n    local_users = fgt.get(\"local_users\")\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    if not vpn_ssl or \"status\" not in vpn_ssl or vpn_ssl[\"status\"] != \"enable\":\n        report.finding(\"chk-0007\", \"not_applicable\", \"VPN SSL not enabled\")\n        return\n    if not local_users:\n        report.finding(\"chk-0007\", \"not_applicable\", \"No local users found\")\n        return\n    password_only_users = [user[\"name\"] for user in local_users if \"two-factor\" in user and user[\"two-factor\"] == \"disable\" and \"type\" not in user]\n    status = \"pass\" if not password_only_users else \"fail\"\n    evidence = \"No password-only users\" if not password_only_users else f\"Password-only users: {', '.join(password_only_users)}\"\n    report.finding(\"chk-0007\", status, evidence)\n\ndef check_ssl_vpn_timeout(field, expected, check_id):\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    if not vpn_ssl or field not in vpn_ssl:\n        status = \"indeterminate\"\n        evidence = f\"Field '{field}' not found in vpn_ssl\" if vpn_ssl else \"vpn_ssl endpoint not found\"\n        report.finding(check_id, status, evidence)\n        return\n    timeout = vpn_ssl[field]\n    status = \"pass\" if timeout <= expected else \"fail\"\n    report.finding(check_id, status, f\"SSL VPN {field}: {timeout} minutes\")\n\ndef check_ssl_vpn_idle_timeout():\n    check_ssl_vpn_timeout(\"idle-timeout\", 5, \"chk-0008\")\n\ndef check_ssl_vpn_session_timeout():\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    if not vpn_ssl or \"auth-timeout\" not in vpn_ssl:\n        status = \"indeterminate\"\n        evidence = \"Field 'auth-timeout' not found in vpn_ssl\" if vpn_ssl else \"vpn_ssl endpoint not found\"\n        report.finding(\"chk-0009\", status, evidence)\n        return\n    timeout = vpn_ssl[\"auth-timeout\"]\n    status = \"pass\" if timeout == 480 else \"fail\"\n    report.finding(\"chk-0009\", status, f\"SSL VPN auth-timeout: {timeout} minutes\")\n\naudit_password_policy_min_length()\naudit_local_users_min_password_length()\naudit_admins_min_password_length()\ncheck_password_complexity()\ncheck_password_history()\ncheck_password_expiry()\ncheck_admin_password_expiry()\ncheck_admin_force_password_change()\ncheck_local_users_two_factor()\ncheck_local_users_no_password_only()\ncheck_ssl_vpn_idle_timeout()\ncheck_ssl_vpn_session_timeout()\n```",
+      "input_tokens": 15312,
+      "output_tokens": 2589,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 25351.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 3,
+      "text": "def audit_password_policy_min_length():\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"minimum-length\" not in policy:\n        report.finding(\"chk-0001\", \"indeterminate\", \"Field 'minimum-length' not found in password_policy\")\n        return\n    min_len = policy[\"minimum-length\"]\n    status = \"pass\" if min_len >= 12 else \"fail\"\n    report.finding(\"chk-0001\", status, f\"Minimum password length: {min_len}\")\n\ndef check_local_users_compliance():\n    local_users = fgt.get(\"local_users\")\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"minimum-length\" not in policy:\n        return False, \"\"\n    policy_min_len = policy[\"minimum-length\"]\n    if not local_users:\n        return True, \"No local_users found\"\n    evidence = \"\"\n    compliant = True\n    for user in local_users:\n        if \"passwd\" in user and (not user[\"passwd\"] or len(user[\"passwd\"]) < policy_min_len):\n            compliant = False\n            evidence = evidence + \"User '\" + user[\"name\"] + \"' has password shorter than \" + str(policy_min_len) + \". \"\n    return compliant, evidence\n\ndef audit_local_users_min_password_length():\n    compliant, evidence = check_local_users_compliance()\n    if evidence == \"No local_users found\":\n        report.finding(\"chk-0001\", \"not_applicable\", evidence, [\"local_users\"])\n        return\n    policy = fgt.get(\"password_policy\")\n    policy_min_len = policy[\"minimum-length\"] if policy and \"minimum-length\" in policy else 0\n    status = \"pass\" if compliant else \"fail\"\n    full_evidence = \"Policy minimum length: \" + str(policy_min_len) + \". \" + evidence\n    report.finding(\"chk-0001\", status, full_evidence, [\"local_users\"])\n\ndef check_admins_compliance():\n    admins = fgt.get(\"admins\")\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"minimum-length\" not in policy:\n        return False, \"\"\n    policy_min_len = policy[\"minimum-length\"]\n    if not admins:\n        return True, \"No admins found\"\n    evidence = \"\"\n    compliant = True\n    for admin in admins:\n        if \"password\" in admin and (not admin[\"password\"] or len(admin[\"password\"]) < policy_min_len):\n            compliant = False\n            evidence = evidence + \"Admin '\" + admin[\"name\"] + \"' has password shorter than \" + str(policy_min_len) + \". \"\n    return compliant, evidence\n\ndef audit_admins_min_password_length():\n    compliant, evidence = check_admins_compliance()\n    if evidence == \"No admins found\":\n        report.finding(\"chk-0001\", \"not_applicable\", evidence, [\"admins\"])\n        return\n    policy = fgt.get(\"password_policy\")\n    policy_min_len = policy[\"minimum-length\"] if policy and \"minimum-length\" in policy else 0\n    status = \"pass\" if compliant else \"fail\"\n    full_evidence = \"Policy minimum length: \" + str(policy_min_len) + \". \" + evidence\n    report.finding(\"chk-0001\", status, full_evidence, [\"admins\"])\n\ndef check_password_complexity():\n    policy = fgt.get(\"password_policy\")\n    if not policy:\n        report.finding(\"chk-0002\", \"indeterminate\", \"password_policy endpoint not found\")\n        return\n    min_lower = policy[\"min-lower-case-letter\"] if \"min-lower-case-letter\" in policy else 0\n    min_upper = policy[\"min-upper-case-letter\"] if \"min-upper-case-letter\" in policy else 0\n    min_number = policy[\"min-number\"] if \"min-number\" in policy else 0\n    min_non_alnum = policy[\"min-non-alphanumeric\"] if \"min-non-alphanumeric\" in policy else 0\n    categories = (min_lower > 0) + (min_upper > 0) + (min_number > 0) + (min_non_alnum > 0)\n    status = \"pass\" if categories >= 3 else \"fail\"\n    report.finding(\"chk-0002\", status,\n                   \"Categories: lowercase=\" + str(min_lower) + \", uppercase=\" + str(min_upper) +\n                   \", number=\" + str(min_number) + \", non-alnum=\" + str(min_non_alnum) + \". Total: \" + str(categories))\n\ndef check_password_history():\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"reuse-password\" not in policy or \"reuse-password-limit\" not in policy:\n        status = \"indeterminate\"\n        evidence = \"Required fields not found in password_policy\" if policy else \"password_policy endpoint not found\"\n        report.finding(\"chk-0003\", status, evidence)\n        return\n    reuse = policy[\"reuse-password\"]\n    reuse_limit = policy[\"reuse-password-limit\"]\n    status = \"pass\" if reuse == \"enable\" and reuse_limit >= 4 else \"fail\"\n    report.finding(\"chk-0003\", status, \"Password reuse: \" + str(reuse) + \", limit: \" + str(reuse_limit))\n\ndef check_password_expiry():\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"expire-status\" not in policy or \"expire-day\" not in policy:\n        status = \"indeterminate\"\n        evidence = \"Required fields not found in password_policy\" if policy else \"password_policy endpoint not found\"\n        report.finding(\"chk-0004\", status, evidence)\n        return\n    expire_status = policy[\"expire-status\"]\n    expire_days = policy[\"expire-day\"]\n    status = \"pass\" if expire_status == \"enable\" and expire_days <= 90 else \"fail\"\n    report.finding(\"chk-0004\", status, \"Password expiry: \" + str(expire_status) + \", days: \" + str(expire_days))\n\ndef check_admin_expiry_compliance():\n    admins = fgt.get(\"admins\")\n    if not admins:\n        return True, \"No admins found\"\n    compliance_failure = False\n    evidence = \"\"\n    for admin in admins:\n        if \"force-password-change\" in admin and admin[\"force-password-change\"] != \"enable\":\n            compliance_failure = True\n            evidence = evidence + \"Admin '\" + admin[\"name\"] + \"' not forced to change password. \"\n    return not compliance_failure, evidence\n\ndef check_admin_password_expiry():\n    policy = fgt.get(\"password_policy\")\n    if not policy or \"expire-status\" not in policy or \"expire-day\" not in policy:\n        status = \"indeterminate\"\n        evidence = \"Required fields not found in password_policy\" if policy else \"password_policy endpoint not found\"\n        report.finding(\"chk-0004\", status, evidence)\n        return\n    compliant, evidence = check_admin_expiry_compliance()\n    status = \"pass\" if compliant else \"fail\"\n    policy_evidence = \"Policy: expiry days \" + str(policy[\"expire-day\"]) + \", status \" + str(policy[\"expire-status\"]) + \". \"\n    report.finding(\"chk-0004\", status, policy_evidence + evidence, [\"admins\"])\n\ndef check_admin_force_password_change():\n    admins = fgt.get(\"admins\")\n    if not admins:\n        report.finding(\"chk-0005\", \"not_applicable\", \"No admins found\")\n        return\n    compliant = True\n    evidence = \"\"\n    for admin in admins:\n        if \"force-password-change\" in admin and admin[\"force-password-change\"] != \"enable\":\n            compliant = False\n            evidence = evidence + \"Admin '\" + admin[\"name\"] + \"' does not require password change on first login. \"\n    status = \"pass\" if compliant else \"fail\"\n    report.finding(\"chk-0005\", status, evidence)\n\ndef get_non_compliant_users_str(users_list):\n    result = \"\"\n    for i in range(len(users_list)):\n        if i > 0:\n            result = result + \", \"\n        result = result + users_list[i]\n    return result\n\ndef check_local_users_two_factor():\n    local_users = fgt.get(\"local_users\")\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    if not vpn_ssl or \"status\" not in vpn_ssl or vpn_ssl[\"status\"] != \"enable\":\n        report.finding(\"chk-0006\", \"not_applicable\", \"VPN SSL not enabled\")\n        return\n    if not local_users:\n        report.finding(\"chk-0006\", \"not_applicable\", \"No local users found\")\n        return\n    vpn_users = []\n    for user in local_users:\n        if \"two-factor\" in user and user[\"two-factor\"] != \"disable\":\n            vpn_users = vpn_users + [user[\"name\"]]\n    non_compliant = []\n    for user in local_users:\n        if user[\"name\"] not in vpn_users:\n            non_compliant = non_compliant + [user[\"name\"]]\n    status = \"pass\" if not non_compliant else \"fail\"\n    evidence = \"All users have two-factor\" if not non_compliant else \"Users without two-factor: \" + get_non_compliant_users_str(non_compliant)\n    report.finding(\"chk-0006\", status, evidence)\n\ndef check_local_users_no_password_only():\n    local_users = fgt.get(\"local_users\")\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    if not vpn_ssl or \"status\" not in vpn_ssl or vpn_ssl[\"status\"] != \"enable\":\n        report.finding(\"chk-0007\", \"not_applicable\", \"VPN SSL not enabled\")\n        return\n    if not local_users:\n        report.finding(\"chk-0007\", \"not_applicable\", \"No local users found\")\n        return\n    password_only_users = []\n    for user in local_users:\n        if \"two-factor\" in user and user[\"two-factor\"] == \"disable\" and \"type\" not in user:\n            password_only_users = password_only_users + [user[\"name\"]]\n    status = \"pass\" if not password_only_users else \"fail\"\n    evidence = \"No password-only users\" if not password_only_users else \"Password-only users: \" + get_non_compliant_users_str(password_only_users)\n    report.finding(\"chk-0007\", status, evidence)\n\ndef check_ssl_vpn_timeout(field, expected, check_id):\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    if not vpn_ssl or field not in vpn_ssl:\n        status = \"indeterminate\"\n        evidence = \"Field '\" + field + \"' not found in vpn_ssl\" if vpn_ssl else \"vpn_ssl endpoint not found\"\n        report.finding(check_id, status, evidence)\n        return\n    timeout = vpn_ssl[field]\n    status = \"pass\" if timeout <= expected else \"fail\"\n    report.finding(check_id, status, \"SSL VPN \" + field + \": \" + str(timeout) + \" minutes\")\n\ndef check_ssl_vpn_idle_timeout():\n    check_ssl_vpn_timeout(\"idle-timeout\", 5, \"chk-0008\")\n\ndef check_ssl_vpn_session_timeout():\n    vpn_ssl = fgt.get(\"vpn_ssl\")\n    if not vpn_ssl or \"auth-timeout\" not in vpn_ssl:\n        status = \"indeterminate\"\n        evidence = \"Field 'auth-timeout' not found in vpn_ssl\" if vpn_ssl else \"vpn_ssl endpoint not found\"\n        report.finding(\"chk-0009\", status, evidence)\n        return\n    timeout = vpn_ssl[\"auth-timeout\"]\n    status = \"pass\" if timeout == 480 else \"fail\"\n    report.finding(\"chk-0009\", status, \"SSL VPN auth-timeout: \" + str(timeout) + \" minutes\")\n\naudit_password_policy_min_length()\naudit_local_users_min_password_length()\naudit_admins_min_password_length()\ncheck_password_complexity()\ncheck_password_history()\ncheck_password_expiry()\ncheck_admin_password_expiry()\ncheck_admin_force_password_change()\ncheck_local_users_two_factor()\ncheck_local_users_no_password_only()\ncheck_ssl_vpn_idle_timeout()\ncheck_ssl_vpn_session_timeout()",
+      "input_tokens": 14935,
+      "output_tokens": 2768,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 36563.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 5
+}

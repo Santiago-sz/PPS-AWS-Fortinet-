@@ -1,0 +1,487 @@
+{
+  "policy": "politica-contrasenas",
+  "started_at": "2026-12-02T22:10:13+00:00",
+  "finished_at": "2026-12-02T22:14:18+00:00",
+  "model_id": "deepseek.v3.2",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-contrasenas",
+    "status": "generation_failed",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": false,
+    "attempts_used": 3,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 3,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": false,
+    "checks_count": 10,
+    "checks_in_range": true,
+    "check_recall": 1.0,
+    "expected_matched": [
+      "password-min-length",
+      "password-complexity",
+      "password-reuse-history",
+      "admin-password-expiry",
+      "admin-force-password-change",
+      "local-user-two-factor",
+      "disabled-local-users",
+      "sslvpn-idle-timeout"
+    ],
+    "expected_missed": [],
+    "endpoint_precision": 1.0,
+    "endpoint_refs_ok": 10,
+    "endpoint_refs_total": 10,
+    "remediation_coverage": 1.0,
+    "input_tokens": 43537,
+    "output_tokens": 8480,
+    "cache_read_tokens": 0,
+    "latency_ms": 244662.0,
+    "wall_ms": 245378.5,
+    "model_ids": [
+      "deepseek.v3.2"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Longitud mínima de contraseña de 12 caracteres",
+        "endpoints": [
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Complejidad de contraseña (3 de 4 categorías)",
+        "endpoints": [
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Historial de contraseñas sin reutilización de últimas 4",
+        "endpoints": [
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Fecha de caducidad para cuentas administrador (90 días)",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0005",
+        "title": "Cambio forzado en primer inicio para administradores",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0006",
+        "title": "Autenticación de doble factor para usuarios locales de acceso remoto",
+        "endpoints": [
+          "local_users"
+        ]
+      },
+      {
+        "check_id": "chk-0007",
+        "title": "Eliminación de usuarios locales deshabilitados dentro de 30 días",
+        "endpoints": [
+          "local_users"
+        ]
+      },
+      {
+        "check_id": "chk-0008",
+        "title": "No usuarios locales deshabilitados permanentemente",
+        "endpoints": [
+          "local_users"
+        ]
+      },
+      {
+        "check_id": "chk-0009",
+        "title": "Timeout de inactividad SSL-VPN de 5 minutos",
+        "endpoints": [
+          "vpn_ssl"
+        ]
+      },
+      {
+        "check_id": "chk-0010",
+        "title": "Tiempo máximo de sesión SSL-VPN de 8 horas",
+        "endpoints": [
+          "vpn_ssl"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T22:11:17.348Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 1320,
+      "output_tokens": 2707,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 63766.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T22:12:24.252Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 12707,
+      "output_tokens": 1887,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 66727.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T22:12:24.257Z",
+      "attempt": 1,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 15,
+      "errors": [
+        {
+          "rule_id": "max_nesting_exceeded",
+          "failure_kind": "allowlist",
+          "message": "nesting depth 5 exceeds the cap of 4",
+          "line": 52,
+          "col": 16
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 60,
+          "col": 60
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 80,
+          "col": 60
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 84,
+          "col": 4
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 85,
+          "col": 22
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 88,
+          "col": 15
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.get' is only allowed on fgt/report",
+          "line": 94,
+          "col": 72
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 99,
+          "col": 4
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 100,
+          "col": 22
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 104,
+          "col": 15
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T22:13:23.143Z",
+      "stage": "reduce",
+      "attempt": 2,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 14736,
+      "output_tokens": 1912,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 58705.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T22:13:23.150Z",
+      "attempt": 2,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 14,
+      "errors": [
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 48,
+          "col": 54
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 65,
+          "col": 54
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 69,
+          "col": 4
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 70,
+          "col": 22
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 73,
+          "col": 15
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 84,
+          "col": 4
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 85,
+          "col": 22
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 89,
+          "col": 15
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.get' is only allowed on fgt/report",
+          "line": 90,
+          "col": 11
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 95,
+          "col": 63
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T22:14:18.784Z",
+      "stage": "reduce",
+      "attempt": 3,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 14774,
+      "output_tokens": 1974,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 55464.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T22:14:18.789Z",
+      "attempt": 3,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 11,
+      "errors": [
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 79,
+          "col": 4
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 80,
+          "col": 22
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 83,
+          "col": 15
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 94,
+          "col": 4
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 95,
+          "col": 22
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 99,
+          "col": 15
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.get' is only allowed on fgt/report",
+          "line": 100,
+          "col": 11
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 113,
+          "col": 4
+        },
+        {
+          "rule_id": "denied_name:builtin",
+          "failure_kind": "allowlist",
+          "message": "'locals' is a denied builtin",
+          "line": 114,
+          "col": 22
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.get' is only allowed on fgt/report",
+          "line": 117,
+          "col": 16
+        }
+      ]
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T22:14:18.789Z",
+      "success": false,
+      "attempts_used": 3,
+      "failure_kinds_per_attempt": [
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ]
+      ],
+      "reduce_calls": 3,
+      "first_valid_attempt": null
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Longitud mínima de contraseña de 12 caracteres\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"Las contraseñas deben tener una longitud mínima de doce (12) caracteres.\"\n      },\n      \"endpoints\": [\"password_policy\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que la política de contraseñas del sistema exige al menos 12 caracteres para cumplir con requisitos de seguridad contra ataques por fuerza bruta.\",\n      \"remediation\": {\n        \"summary\": \"Configurar la política de contraseñas para establecer la longitud mínima en 12 caracteres.\",\n        \"steps\": [\"Ir a Sistema > Configuración > Política de administrador\", \"En la sección Política de contraseñas, establecer 'Longitud mínima' en 12\", \"Aplicar cambios\"],\n        \"fortigate_cli\": \"config system password-policy\\n    set min-length 12\\nend\"\n      }\n    },\n    {\n      \"title\": \"Complejidad de contraseña (3 de 4 categorías)\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"Las contraseñas deben combinar al menos tres de las siguientes cuatro categorías: letras mayúsculas, letras minúsculas, dígitos y símbolos.\"\n      },\n      \"endpoints\": [\"password_policy\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la política de contraseñas requiere combinación de múltiples tipos de caracteres para aumentar la entropía y dificultar cracking.\",\n      \"remediation\": {\n        \"summary\": \"Configurar política de contraseñas para requerir múltiples tipos de caracteres.\",\n        \"steps\": [\"Ir a Sistema > Configuración > Política de administrador\", \"En Política de contraseñas, activar marcas para:\",\n                  \"Requerir letras minúsculas\", \"Requerir letras mayúsculas\", \"Requerir números\", \"Requerir símbolos\"],\n        \"fortigate_cli\": \"config system password-policy\\n    set required-mixed-case enable\\n    set require-digit enable\\n    set require-special-character enable\\nend\"\n      }\n    },\n    {\n      \"title\": \"Historial de contraseñas sin reutilización de últimas 4\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"No se permite reutilizar ninguna de las últimas cuatro (4) contraseñas.\"\n      },\n      \"endpoints\": [\"password_policy\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el sistema mantiene un historial que impide reutilizar contraseñas recientes, mitigando riesgos tras compromisos.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el historial de contraseñas para evitar reutilización.\",\n        \"steps\": [\"Ir a Sistema > Configuración > Política de administrador\", \"En Política de contraseñas, establecer 'Prevenir reutilización de contraseñas' en 4 o más\"],\n        \"fortigate_cli\": \"config system password-policy\\n    set password-reuse-limit 4\\nend\"\n      }\n    },\n    {\n      \"title\": \"Fecha de caducidad para cuentas administrador (90 días)\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"Las contraseñas de las cuentas de administrador deben tener una fecha de caducidad configurada y renovarse al menos cada noventa (90) días.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que todas las cuentas de administrador tienen fecha de expiración configurada para forzar renovación periódica y reducir riesgo de cuentas comprometidas.\",\n      \"remediation\": {\n        \"summary\": \"Establecer fecha de expiración en cuentas de administrador.\",\n        \"steps\": [\"Ir a Sistema > Administradores\", \"Seleccionar cada administrador\", \"Establecer 'Fecha de expiración de contraseña' dentro de 90 días\"],\n        \"fortigate_cli\": \"config system admin\\n    edit <nombre_admin>\\n        set password-expire 2024-06-15  # Ejemplo: 90 días desde hoy\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Cambio forzado en primer inicio para administradores\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"Las cuentas de administrador creadas con contraseña inicial deben forzar el cambio de contraseña en el primer inicio de sesión.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que las cuentas nuevas requieren cambio inmediato de contraseña predeterminada, mitigando riesgos de configuración inicial.\",\n      \"remediation\": {\n        \"summary\": \"Habilitar cambio forzoso de contraseña en primer inicio.\",\n        \"steps\": [\"Ir a Sistema > Administradores\", \"Para cada administrador nuevo, activar 'Forzar cambio de contraseña'\"],\n        \"fortigate_cli\": \"config system admin\\n    edit <nombre_admin>\\n        set force-password-change enable\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Autenticación de doble factor para usuarios locales de acceso remoto\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"Todo usuario local habilitado para acceso remoto debe tener activado un segundo factor de autenticación (token FortiToken, correo electrónico o SMS).\"\n      },\n      \"endpoints\": [\"local_users\"],\n      \"severity\": \"critical\",\n      \"intent\": \"Verificar que usuarios locales con acceso remoto usan doble factor para prevenir acceso no autorizado incluso si la contraseña se ve comprometida.\",\n      \"remediation\": {\n        \"summary\": \"Configurar segundo factor de autenticación en usuarios locales.\",\n        \"steps\": [\"Ir a Usuarios y Dispositivos > Usuarios Locales\", \"Para cada usuario de acceso remoto, vincular token o método de 2FA\"],\n        \"fortigate_cli\": \"config user local\\n    edit <nombre_usuario>\\n        set two-factor authentication\\n        set two-factor ftk  # u otros métodos\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Eliminación de usuarios locales deshabilitados dentro de 30 días\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"Las cuentas de usuario local deshabilitadas deben eliminarse del equipo dentro de los treinta (30) días posteriores a su deshabilitación.\"\n      },\n      \"endpoints\": [\"local_users\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que no existen usuarios locales deshabilitados que excedan el periodo permitido, reduciendo superficie de ataque.\",\n      \"remediation\": {\n        \"summary\": \"Revisar y eliminar usuarios deshabilitados antiguos.\",\n        \"steps\": [\"Ir a Usuarios y Dispositivos > Usuarios Locales\", \"Identificar usuarios en estado 'disable'\", \"Verificar fecha de deshabilitación y eliminar si >30 días\"],\n        \"fortigate_cli\": \"config user local\\n    delete <usuario_deshabilitado>\\nend\"\n      }\n    },\n    {\n      \"title\": \"No usuarios locales deshabilitados permanentemente\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"No deben existir usuarios locales en estado deshabilitado de forma permanente.\"\n      },\n      \"endpoints\": [\"local_users\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que usuarios locales o están activos o eliminados, no permanecen deshabilitados indefinidamente.\",\n      \"remediation\": {\n        \"summary\": \"Eliminar usuarios localmente deshabilitados que no deberían existir.\",\n        \"steps\": [\"Ir a Usuarios y Dispositivos > Usuarios Locales\", \"Identificar usuarios en estado 'disable'\", \"Decidir si reactivar o eliminar definitivamente\"],\n        \"fortigate_cli\": null\n      }\n    },\n    {\n      \"title\": \"Timeout de inactividad SSL-VPN de 5 minutos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"El portal SSL-VPN debe cerrar las sesiones inactivas tras un máximo de cinco (5) minutos sin actividad.\"\n      },\n      \"endpoints\": [\"vpn_ssl\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que las sesiones VPN inactivas se cierran rápidamente para reducir ventanas de acceso no supervisado.\",\n      \"remediation\": {\n        \"summary\": \"Configurar timeout de inactividad en portal SSL-VPN.\",\n        \"steps\": [\"Ir a VPN > SSL-VPN > Configuración\", \"En 'Ajustes de portal', establecer 'Tiempo de espera de inactividad (min)' en 5\"],\n        \"fortigate_cli\": \"config vpn ssl settings\\n    set idle-timeout 5\\nend\"\n      }\n    },\n    {\n      \"title\": \"Tiempo máximo de sesión SSL-VPN de 8 horas\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"El tiempo máximo total de una sesión SSL-VPN no debe superar las ocho (8) horas.\"\n      },\n      \"endpoints\": [\"vpn_ssl\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que las conexiones VPN tienen límite temporal para forzar reconexión periódica y revalidación de credenciales.\",\n      \"remediation\": {\n        \"summary\": \"Establecer límite de duración de sesión SSL-VPN.\",\n        \"steps\": [\"Ir a VPN > SSL-VPN > Configuración\", \"En 'Ajustes de portal', establecer 'Tiempo máximo de conexión (min)' en 480 (8 horas)\"],\n        \"fortigate_cli\": \"config vpn ssl settings\\n    set tunnel-ip-pools ssl.root\\n    set tunnel-connect-without-reauth disable\\n    set tunnel-ipv6-pools ssl.root\\n    set login-attempt-limit 3\\n    set login-block-time 300\\n    set login-timeout 30\\n    set auth-timeout 5\\n    set tunnel-connect-without-reauth-timeout 480\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1320,
+      "output_tokens": 2707,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 63766.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def check_0001():\n    data = fgt.get(\"password_policy\")\n    if \"minimum-length\" in data:\n        length = data[\"minimum-length\"]\n        if isinstance(length, (int, float)) and length >= 12:\n            report.finding(\"chk-0001\", \"pass\", f\"Longitud mínima configurada: {length}\")\n        else:\n            report.finding(\"chk-0001\", \"fail\", f\"Longitud mínima insuficiente: {length}\")\n    else:\n        report.finding(\"chk-0001\", \"indeterminate\", \"Campo minimum-length no encontrado en password_policy\")\n\ndef check_0002():\n    data = fgt.get(\"password_policy\")\n    required = 0\n    if \"min-lower-case-letter\" in data and data[\"min-lower-case-letter\"] > 0:\n        required = required + 1\n    if \"min-upper-case-letter\" in data and data[\"min-upper-case-letter\"] > 0:\n        required = required + 1\n    if \"min-number\" in data and data[\"min-number\"] > 0:\n        required = required + 1\n    if \"min-non-alphanumeric\" in data and data[\"min-non-alphanumeric\"] > 0:\n        required = required + 1\n    if required >= 3:\n        report.finding(\"chk-0002\", \"pass\", f\"Política cumple complejidad (cumple {required} de 4 categorías)\")\n    else:\n        report.finding(\"chk-0002\", \"fail\", f\"Política no cumple complejidad (solo {required} de 4 categorías)\")\n\ndef check_0003():\n    data = fgt.get(\"password_policy\")\n    if \"reuse-password\" in data and data[\"reuse-password\"] == \"enable\":\n        if \"reuse-password-limit\" in data:\n            limit = data[\"reuse-password-limit\"]\n            if isinstance(limit, (int, float)) and limit >= 4:\n                report.finding(\"chk-0003\", \"pass\", f\"Historial habilitado con límite {limit}\")\n            else:\n                report.finding(\"chk-0003\", \"fail\", f\"Límite de historial insuficiente: {limit}\")\n        else:\n            report.finding(\"chk-0003\", \"fail\", \"Historial habilitado pero límite no configurado\")\n    else:\n        report.finding(\"chk-0003\", \"fail\", \"Historial de contraseñas no habilitado\")\n\ndef check_0004():\n    admins = fgt.get(\"admins\")\n    if not isinstance(admins, list):\n        report.finding(\"chk-0004\", \"indeterminate\", \"Datos no son lista\")\n        return\n    problematic = []\n    for adm in admins:\n        if \"name\" in adm:\n            name = adm[\"name\"]\n            if \"accprofile\" in adm and adm[\"accprofile\"] == \"super_admin\":\n                if \"force-password-change\" in adm:\n                    if adm[\"force-password-change\"] != \"enable\":\n                        problematic = problematic + [name]\n                else:\n                    problematic = problematic + [name]\n    if len(problematic) == 0:\n        report.finding(\"chk-0004\", \"pass\", \"Todos administradores tienen cambio forzado habilitado\")\n    else:\n        evidence = \"Administradores sin cambio forzado: \" + \", \".join(problematic)\n        report.finding(\"chk-0004\", \"fail\", evidence)\n\ndef check_0005():\n    admins = fgt.get(\"admins\")\n    if not isinstance(admins, list):\n        report.finding(\"chk-0005\", \"indeterminate\", \"Datos no son lista\")\n        return\n    problematic = []\n    for adm in admins:\n        if \"name\" in adm:\n            name = adm[\"name\"]\n            if \"force-password-change\" in adm:\n                if adm[\"force-password-change\"] != \"enable\":\n                    problematic = problematic + [name]\n            else:\n                problematic = problematic + [name]\n    if len(problematic) == 0:\n        report.finding(\"chk-0005\", \"pass\", \"Todos administradores tienen cambio forzado habilitado\")\n    else:\n        evidence = \"Administradores sin cambio forzado: \" + \", \".join(problematic)\n        report.finding(\"chk-0005\", \"fail\", evidence)\n\ndef check_0006():\n    locals = fgt.get(\"local_users\")\n    if not isinstance(locals, list):\n        report.finding(\"chk-0006\", \"indeterminate\", \"Datos no son lista\")\n        return\n    for usr in locals:\n        if \"status\" in usr and usr[\"status\"] != \"disable\":\n            if \"type\" in usr and usr[\"type\"] in [\"dialup\", \"remote\"]:\n                if \"two-factor\" in usr and usr[\"two-factor\"] == \"enable\":\n                    continue\n                else:\n                    report.finding(\"chk-0006\", \"fail\", f\"Usuario local {usr.get('name', 'sin nombre')} de tipo remoto sin 2FA\")\n                    return\n    report.finding(\"chk-0006\", \"pass\", \"Usuarios locales remotos tienen 2FA habilitado\")\n\ndef check_0007():\n    locals = fgt.get(\"local_users\")\n    if not isinstance(locals, list):\n        report.finding(\"chk-0007\", \"indeterminate\", \"Datos no son lista\")\n        return\n    disabled = []\n    for usr in locals:\n        if \"status\" in usr and usr[\"status\"] == \"disable\":\n            if \"name\" in usr:\n                disabled = disabled + [usr[\"name\"]]\n    if len(disabled) == 0:\n        report.finding(\"chk-0007\", \"not_applicable\", \"No hay usuarios locales deshabilitados\")\n    else:\n        evidence = \"Usuarios locales deshabilitados encontrados: \" + \", \".join(disabled)\n        report.note(\"chk-0007\", evidence)\n        report.finding(\"chk-0007\", \"indeterminate\", \"No se puede verificar antigüedad sin datos de tiempo\")\n\ndef check_0008():\n    locals = fgt.get(\"local_users\")\n    if not isinstance(locals, list):\n        report.finding(\"chk-0008\", \"indeterminate\", \"Datos no son lista\")\n        return\n    if any(usr.get(\"status\") == \"disable\" for usr in locals):\n        report.finding(\"chk-0008\", \"fail\", \"Existen usuarios locales deshabilitados\")\n    else:\n        report.finding(\"chk-0008\", \"pass\", \"No hay usuarios locales deshabilitados\")\n\ndef check_0009():\n    data = fgt.get(\"vpn_ssl\")\n    if \"idle-timeout\" in data:\n        timeout = data[\"idle-timeout\"]\n        if isinstance(timeout, (int, float)) and timeout <= 300:\n            report.finding(\"chk-0009\", \"pass\", f\"Timeout de inactividad configurado: {timeout} segundos\")\n        else:\n            report.finding(\"chk-0009\", \"fail\", f\"Timeout de inactividad excesivo: {timeout} segundos\")\n    else:\n        report.finding(\"chk-0009\", \"indeterminate\", \"Campo idle-timeout no encontrado en vpn_ssl\")\n\ndef check_0010():\n    data = fgt.get(\"vpn_ssl\")\n    if \"login-timeout\" in data:\n        timeout = data[\"login-timeout\"]\n        if isinstance(timeout, (int, float)) and timeout <= 28800:\n            report.finding(\"chk-0010\", \"pass\", f\"Tiempo máximo de sesión configurado: {timeout} segundos\")\n        else:\n            report.finding(\"chk-0010\", \"fail\", f\"Tiempo máximo de sesión excesivo: {timeout} segundos\")\n    else:\n        report.finding(\"chk-0010\", \"indeterminate\", \"Campo login-timeout no encontrado en vpn_ssl\")\n\ncheck_0001()\ncheck_0002()\ncheck_0003()\ncheck_0004()\ncheck_0005()\ncheck_0006()\ncheck_0007()\ncheck_0008()\ncheck_0009()\ncheck_0010()",
+      "input_tokens": 12707,
+      "output_tokens": 1887,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 66727.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 2,
+      "text": "def check_0001():\n    data = fgt.get(\"password_policy\")\n    length = data[\"minimum-length\"] if \"minimum-length\" in data else None\n    if isinstance(length, (int, float)) and length >= 12:\n        report.finding(\"chk-0001\", \"pass\", f\"Longitud mínima configurada: {length}\")\n    else:\n        status = \"indeterminate\" if length is None else \"fail\"\n        ev = \"Campo minimum-length no encontrado\" if length is None else f\"Longitud mínima insuficiente: {length}\"\n        report.finding(\"chk-0001\", status, ev)\n\ndef check_0002():\n    data = fgt.get(\"password_policy\")\n    c1 = data[\"min-lower-case-letter\"] if \"min-lower-case-letter\" in data else 0\n    c2 = data[\"min-upper-case-letter\"] if \"min-upper-case-letter\" in data else 0\n    c3 = data[\"min-number\"] if \"min-number\" in data else 0\n    c4 = data[\"min-non-alphanumeric\"] if \"min-non-alphanumeric\" in data else 0\n    ok = (c1 > 0) + (c2 > 0) + (c3 > 0) + (c4 > 0) >= 3\n    if ok:\n        report.finding(\"chk-0002\", \"pass\", f\"Política cumple complejidad (cumple {c1>0}+{c2>0}+{c3>0}+{c4>0} categorías)\")\n    else:\n        report.finding(\"chk-0002\", \"fail\", f\"Política no cumple complejidad (solo {c1>0}+{c2>0}+{c3>0}+{c4>0} categorías)\")\n\ndef check_0003():\n    data = fgt.get(\"password_policy\")\n    reuse = data[\"reuse-password\"] if \"reuse-password\" in data else None\n    limit = data[\"reuse-password-limit\"] if \"reuse-password-limit\" in data else None\n    if reuse == \"enable\" and isinstance(limit, (int, float)) and limit >= 4:\n        report.finding(\"chk-0003\", \"pass\", f\"Historial habilitado con límite {limit}\")\n    else:\n        ev = \"Historial no habilitado\" if reuse != \"enable\" else f\"Límite de historial insuficiente: {limit}\"\n        report.finding(\"chk-0003\", \"fail\", ev)\n\ndef check_0004():\n    admins = fgt.get(\"admins\")\n    if not isinstance(admins, list):\n        report.finding(\"chk-0004\", \"indeterminate\", \"Datos no son lista\")\n        return\n    problematic = []\n    for adm in admins:\n        name = adm[\"name\"] if \"name\" in adm else \"\"\n        acc = adm[\"accprofile\"] if \"accprofile\" in adm else \"\"\n        force = adm[\"force-password-change\"] if \"force-password-change\" in adm else \"\"\n        if acc == \"super_admin\" and force != \"enable\":\n            problematic = problematic + [name]\n    if len(problematic) == 0:\n        report.finding(\"chk-0004\", \"pass\", \"Todos administradores tienen cambio forzado habilitado\")\n    else:\n        ev = \"Administradores sin cambio forzado: \" + \", \".join(problematic)\n        report.finding(\"chk-0004\", \"fail\", ev)\n\ndef check_0005():\n    admins = fgt.get(\"admins\")\n    if not isinstance(admins, list):\n        report.finding(\"chk-0005\", \"indeterminate\", \"Datos no son lista\")\n        return\n    problematic = []\n    for adm in admins:\n        name = adm[\"name\"] if \"name\" in adm else \"\"\n        force = adm[\"force-password-change\"] if \"force-password-change\" in adm else \"\"\n        if force != \"enable\":\n            problematic = problematic + [name]\n    if len(problematic) == 0:\n        report.finding(\"chk-0005\", \"pass\", \"Todos administradores tienen cambio forzado habilitado\")\n    else:\n        ev = \"Administradores sin cambio forzado: \" + \", \".join(problematic)\n        report.finding(\"chk-0005\", \"fail\", ev)\n\ndef check_0006():\n    locals = fgt.get(\"local_users\")\n    if not isinstance(locals, list):\n        report.finding(\"chk-0006\", \"indeterminate\", \"Datos no son lista\")\n        return\n    for usr in locals:\n        status = usr[\"status\"] if \"status\" in usr else \"\"\n        typ = usr[\"type\"] if \"type\" in usr else \"\"\n        two = usr[\"two-factor\"] if \"two-factor\" in usr else \"\"\n        if status != \"disable\" and typ in [\"dialup\", \"remote\"] and two != \"enable\":\n            name = usr[\"name\"] if \"name\" in usr else \"sin nombre\"\n            report.finding(\"chk-0006\", \"fail\", f\"Usuario local {name} de tipo remoto sin 2FA\")\n            return\n    report.finding(\"chk-0006\", \"pass\", \"Usuarios locales remotos tienen 2FA habilitado\")\n\ndef check_0007():\n    locals = fgt.get(\"local_users\")\n    if not isinstance(locals, list):\n        report.finding(\"chk-0007\", \"indeterminate\", \"Datos no son lista\")\n        return\n    disabled = []\n    for usr in locals:\n        if usr.get(\"status\") == \"disable\" and \"name\" in usr:\n            disabled = disabled + [usr[\"name\"]]\n    if len(disabled) == 0:\n        report.finding(\"chk-0007\", \"not_applicable\", \"No hay usuarios locales deshabilitados\")\n    else:\n        ev = \"Usuarios locales deshabilitados encontrados: \" + \", \".join(disabled)\n        report.note(\"chk-0007\", ev)\n        report.finding(\"chk-0007\", \"indeterminate\", \"No se puede verificar antigüedad sin datos de tiempo\")\n\ndef check_0008():\n    locals = fgt.get(\"local_users\")\n    if not isinstance(locals, list):\n        report.finding(\"chk-0008\", \"indeterminate\", \"Datos no son lista\")\n        return\n    found = any(usr.get(\"status\") == \"disable\" for usr in locals)\n    if found:\n        report.finding(\"chk-0008\", \"fail\", \"Existen usuarios locales deshabilitados\")\n    else:\n        report.finding(\"chk-0008\", \"pass\", \"No hay usuarios locales deshabilitados\")\n\ndef check_0009():\n    data = fgt.get(\"vpn_ssl\")\n    timeout = data[\"idle-timeout\"] if \"idle-timeout\" in data else None\n    if isinstance(timeout, (int, float)) and timeout <= 300:\n        report.finding(\"chk-0009\", \"pass\", f\"Timeout de inactividad configurado: {timeout} segundos\")\n    else:\n        status = \"indeterminate\" if timeout is None else \"fail\"\n        ev = \"Campo idle-timeout no encontrado\" if timeout is None else f\"Timeout de inactividad excesivo: {timeout} segundos\"\n        report.finding(\"chk-0009\", status, ev)\n\ndef check_0010():\n    data = fgt.get(\"vpn_ssl\")\n    timeout = data[\"login-timeout\"] if \"login-timeout\" in data else None\n    if isinstance(timeout, (int, float)) and timeout <= 28800:\n        report.finding(\"chk-0010\", \"pass\", f\"Tiempo máximo de sesión configurado: {timeout} segundos\")\n    else:\n        status = \"indeterminate\" if timeout is None else \"fail\"\n        ev = \"Campo login-timeout no encontrado\" if timeout is None else f\"Tiempo máximo de sesión excesivo: {timeout} segundos\"\n        report.finding(\"chk-0010\", status, ev)\n\ncheck_0001()\ncheck_0002()\ncheck_0003()\ncheck_0004()\ncheck_0005()\ncheck_0006()\ncheck_0007()\ncheck_0008()\ncheck_0009()\ncheck_0010()",
+      "input_tokens": 14736,
+      "output_tokens": 1912,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 58705.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 3,
+      "text": "def check_0001():\n    data = fgt.get(\"password_policy\")\n    if \"minimum-length\" in data and isinstance(data[\"minimum-length\"], (int, float)):\n        ln = data[\"minimum-length\"]\n        if ln >= 12:\n            report.finding(\"chk-0001\", \"pass\", f\"Longitud minima configurada: {ln}\")\n        else:\n            report.finding(\"chk-0001\", \"fail\", f\"Longitud minima insuficiente: {ln}\")\n    else:\n        report.finding(\"chk-0001\", \"indeterminate\", \"Campo minimum-length no encontrado\")\n\ndef check_0002():\n    data = fgt.get(\"password_policy\")\n    c1 = data[\"min-lower-case-letter\"] if \"min-lower-case-letter\" in data else 0\n    c2 = data[\"min-upper-case-letter\"] if \"min-upper-case-letter\" in data else 0\n    c3 = data[\"min-number\"] if \"min-number\" in data else 0\n    c4 = data[\"min-non-alphanumeric\"] if \"min-non-alphanumeric\" in data else 0\n    ok = (c1 > 0) + (c2 > 0) + (c3 > 0) + (c4 > 0) >= 3\n    if ok:\n        report.finding(\"chk-0002\", \"pass\", f\"Politica cumple complejidad ({c1>0}+{c2>0}+{c3>0}+{c4>0} categorias)\")\n    else:\n        report.finding(\"chk-0002\", \"fail\", f\"Politica no cumple complejidad (solo {c1>0}+{c2>0}+{c3>0}+{c4>0} categorias)\")\n\ndef check_0003():\n    data = fgt.get(\"password_policy\")\n    if \"reuse-password\" in data and data[\"reuse-password\"] == \"enable\":\n        limit = data[\"reuse-password-limit\"] if \"reuse-password-limit\" in data else None\n        if isinstance(limit, (int, float)) and limit >= 4:\n            report.finding(\"chk-0003\", \"pass\", f\"Historial habilitado con limite {limit}\")\n        else:\n            ev = f\"Limite de historial insuficiente: {limit}\" if limit else \"Campo reuse-password-limit no encontrado\"\n            report.finding(\"chk-0003\", \"fail\", ev)\n    else:\n        report.finding(\"chk-0003\", \"fail\", \"Historial no habilitado\")\n\ndef check_0004():\n    admins = fgt.get(\"admins\")\n    if not isinstance(admins, list):\n        report.finding(\"chk-0004\", \"indeterminate\", \"Datos no son lista\")\n        return\n    problem_names = []\n    for adm in admins:\n        name = adm[\"name\"] if \"name\" in adm else \"\"\n        acc = adm[\"accprofile\"] if \"accprofile\" in adm else \"\"\n        if acc == \"super_admin\":\n            expire = adm[\"schedule\"] if \"schedule\" in adm else \"\"\n            if not expire:\n                problem_names = problem_names + [name]\n    if len(problem_names) == 0:\n        report.finding(\"chk-0004\", \"pass\", \"Todos administradores tienen fecha de expiracion configurada\")\n    else:\n        ev = \"Administradores sin fecha de expiracion: \"\n        ev = ev + problem_names[0]\n        for n in problem_names[1:]:\n            ev = ev + \", \" + n\n        report.finding(\"chk-0004\", \"fail\", ev)\n\ndef check_0005():\n    admins = fgt.get(\"admins\")\n    if not isinstance(admins, list):\n        report.finding(\"chk-0005\", \"indeterminate\", \"Datos no son lista\")\n        return\n    problems = []\n    for adm in admins:\n        name = adm[\"name\"] if \"name\" in adm else \"\"\n        force = adm[\"force-password-change\"] if \"force-password-change\" in adm else \"\"\n        if force != \"enable\":\n            problems = problems + [name]\n    if len(problems) == 0:\n        report.finding(\"chk-0005\", \"pass\", \"Todos administradores tienen cambio forzado habilitado\")\n    else:\n        ev = \"Administradores sin cambio forzado: \"\n        ev = ev + problems[0]\n        for n in problems[1:]:\n            ev = ev + \", \" + n\n        report.finding(\"chk-0005\", \"fail\", ev)\n\ndef check_0006():\n    locals = fgt.get(\"local_users\")\n    if not isinstance(locals, list):\n        report.finding(\"chk-0006\", \"indeterminate\", \"Datos no son lista\")\n        return\n    for usr in locals:\n        status = usr[\"status\"] if \"status\" in usr else \"\"\n        typ = usr[\"type\"] if \"type\" in usr else \"\"\n        two = usr[\"two-factor\"] if \"two-factor\" in usr else \"\"\n        if status != \"disable\" and typ in [\"dialup\", \"remote\"] and two != \"enable\":\n            name = usr[\"name\"] if \"name\" in usr else \"sin nombre\"\n            report.finding(\"chk-0006\", \"fail\", f\"Usuario local {name} de tipo remoto sin 2FA\")\n            return\n    report.finding(\"chk-0006\", \"pass\", \"Usuarios locales remotos tienen 2FA habilitado\")\n\ndef check_0007():\n    locals = fgt.get(\"local_users\")\n    if not isinstance(locals, list):\n        report.finding(\"chk-0007\", \"indeterminate\", \"Datos no son lista\")\n        return\n    disabled = []\n    for usr in locals:\n        if usr.get(\"status\") == \"disable\" and \"name\" in usr:\n            disabled = disabled + [usr[\"name\"]]\n    if len(disabled) == 0:\n        report.finding(\"chk-0007\", \"not_applicable\", \"No hay usuarios locales deshabilitados\")\n    else:\n        ev = \"Usuarios locales deshabilitados encontrados: \"\n        ev = ev + disabled[0]\n        for n in disabled[1:]:\n            ev = ev + \", \" + n\n        report.note(\"chk-0007\", ev)\n        report.finding(\"chk-0007\", \"indeterminate\", \"No se puede verificar antiguedad sin datos de tiempo\")\n\ndef check_0008():\n    locals = fgt.get(\"local_users\")\n    if not isinstance(locals, list):\n        report.finding(\"chk-0008\", \"indeterminate\", \"Datos no son lista\")\n        return\n    found = any(usr.get(\"status\") == \"disable\" for usr in locals)\n    if found:\n        report.finding(\"chk-0008\", \"fail\", \"Existen usuarios locales deshabilitados\")\n    else:\n        report.finding(\"chk-0008\", \"pass\", \"No hay usuarios locales deshabilitados\")\n\ndef check_0009():\n    data = fgt.get(\"vpn_ssl\")\n    if \"idle-timeout\" in data and isinstance(data[\"idle-timeout\"], (int, float)):\n        to = data[\"idle-timeout\"]\n        if to <= 300:\n            report.finding(\"chk-0009\", \"pass\", f\"Timeout de inactividad configurado: {to} segundos\")\n        else:\n            report.finding(\"chk-0009\", \"fail\", f\"Timeout de inactividad excesivo: {to} segundos\")\n    else:\n        report.finding(\"chk-0009\", \"indeterminate\", \"Campo idle-timeout no encontrado\")\n\ndef check_0010():\n    data = fgt.get(\"vpn_ssl\")\n    if \"login-timeout\" in data and isinstance(data[\"login-timeout\"], (int, float)):\n        to = data[\"login-timeout\"]\n        if to <= 28800:\n            report.finding(\"chk-0010\", \"pass\", f\"Tiempo maximo de sesion configurado: {to} segundos\")\n        else:\n            report.finding(\"chk-0010\", \"fail\", f\"Tiempo maximo de sesion excesivo: {to} segundos\")\n    else:\n        report.finding(\"chk-0010\", \"indeterminate\", \"Campo login-timeout no encontrado\")\n\ncheck_0001()\ncheck_0002()\ncheck_0003()\ncheck_0004()\ncheck_0005()\ncheck_0006()\ncheck_0007()\ncheck_0008()\ncheck_0009()\ncheck_0010()",
+      "input_tokens": 14774,
+      "output_tokens": 1974,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 55464.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 24
+}

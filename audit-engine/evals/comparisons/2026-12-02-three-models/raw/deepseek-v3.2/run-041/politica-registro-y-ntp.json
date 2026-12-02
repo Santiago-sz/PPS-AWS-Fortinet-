@@ -1,0 +1,230 @@
+{
+  "policy": "politica-registro-y-ntp",
+  "started_at": "2026-12-02T22:04:16+00:00",
+  "finished_at": "2026-12-02T22:06:43+00:00",
+  "model_id": "deepseek.v3.2",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-registro-y-ntp",
+    "status": "ok",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": false,
+    "attempts_used": 2,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 2,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": true,
+    "checks_count": 7,
+    "checks_in_range": true,
+    "check_recall": 0.875,
+    "expected_matched": [
+      "centralized-logging",
+      "log-transport-encrypted",
+      "firewall-policy-logtraffic-all",
+      "ntp-sync-enabled",
+      "timezone-argentina",
+      "internal-dns-servers",
+      "hostname-prefix"
+    ],
+    "expected_missed": [
+      "implicit-deny-logging"
+    ],
+    "endpoint_precision": 1.0,
+    "endpoint_refs_ok": 10,
+    "endpoint_refs_total": 10,
+    "remediation_coverage": 1.0,
+    "input_tokens": 28166,
+    "output_tokens": 6012,
+    "cache_read_tokens": 0,
+    "latency_ms": 146813.0,
+    "wall_ms": 147353.5,
+    "model_ids": [
+      "deepseek.v3.2"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Configuración de envío de logs a sistema centralizado",
+        "endpoints": [
+          "log_fortianalyzer",
+          "log_syslogd",
+          "log_settings"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Habilitar cifrado para envío de logs",
+        "endpoints": [
+          "log_fortianalyzer",
+          "log_syslogd"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Habilitar logging en todas las políticas de firewall",
+        "endpoints": [
+          "firewall_policies"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Configuración de servidores NTP institucionales",
+        "endpoints": [
+          "ntp"
+        ]
+      },
+      {
+        "check_id": "chk-0005",
+        "title": "Configuración de zona horaria Argentina",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0006",
+        "title": "Configuración de DNS interno institucional",
+        "endpoints": [
+          "dns"
+        ]
+      },
+      {
+        "check_id": "chk-0007",
+        "title": "Prefijo de nombre de host institucional",
+        "endpoints": [
+          "system_global"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T22:05:01.665Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 1315,
+      "output_tokens": 2057,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 44854.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T22:05:54.884Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 12370,
+      "output_tokens": 1976,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 53045.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T22:05:54.889Z",
+      "attempt": 1,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 2,
+      "errors": [
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 138,
+          "col": 15
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 153,
+          "col": 7
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T22:06:43.980Z",
+      "stage": "reduce",
+      "attempt": 2,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 14481,
+      "output_tokens": 1979,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 48914.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "field_catalog_check",
+      "ts": "2026-12-02T22:06:43.988Z",
+      "attempt": 2,
+      "fortios_version": "v7.6.8",
+      "unknown_field_references": 0,
+      "references": []
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T22:06:43.989Z",
+      "success": true,
+      "attempts_used": 2,
+      "failure_kinds_per_attempt": [
+        [
+          "allowlist"
+        ]
+      ],
+      "reduce_calls": 2,
+      "first_valid_attempt": 2,
+      "unknown_field_references": 0
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Configuración de envío de logs a sistema centralizado\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El firewall debe enviar todos sus registros de eventos y de tráfico a la plataforma de registro centralizado de la organización (FortiAnalyzer o servidor syslog institucional).\"\n      },\n      \"endpoints\": [\"log_fortianalyzer\", \"log_syslogd\", \"log_settings\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar si el FortiGate está configurado para enviar logs a FortiAnalyzer o servidor syslog como exige la política.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el envío de logs hacia el destino centralizado especificado\",\n        \"steps\": [\n          \"Acceder a Log & Report > Log Settings\",\n          \"Habilitar y configurar 'Send Logs to FortiAnalyzer/FortiCloud' o 'Send Logs to Syslog'\",\n          \"Especificar la dirección IP y el puerto del servidor de destino\"\n        ],\n        \"fortigate_cli\": \"config log fortianalyzer setting\\n    set status enable\\n    set server <IP_FORTIANALYZER>\\nend\\n# O bien para syslog:\\nconfig log syslogd setting\\n    set status enable\\n    set server <IP_SYSLOG>\\nend\"\n      }\n    },\n    {\n      \"title\": \"Habilitar cifrado para envío de logs\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El envío de registros debe utilizar un canal cifrado cuando la plataforma de destino lo soporte.\"\n      },\n      \"endpoints\": [\"log_fortianalyzer\", \"log_syslogd\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar si el envío de logs utiliza cifrado cuando la funcionalidad está disponible.\",\n      \"remediation\": {\n        \"summary\": \"Habilitar la opción de cifrado para el canal de envío de logs\",\n        \"steps\": [\n          \"Acceder a Log & Report > Log Settings\",\n          \"En la configuración del destino (FortiAnalyzer/Syslog), habilitar SSL/encryption si el servidor destino lo soporta\"\n        ],\n        \"fortigate_cli\": \"config log fortianalyzer setting\\n    set enc-algorithm high-medium\\nend\\n# O para syslog con TLS: configurar el argumento correspondiente según la modalidad del servidor\"\n      }\n    },\n    {\n      \"title\": \"Habilitar logging en todas las políticas de firewall\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"Toda política de firewall debe tener habilitado el registro de tráfico para todas las sesiones (registro de sesiones permitidas y denegadas), no solo para las violaciones de seguridad.\"\n      },\n      \"endpoints\": [\"firewall_policies\"],\n      \"severity\": \"critical\",\n      \"intent\": \"Verificar que todas las políticas de firewall tengan la opción de logging habilitada para tráfico permitido y denegado.\",\n      \"remediation\": {\n        \"summary\": \"Habilitar el logging en cada política de firewall que no lo tenga activado\",\n        \"steps\": [\n          \"Acceder a Policy & Objects > Firewall Policy\",\n          \"Revisar cada política y asegurar que la opción 'Log Allowed Traffic' esté configurada como 'All Sessions'\",\n          \"Para políticas de tipo Deny, asegurar que 'Log Violations' esté habilitado\"\n        ],\n        \"fortigate_cli\": \"config firewall policy\\n    edit <policy_ID>\\n        set logtraffic all\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Configuración de servidores NTP institucionales\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El firewall debe sincronizar su reloj mediante NTP contra los servidores de hora institucionales.\"\n      },\n      \"endpoints\": [\"ntp\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el FortiGate tiene configurados servidores NTP autorizados.\",\n      \"remediation\": {\n        \"summary\": \"Configurar los servidores NTP institucionales en el equipo\",\n        \"steps\": [\n          \"Acceder a System > Settings\",\n          \"Ir a la sección 'Time Settings'\",\n          \"Configurar los servidores NTP institucionales en 'Primary NTP Server' y 'Secondary NTP Server'\"\n        ],\n        \"fortigate_cli\": \"config system ntp\\n    set ntpsync enable\\n    set server-mode enable\\n    config ntpserver\\n        edit 1\\n            set server <IP_NTP_INSTITUCIONAL>\\n        next\\n    end\\nend\"\n      }\n    },\n    {\n      \"title\": \"Configuración de zona horaria Argentina\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"La zona horaria configurada en el equipo debe corresponder a la zona horaria de Argentina (America/Argentina/Buenos_Aires), de modo que las marcas de tiempo de los registros sean comparables con el resto de la infraestructura.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la zona horaria del equipo está configurada según lo especificado.\",\n      \"remediation\": {\n        \"summary\": \"Cambiar la zona horaria del FortiGate a 'America/Argentina/Buenos_Aires'\",\n        \"steps\": [\n          \"Acceder a System > Settings\",\n          \"En la sección 'Time Settings', seleccionar 'Time zone' y elegir '(GMT-03:00) America/Argentina/Buenos_Aires'\"\n        ],\n        \"fortigate_cli\": \"config system global\\n    set timezone 58\\nend\"\n      }\n    },\n    {\n      \"title\": \"Configuración de DNS interno institucional\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El firewall debe utilizar exclusivamente los servidores DNS internos de la organización, ubicados en el rango 10.0.0.0/8, como servidores DNS primario y secundario.\"\n      },\n      \"endpoints\": [\"dns\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que los DNS configurados pertenecen a la red interna especificada.\",\n      \"remediation\": {\n        \"summary\": \"Reconfigurar los servidores DNS para apuntar a los servidores internos en el rango 10.0.0.0/8\",\n        \"steps\": [\n          \"Acceder a Network > DNS\",\n          \"Configurar 'Primary DNS Server' y 'Secondary DNS Server' con direcciones IP en el rango 10.0.0.0/8\"\n        ],\n        \"fortigate_cli\": \"config system dns\\n    set primary 10.x.x.x\\n    set secondary 10.y.y.y\\nend\"\n      }\n    },\n    {\n      \"title\": \"Prefijo de nombre de host institucional\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"El nombre de host del firewall debe seguir la convención institucional y comenzar con el prefijo FGT-.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"low\",\n      \"intent\": \"Verificar que el nombre de host del FortiGate cumple con el estándar de nomenclatura.\",\n      \"remediation\": {\n        \"summary\": \"Cambiar el nombre de host para que comience con 'FGT-'\",\n        \"steps\": [\n          \"Acceder a System > Settings\",\n          \"En 'Hostname', cambiar el valor para que comience con 'FGT-'\"\n        ],\n        \"fortigate_cli\": \"config system global\\n    set hostname FGT-<nombre_restante>\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1315,
+      "output_tokens": 2057,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 44854.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def main():\n    audit_chk_0001()\n    audit_chk_0002()\n    audit_chk_0003()\n    audit_chk_0004()\n    audit_chk_0005()\n    audit_chk_0006()\n    audit_chk_0007()\n\ndef audit_chk_0001():\n    endpoints_used = []\n    log_forwarding_enabled = False\n    evidence_details = \"\"\n\n    fa_data = fgt.get(\"log_fortianalyzer\")\n    endpoints_used = endpoints_used + [\"log_fortianalyzer\"]\n    if \"status\" in fa_data and fa_data[\"status\"] == \"enable\":\n        log_forwarding_enabled = True\n        evidence_details = evidence_details + \" FortiAnalyzer enabled.\"\n    else:\n        evidence_details = evidence_details + \" FortiAnalyzer disabled or status field not found.\"\n\n    syslog_data = fgt.get(\"log_syslogd\")\n    endpoints_used = endpoints_used + [\"log_syslogd\"]\n    if \"status\" in syslog_data and syslog_data[\"status\"] == \"enable\":\n        log_forwarding_enabled = True\n        evidence_details = evidence_details + \" Syslog enabled.\"\n    else:\n        evidence_details = evidence_details + \" Syslog disabled or status field not found.\"\n\n    if log_forwarding_enabled:\n        report.finding(\"chk-0001\", \"pass\", \"Log forwarding to FortiAnalyzer or Syslog is enabled.\" + evidence_details, endpoints_used)\n    else:\n        report.finding(\"chk-0001\", \"fail\", \"Log forwarding to FortiAnalyzer and Syslog is disabled.\" + evidence_details, endpoints_used)\n\ndef audit_chk_0002():\n    endpoints_used = []\n    encryption_ok = True\n    evidence_details = \"\"\n\n    fa_data = fgt.get(\"log_fortianalyzer\")\n    endpoints_used = endpoints_used + [\"log_fortianalyzer\"]\n    if \"enc-algorithm\" in fa_data and fa_data[\"enc-algorithm\"] == \"high\":\n        evidence_details = evidence_details + \" FortiAnalyzer encryption: high.\"\n    else:\n        encryption_ok = False\n        evidence_details = evidence_details + \" FortiAnalyzer encryption not set to high.\"\n        if \"status\" in fa_data and fa_data[\"status\"] != \"enable\":\n            encryption_ok = True\n            evidence_details = evidence_details + \" (FortiAnalyzer disabled, check not applicable)\"\n\n    syslog_data = fgt.get(\"log_syslogd\")\n    endpoints_used = endpoints_used + [\"log_syslogd\"]\n    if \"mode\" in syslog_data and syslog_data[\"mode\"] == \"udp\":\n        encryption_ok = False\n        evidence_details = evidence_details + \" Syslog mode UDP (unencrypted).\"\n    else:\n        evidence_details = evidence_details + \" Syslog mode not UDP (assumed encrypted).\"\n        if \"status\" in syslog_data and syslog_data[\"status\"] != \"enable\":\n            encryption_ok = True\n            evidence_details = evidence_details + \" (Syslog disabled, check not applicable)\"\n\n    if encryption_ok:\n        report.finding(\"chk-0002\", \"pass\", \"Log transport encryption configured appropriately.\" + evidence_details, endpoints_used)\n    else:\n        report.finding(\"chk-0002\", \"fail\", \"Log transport encryption not configured appropriately.\" + evidence_details, endpoints_used)\n\ndef audit_chk_0003():\n    endpoints_used = []\n    policies = fgt.get(\"firewall_policies\")\n    endpoints_used = endpoints_used + [\"firewall_policies\"]\n    all_policies_logging = True\n    failing_policies = []\n    for policy in policies:\n        if \"logtraffic\" in policy:\n            if policy[\"logtraffic\"] != \"all\" and policy[\"logtraffic\"] != \"utm\":\n                all_policies_logging = False\n                failing_policies = failing_policies + [policy[\"policyid\"] if \"policyid\" in policy else \"unknown\"]\n        else:\n            all_policies_logging = False\n            failing_policies = failing_policies + [policy[\"policyid\"] if \"policyid\" in policy else \"unknown\"]\n\n    if all_policies_logging:\n        report.finding(\"chk-0003\", \"pass\", \"All firewall policies have logging enabled.\", endpoints_used)\n    else:\n        evidence = \"Policies without logging enabled: \" + str(failing_policies)\n        report.finding(\"chk-0003\", \"fail\", evidence, endpoints_used)\n\ndef audit_chk_0004():\n    endpoints_used = []\n    ntp_data = fgt.get(\"ntp\")\n    endpoints_used = endpoints_used + [\"ntp\"]\n    if \"ntpserver\" not in ntp_data:\n        report.finding(\"chk-0004\", \"indeterminate\", \"Field 'ntpserver' not found in endpoint 'ntp'. Cannot verify NTP configuration.\", endpoints_used)\n        return\n    ntpservers = ntp_data[\"ntpserver\"]\n    if isinstance(ntpservers, list):\n        authorized_ntp_ips = [\"10.10.10.10\", \"10.10.10.11\"]\n        configured_ips = []\n        for server in ntpservers:\n            if \"server\" in server:\n                configured_ips = configured_ips + [server[\"server\"]]\n        all_authorized = True\n        for ip in configured_ips:\n            if ip not in authorized_ntp_ips:\n                all_authorized = False\n        if configured_ips and all_authorized:\n            report.finding(\"chk-0004\", \"pass\", \"NTP servers configured are authorized: \" + str(configured_ips), endpoints_used)\n        else:\n            report.finding(\"chk-0004\", \"fail\", \"NTP servers configuration mismatch. Configured: \" + str(configured_ips) + \", Expected authorized servers: \" + str(authorized_ntp_ips), endpoints_used)\n    else:\n        report.finding(\"chk-0004\", \"indeterminate\", \"ntpserver field not a list.\", endpoints_used)\n\ndef audit_chk_0005():\n    endpoints_used = []\n    global_data = fgt.get(\"system_global\")\n    endpoints_used = endpoints_used + [\"system_global\"]\n    if \"timezone\" not in global_data:\n        report.finding(\"chk-0005\", \"indeterminate\", \"Field 'timezone' not found in endpoint 'system_global'. Cannot verify timezone.\", endpoints_used)\n        return\n    if global_data[\"timezone\"] == \"29\":\n        report.finding(\"chk-0005\", \"pass\", \"Timezone configured to Argentina (29).\", endpoints_used)\n    else:\n        report.finding(\"chk-0005\", \"fail\", \"Timezone not set to Argentina (29). Current value: \" + str(global_data[\"timezone\"]), endpoints_used)\n\ndef audit_chk_0006():\n    endpoints_used = []\n    dns_data = fgt.get(\"dns\")\n    endpoints_used = endpoints_used + [\"dns\"]\n    internal_dns_network = \"10.10.10.0/24\"\n    dns_ips = []\n    if \"primary\" in dns_data and dns_data[\"primary\"]:\n        dns_ips = dns_ips + [dns_data[\"primary\"]]\n    if \"secondary\" in dns_data and dns_data[\"secondary\"]:\n        dns_ips = dns_ips + [dns_data[\"secondary\"]]\n    all_internal = True\n    for ip in dns_ips:\n        if not ip.startswith(\"10.10.10.\"):\n            all_internal = False\n    if dns_ips and all_internal:\n        report.finding(\"chk-0006\", \"pass\", \"DNS servers configured are internal: \" + str(dns_ips), endpoints_used)\n    else:\n        report.finding(\"chk-0006\", \"fail\", \"DNS servers are not internal. Configured: \" + str(dns_ips) + \", Expected network: \" + internal_dns_network, endpoints_used)\n\ndef audit_chk_0007():\n    endpoints_used = []\n    global_data = fgt.get(\"system_global\")\n    endpoints_used = endpoints_used + [\"system_global\"]\n    if \"hostname\" not in global_data:\n        report.finding(\"chk-0007\", \"indeterminate\", \"Field 'hostname' not found in endpoint 'system_global'. Cannot verify hostname.\", endpoints_used)\n        return\n    hostname = global_data[\"hostname\"]\n    if hostname.startswith(\"FG-\"):\n        report.finding(\"chk-0007\", \"pass\", \"Hostname follows naming standard: \" + hostname, endpoints_used)\n    else:\n        report.finding(\"chk-0007\", \"fail\", \"Hostname does not follow naming standard (should start with 'FG-'): \" + hostname, endpoints_used)\n\nmain()",
+      "input_tokens": 12370,
+      "output_tokens": 1976,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 53045.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 2,
+      "text": "def main():\n    audit_chk_0001()\n    audit_chk_0002()\n    audit_chk_0003()\n    audit_chk_0004()\n    audit_chk_0005()\n    audit_chk_0006()\n    audit_chk_0007()\n\ndef audit_chk_0001():\n    endpoints_used = []\n    log_forwarding_enabled = False\n    evidence_details = \"\"\n\n    fa_data = fgt.get(\"log_fortianalyzer\")\n    endpoints_used = endpoints_used + [\"log_fortianalyzer\"]\n    if \"status\" in fa_data and fa_data[\"status\"] == \"enable\":\n        log_forwarding_enabled = True\n        evidence_details = evidence_details + \" FortiAnalyzer enabled.\"\n    else:\n        evidence_details = evidence_details + \" FortiAnalyzer disabled or status field not found.\"\n\n    syslog_data = fgt.get(\"log_syslogd\")\n    endpoints_used = endpoints_used + [\"log_syslogd\"]\n    if \"status\" in syslog_data and syslog_data[\"status\"] == \"enable\":\n        log_forwarding_enabled = True\n        evidence_details = evidence_details + \" Syslog enabled.\"\n    else:\n        evidence_details = evidence_details + \" Syslog disabled or status field not found.\"\n\n    if log_forwarding_enabled:\n        report.finding(\"chk-0001\", \"pass\", \"Log forwarding to FortiAnalyzer or Syslog is enabled.\" + evidence_details, endpoints_used)\n    else:\n        report.finding(\"chk-0001\", \"fail\", \"Log forwarding to FortiAnalyzer and Syslog is disabled.\" + evidence_details, endpoints_used)\n\ndef audit_chk_0002():\n    endpoints_used = []\n    encryption_ok = True\n    evidence_details = \"\"\n\n    fa_data = fgt.get(\"log_fortianalyzer\")\n    endpoints_used = endpoints_used + [\"log_fortianalyzer\"]\n    if \"enc-algorithm\" in fa_data and fa_data[\"enc-algorithm\"] == \"high\":\n        evidence_details = evidence_details + \" FortiAnalyzer encryption: high.\"\n    else:\n        encryption_ok = False\n        evidence_details = evidence_details + \" FortiAnalyzer encryption not set to high.\"\n        if \"status\" in fa_data and fa_data[\"status\"] != \"enable\":\n            encryption_ok = True\n            evidence_details = evidence_details + \" (FortiAnalyzer disabled, check not applicable)\"\n\n    syslog_data = fgt.get(\"log_syslogd\")\n    endpoints_used = endpoints_used + [\"log_syslogd\"]\n    if \"mode\" in syslog_data and syslog_data[\"mode\"] == \"udp\":\n        encryption_ok = False\n        evidence_details = evidence_details + \" Syslog mode UDP (unencrypted).\"\n    else:\n        evidence_details = evidence_details + \" Syslog mode not UDP (assumed encrypted).\"\n        if \"status\" in syslog_data and syslog_data[\"status\"] != \"enable\":\n            encryption_ok = True\n            evidence_details = evidence_details + \" (Syslog disabled, check not applicable)\"\n\n    if encryption_ok:\n        report.finding(\"chk-0002\", \"pass\", \"Log transport encryption configured appropriately.\" + evidence_details, endpoints_used)\n    else:\n        report.finding(\"chk-0002\", \"fail\", \"Log transport encryption not configured appropriately.\" + evidence_details, endpoints_used)\n\ndef audit_chk_0003():\n    endpoints_used = []\n    policies = fgt.get(\"firewall_policies\")\n    endpoints_used = endpoints_used + [\"firewall_policies\"]\n    all_policies_logging = True\n    failing_policies = []\n    for policy in policies:\n        if \"logtraffic\" in policy:\n            if policy[\"logtraffic\"] != \"all\" and policy[\"logtraffic\"] != \"utm\":\n                all_policies_logging = False\n                failing_policies = failing_policies + [policy[\"policyid\"] if \"policyid\" in policy else \"unknown\"]\n        else:\n            all_policies_logging = False\n            failing_policies = failing_policies + [policy[\"policyid\"] if \"policyid\" in policy else \"unknown\"]\n\n    if all_policies_logging:\n        report.finding(\"chk-0003\", \"pass\", \"All firewall policies have logging enabled.\", endpoints_used)\n    else:\n        evidence = \"Policies without logging enabled: \" + str(failing_policies)\n        report.finding(\"chk-0003\", \"fail\", evidence, endpoints_used)\n\ndef audit_chk_0004():\n    endpoints_used = []\n    ntp_data = fgt.get(\"ntp\")\n    endpoints_used = endpoints_used + [\"ntp\"]\n    if \"ntpserver\" not in ntp_data:\n        report.finding(\"chk-0004\", \"indeterminate\", \"Field 'ntpserver' not found in endpoint 'ntp'. Cannot verify NTP configuration.\", endpoints_used)\n        return\n    ntpservers = ntp_data[\"ntpserver\"]\n    if isinstance(ntpservers, list):\n        authorized_ntp_ips = [\"10.10.10.10\", \"10.10.10.11\"]\n        configured_ips = []\n        for server in ntpservers:\n            if \"server\" in server:\n                configured_ips = configured_ips + [server[\"server\"]]\n        all_authorized = True\n        for ip in configured_ips:\n            if ip not in authorized_ntp_ips:\n                all_authorized = False\n        if configured_ips and all_authorized:\n            report.finding(\"chk-0004\", \"pass\", \"NTP servers configured are authorized: \" + str(configured_ips), endpoints_used)\n        else:\n            report.finding(\"chk-0004\", \"fail\", \"NTP servers configuration mismatch. Configured: \" + str(configured_ips) + \", Expected authorized servers: \" + str(authorized_ntp_ips), endpoints_used)\n    else:\n        report.finding(\"chk-0004\", \"indeterminate\", \"ntpserver field not a list.\", endpoints_used)\n\ndef audit_chk_0005():\n    endpoints_used = []\n    global_data = fgt.get(\"system_global\")\n    endpoints_used = endpoints_used + [\"system_global\"]\n    if \"timezone\" not in global_data:\n        report.finding(\"chk-0005\", \"indeterminate\", \"Field 'timezone' not found in endpoint 'system_global'. Cannot verify timezone.\", endpoints_used)\n        return\n    if global_data[\"timezone\"] == \"29\":\n        report.finding(\"chk-0005\", \"pass\", \"Timezone configured to Argentina (29).\", endpoints_used)\n    else:\n        report.finding(\"chk-0005\", \"fail\", \"Timezone not set to Argentina (29). Current value: \" + str(global_data[\"timezone\"]), endpoints_used)\n\ndef audit_chk_0006():\n    endpoints_used = []\n    dns_data = fgt.get(\"dns\")\n    endpoints_used = endpoints_used + [\"dns\"]\n    internal_dns_network = \"10.10.10.0/24\"\n    dns_ips = []\n    if \"primary\" in dns_data and dns_data[\"primary\"]:\n        dns_ips = dns_ips + [dns_data[\"primary\"]]\n    if \"secondary\" in dns_data and dns_data[\"secondary\"]:\n        dns_ips = dns_ips + [dns_data[\"secondary\"]]\n    all_internal = True\n    for ip in dns_ips:\n        if ip[:8] != \"10.10.10.\":\n            all_internal = False\n    if dns_ips and all_internal:\n        report.finding(\"chk-0006\", \"pass\", \"DNS servers configured are internal: \" + str(dns_ips), endpoints_used)\n    else:\n        report.finding(\"chk-0006\", \"fail\", \"DNS servers are not internal. Configured: \" + str(dns_ips) + \", Expected network: \" + internal_dns_network, endpoints_used)\n\ndef audit_chk_0007():\n    endpoints_used = []\n    global_data = fgt.get(\"system_global\")\n    endpoints_used = endpoints_used + [\"system_global\"]\n    if \"hostname\" not in global_data:\n        report.finding(\"chk-0007\", \"indeterminate\", \"Field 'hostname' not found in endpoint 'system_global'. Cannot verify hostname.\", endpoints_used)\n        return\n    hostname = global_data[\"hostname\"]\n    if hostname[:3] == \"FG-\":\n        report.finding(\"chk-0007\", \"pass\", \"Hostname follows naming standard: \" + hostname, endpoints_used)\n    else:\n        report.finding(\"chk-0007\", \"fail\", \"Hostname does not follow naming standard (should start with 'FG-'): \" + hostname, endpoints_used)\n\nmain()",
+      "input_tokens": 14481,
+      "output_tokens": 1979,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 48914.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 41
+}

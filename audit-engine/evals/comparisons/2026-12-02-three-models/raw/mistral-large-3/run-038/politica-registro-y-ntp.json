@@ -1,0 +1,280 @@
+{
+  "policy": "politica-registro-y-ntp",
+  "started_at": "2026-12-02T21:55:45+00:00",
+  "finished_at": "2026-12-02T21:56:40+00:00",
+  "model_id": "mistral.mistral-large-3-675b-instruct",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-registro-y-ntp",
+    "status": "generation_failed",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": false,
+    "attempts_used": 3,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 3,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": false,
+    "checks_count": 6,
+    "checks_in_range": true,
+    "check_recall": 0.875,
+    "expected_matched": [
+      "centralized-logging",
+      "log-transport-encrypted",
+      "firewall-policy-logtraffic-all",
+      "ntp-sync-enabled",
+      "timezone-argentina",
+      "internal-dns-servers",
+      "hostname-prefix"
+    ],
+    "expected_missed": [
+      "implicit-deny-logging"
+    ],
+    "endpoint_precision": 1.0,
+    "endpoint_refs_ok": 8,
+    "endpoint_refs_total": 8,
+    "remediation_coverage": 1.0,
+    "input_tokens": 40502,
+    "output_tokens": 6725,
+    "cache_read_tokens": 0,
+    "latency_ms": 54044.0,
+    "wall_ms": 54734.5,
+    "model_ids": [
+      "mistral.mistral-large-3-675b-instruct"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Registro centralizado de eventos y tráfico a FortiAnalyzer o syslog con canal cifrado",
+        "endpoints": [
+          "log_fortianalyzer",
+          "log_syslogd",
+          "log_settings"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Registro de tráfico habilitado en todas las políticas de firewall",
+        "endpoints": [
+          "firewall_policies"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Sincronización horaria mediante NTP contra servidores institucionales",
+        "endpoints": [
+          "ntp"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Configuración de zona horaria adecuada",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0005",
+        "title": "Uso exclusivo de servidores DNS internos del rango 10.0.0.0/8",
+        "endpoints": [
+          "dns"
+        ]
+      },
+      {
+        "check_id": "chk-0006",
+        "title": "Nombre de host del firewall con prefijo FGT-",
+        "endpoints": [
+          "system_global"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:55:53.652Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 1242,
+      "output_tokens": 1868,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 7702.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:56:06.366Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 11902,
+      "output_tokens": 1623,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 12547.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:56:06.370Z",
+      "attempt": 1,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 2,
+      "errors": [
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 49,
+          "col": 43
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 125,
+          "col": 9
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:56:16.173Z",
+      "stage": "reduce",
+      "attempt": 2,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 13676,
+      "output_tokens": 1615,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 9637.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:56:16.179Z",
+      "attempt": 2,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 1,
+      "errors": [
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 125,
+          "col": 9
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:56:40.514Z",
+      "stage": "reduce",
+      "attempt": 3,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 13682,
+      "output_tokens": 1619,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 24158.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:56:40.520Z",
+      "attempt": 3,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 1,
+      "errors": [
+        {
+          "rule_id": "check_id_unknown",
+          "failure_kind": "allowlist",
+          "message": "check_id 'chk_0005' is not present in the manifest",
+          "line": 116,
+          "col": 8
+        }
+      ]
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:56:40.520Z",
+      "success": false,
+      "attempts_used": 3,
+      "failure_kinds_per_attempt": [
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ]
+      ],
+      "reduce_calls": 3,
+      "first_valid_attempt": null
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Registro centralizado de eventos y tráfico a FortiAnalyzer o syslog con canal cifrado\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"2.1 El firewall debe enviar todos sus registros de eventos y de tráfico a la plataforma de registro centralizado de la organización (FortiAnalyzer o servidor syslog institucional). 2.2 El envío de registros debe utilizar un canal cifrado cuando la plataforma de destino lo soporte.\"\n      },\n      \"endpoints\": [\"log_fortianalyzer\", \"log_syslogd\", \"log_settings\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el firewall envíe todos los registros de eventos y tráfico a un servidor FortiAnalyzer o syslog institucional, utilizando un canal cifrado si es soportado.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el envío de logs a FortiAnalyzer o servidor syslog institucional, asegurando que el canal esté cifrado si el destino lo soporta.\",\n        \"steps\": [\n          \"Ir a Log & Report > Log Settings.\",\n          \"Habilitar 'Send logs to FortiAnalyzer/FortiManager' o 'Send logs to Syslog'.\",\n          \"Configurar la dirección IP del servidor y seleccionar el tipo de conexión cifrada (ej: IPsec o TCP/TLS) si es soportado.\",\n          \"Verificar que el estado de la conexión esté activo.\"\n        ],\n        \"fortigate_cli\": \"config log fortianalyzer setting\\n    set status enable\\n    set server <IP_FortiAnalyzer>\\n    set enc-algorithm high\\nend\\n\\nconfig log syslogd setting\\n    set status enable\\n    set server <IP_Syslog>\\n    set mode reliable\\n    set port 6514\\nend\"\n      }\n    },\n    {\n      \"title\": \"Registro de tráfico habilitado en todas las políticas de firewall\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"3.1 Toda política de firewall debe tener habilitado el registro de tráfico para todas las sesiones (registro de sesiones permitidas y denegadas), no solo para las violaciones de seguridad.\"\n      },\n      \"endpoints\": [\"firewall_policies\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que todas las políticas de firewall tengan habilitado el registro de tráfico para sesiones permitidas y denegadas.\",\n      \"remediation\": {\n        \"summary\": \"Habilitar el registro de tráfico en todas las políticas de firewall que actualmente lo tengan deshabilitado.\",\n        \"steps\": [\n          \"Ir a Policy & Objects > IPv4 Policy.\",\n          \"Revisar cada política para asegurarse de que la opción 'Log' esté configurada como 'All Sessions' o 'UTM Security Events' según corresponda.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config firewall policy\\n    edit <policy_id>\\n        set logtraffic all\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Sincronización horaria mediante NTP contra servidores institucionales\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"4.1 El firewall debe sincronizar su reloj mediante NTP contra los servidores de hora institucionales.\"\n      },\n      \"endpoints\": [\"ntp\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el firewall esté sincronizando su reloj con los servidores NTP institucionales.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el firewall para sincronizar su reloj con los servidores NTP institucionales.\",\n        \"steps\": [\n          \"Ir a System > Settings.\",\n          \"En la sección 'System Time', configurar los servidores NTP institucionales.\",\n          \"Asegurarse de que la sincronización esté habilitada y funcionando.\"\n        ],\n        \"fortigate_cli\": \"config system ntp\\n    set ntpserver <IP_NTP_Server1> <IP_NTP_Server2>\\n    set syncinterval 60\\n    set server-mode enable\\nend\"\n      }\n    },\n    {\n      \"title\": \"Configuración de zona horaria adecuada\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"4.2 La zona horaria configurada en el equipo debe corresponder a la zona horaria de Argentina (America/Argentina/Buenos_Aires), de modo que las marcas de tiempo de los registros sean comparables con el resto de la infraestructura.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"low\",\n      \"intent\": \"Verificar que la zona horaria configurada en el firewall sea 'America/Argentina/Buenos_Aires'.\",\n      \"remediation\": {\n        \"summary\": \"Ajustar la zona horaria a 'America/Argentina/Buenos_Aires'.\",\n        \"steps\": [\n          \"Ir a System > Settings.\",\n          \"En la sección 'System Time', seleccionar la zona horaria 'America/Argentina/Buenos_Aires'.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system global\\n    set timezone America/Argentina/Buenos_Aires\\nend\"\n      }\n    },\n    {\n      \"title\": \"Uso exclusivo de servidores DNS internos del rango 10.0.0.0/8\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"5.1 El firewall debe utilizar exclusivamente los servidores DNS internos de la organización, ubicados en el rango 10.0.0.0/8, como servidores DNS primario y secundario.\"\n      },\n      \"endpoints\": [\"dns\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que los servidores DNS configurados sean exclusivamente del rango 10.0.0.0/8.\",\n      \"remediation\": {\n        \"summary\": \"Configurar los servidores DNS primario y secundario dentro del rango 10.0.0.0/8.\",\n        \"steps\": [\n          \"Ir a Network > DNS.\",\n          \"Configurar los campos 'Primary DNS Server' y 'Secondary DNS Server' con IPs del rango 10.0.0.0/8.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system dns\\n    set primary <DNS_Primary_10.x.x.x>\\n    set secondary <DNS_Secondary_10.x.x.x>\\nend\"\n      }\n    },\n    {\n      \"title\": \"Nombre de host del firewall con prefijo FGT-\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"6.1 El nombre de host del firewall debe seguir la convención institucional y comenzar con el prefijo FGT-.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"low\",\n      \"intent\": \"Verificar que el nombre de host del firewall comience con el prefijo 'FGT-'.\",\n      \"remediation\": {\n        \"summary\": \"Cambiar el nombre de host del firewall para que comience con 'FGT-'.\",\n        \"steps\": [\n          \"Ir a System > Settings.\",\n          \"En el campo 'Hostname', ingresar un nombre que comience con 'FGT-'.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system global\\n    set hostname FGT-<nombre>\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1242,
+      "output_tokens": 1868,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 7702.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def chk_0001():\n    fal = fgt.get(\"log_fortianalyzer\")\n    sl = fgt.get(\"log_syslogd\")\n    ls = fgt.get(\"log_settings\")\n\n    endpoints_used = [\"log_fortianalyzer\", \"log_syslogd\", \"log_settings\"]\n    evidence = \"\"\n\n    fal_status = fal[\"status\"] if \"status\" in fal else None\n    fal_enc_alg = fal[\"enc-algorithm\"] if \"enc-algorithm\" in fal else None\n    sl_status = sl[\"status\"] if \"status\" in sl else None\n    sl_mode = sl[\"mode\"] if \"mode\" in sl else None\n    sl_enc_alg = sl[\"enc-algorithm\"] if \"enc-algorithm\" in sl else None\n\n    fal_enabled = fal_status == \"enable\"\n    fal_encrypted = fal_enc_alg == \"high\"\n\n    sl_enabled = sl_status == \"enable\"\n    sl_encrypted = sl_mode == \"encrypted\" and sl_enc_alg == \"high\"\n\n    if fal_enabled and not fal_encrypted:\n        evidence = evidence + f\"FortiAnalyzer enabled but encryption not set to high (enc-algorithm: {fal_enc_alg}). \"\n    if sl_enabled and not sl_encrypted:\n        evidence = evidence + f\"Syslogd enabled but not using encrypted mode with high encryption (mode: {sl_mode}, enc-algorithm: {sl_enc_alg}). \"\n\n    if (fal_enabled and fal_encrypted) or (sl_enabled and sl_encrypted):\n        report.finding(\"chk-0001\", \"pass\", \"Central logging using encrypted channel.\")\n    elif not fal_enabled and not sl_enabled:\n        report.finding(\"chk-0001\", \"fail\", \"Neither FortiAnalyzer nor syslogd is enabled.\", endpoints_used)\n    else:\n        report.finding(\"chk-0001\", \"fail\", evidence + \"Central logging not using encrypted channel.\", endpoints_used)\n\ndef chk_0002():\n    policies = fgt.get(\"firewall_policies\")\n    endpoints_used = [\"firewall_policies\"]\n    fails = []\n\n    for p in policies:\n        policy_id = p[\"policyid\"] if \"policyid\" in p else \"unknown\"\n        log_enabled = p[\"logtraffic\"] in [\"all\", \"utm\"] if \"logtraffic\" in p else False\n        if not log_enabled:\n            fails = fails + [f\"Policy {policy_id} has logging disabled\"]\n        elif p[\"logtraffic\"] == \"utm\":\n            report.note(\"chk-0002\", f\"Policy {policy_id} logs only UTM traffic (not all)\")\n\n    if len(fails) == 0:\n        report.finding(\"chk-0002\", \"pass\", \"All firewall policies have traffic logging enabled.\")\n    else:\n        report.finding(\"chk-0002\", \"fail\", \"; \".join(fails), endpoints_used)\n\ndef chk_0003():\n    ntp = fgt.get(\"ntp\")\n    endpoints_used = [\"ntp\"]\n    evidence = \"\"\n\n    primary_server = ntp[\"ntpserver\"][0][\"server\"] if \"ntpserver\" in ntp and len(ntp[\"ntpserver\"]) > 0 and \"server\" in ntp[\"ntpserver\"][0] else None\n    ntp_enabled = ntp[\"ntpsync\"] == \"enable\" if \"ntpsync\" in ntp else False\n\n    if not ntp_enabled:\n        report.finding(\"chk-0003\", \"fail\", \"NTP synchronization is disabled.\", endpoints_used)\n        return\n\n    if primary_server is None:\n        report.finding(\"chk-0003\", \"indeterminate\", \"No NTP server configured.\", endpoints_used)\n        return\n\n    if not (\"10.\" in primary_server or \"ntp.institucional\" in primary_server):\n        evidence = \"Primary NTP server not in institutional range (10.0.0.0/8) or named ntp.institucional.\"\n\n    for s in ntp[\"ntpserver\"]:\n        server = s[\"server\"] if \"server\" in s else None\n        if server and not (\"10.\" in server or \"ntp.institucional\" in server):\n            evidence = \"At least one NTP server not in institutional range (10.0.0.0/8).\"\n\n    if evidence == \"\":\n        report.finding(\"chk-0003\", \"pass\", \"NTP synchronized with institutional servers.\")\n    else:\n        report.finding(\"chk-0003\", \"fail\", evidence, endpoints_used)\n\ndef chk_0004():\n    sg = fgt.get(\"system_global\")\n    endpoints_used = [\"system_global\"]\n\n    tz = sg[\"timezone\"] if \"timezone\" in sg else None\n    if tz == \"America/Argentina/Buenos_Aires\":\n        report.finding(\"chk-0004\", \"pass\", \"Timezone set to America/Argentina/Buenos_Aires.\")\n    else:\n        report.finding(\"chk-0004\", \"fail\", f\"Timezone not 'America/Argentina/Buenos_Aires' (current: {tz}).\", endpoints_used)\n\ndef chk_0005():\n    dns = fgt.get(\"dns\")\n    endpoints_used = [\"dns\"]\n    evidence = \"\"\n    valid_servers = []\n\n    primary = dns[\"primary\"] if \"primary\" in dns else None\n    secondary = dns[\"secondary\"] if \"secondary\" in dns else None\n    alt_primary = dns[\"alt-primary\"] if \"alt-primary\" in dns else None\n    alt_secondary = dns[\"alt-secondary\"] if \"alt-secondary\" in dns else None\n\n    all_servers = [primary, secondary, alt_primary, alt_secondary]\n\n    for server in all_servers:\n        if server is None:\n            continue\n        if \"10.\" in server:\n            valid_servers = valid_servers + [server]\n        else:\n            evidence = evidence + f\"DNS server {server} not in 10.0.0.0/8 range. \"\n\n    if len(valid_servers) == 0:\n        report.finding(\"chk-0005\", \"fail\", \"No DNS servers in 10.0.0.0/8 range configured.\", endpoints_used)\n    elif evidence == \"\":\n        report.finding(\"chk-0005\", \"pass\", \"All DNS servers in 10.0.0.0/8 range.\")\n    else:\n        report.finding(\"chk-0005\", \"fail\", evidence + \"Not all DNS servers are in 10.0.0.0/8 range.\", endpoints_used)\n\ndef chk_0006():\n    sg = fgt.get(\"system_global\")\n    endpoints_used = [\"system_global\"]\n\n    hostname = sg[\"hostname\"] if \"hostname\" in sg else None\n    if hostname is None:\n        report.finding(\"chk-0006\", \"fail\", \"Hostname not configured.\", endpoints_used)\n    elif hostname.startswith(\"FGT-\"):\n        report.finding(\"chk-0006\", \"pass\", f\"Hostname starts with 'FGT-': {hostname}.\")\n    else:\n        report.finding(\"chk-0006\", \"fail\", f\"Hostname does not start with 'FGT-' (current: {hostname}).\", endpoints_used)",
+      "input_tokens": 11902,
+      "output_tokens": 1623,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 12547.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 2,
+      "text": "def chk_0001():\n    fal = fgt.get(\"log_fortianalyzer\")\n    sl = fgt.get(\"log_syslogd\")\n    ls = fgt.get(\"log_settings\")\n\n    endpoints_used = [\"log_fortianalyzer\", \"log_syslogd\", \"log_settings\"]\n    evidence = \"\"\n\n    fal_status = fal[\"status\"] if \"status\" in fal else None\n    fal_enc_alg = fal[\"enc-algorithm\"] if \"enc-algorithm\" in fal else None\n    sl_status = sl[\"status\"] if \"status\" in sl else None\n    sl_mode = sl[\"mode\"] if \"mode\" in sl else None\n    sl_enc_alg = sl[\"enc-algorithm\"] if \"enc-algorithm\" in sl else None\n\n    fal_enabled = fal_status == \"enable\"\n    fal_encrypted = fal_enc_alg == \"high\"\n\n    sl_enabled = sl_status == \"enable\"\n    sl_encrypted = sl_mode == \"encrypted\" and sl_enc_alg == \"high\"\n\n    if fal_enabled and not fal_encrypted:\n        evidence = evidence + f\"FortiAnalyzer enabled but encryption not set to high (enc-algorithm: {fal_enc_alg}). \"\n    if sl_enabled and not sl_encrypted:\n        evidence = evidence + f\"Syslogd enabled but not using encrypted mode with high encryption (mode: {sl_mode}, enc-algorithm: {sl_enc_alg}). \"\n\n    if (fal_enabled and fal_encrypted) or (sl_enabled and sl_encrypted):\n        report.finding(\"chk-0001\", \"pass\", \"Central logging using encrypted channel.\")\n    elif not fal_enabled and not sl_enabled:\n        report.finding(\"chk-0001\", \"fail\", \"Neither FortiAnalyzer nor syslogd is enabled.\", endpoints_used)\n    else:\n        report.finding(\"chk-0001\", \"fail\", evidence + \"Central logging not using encrypted channel.\", endpoints_used)\n\ndef chk_0002():\n    policies = fgt.get(\"firewall_policies\")\n    endpoints_used = [\"firewall_policies\"]\n    fails = \"\"\n\n    for p in policies:\n        policy_id = p[\"policyid\"] if \"policyid\" in p else \"unknown\"\n        log_enabled = p[\"logtraffic\"] in [\"all\", \"utm\"] if \"logtraffic\" in p else False\n        if not log_enabled:\n            fails = fails + f\"Policy {policy_id} has logging disabled; \"\n        elif p[\"logtraffic\"] == \"utm\":\n            report.note(\"chk-0002\", f\"Policy {policy_id} logs only UTM traffic (not all)\")\n\n    if fails == \"\":\n        report.finding(\"chk-0002\", \"pass\", \"All firewall policies have traffic logging enabled.\")\n    else:\n        report.finding(\"chk-0002\", \"fail\", fails, endpoints_used)\n\ndef chk_0003():\n    ntp = fgt.get(\"ntp\")\n    endpoints_used = [\"ntp\"]\n    evidence = \"\"\n\n    primary_server = ntp[\"ntpserver\"][0][\"server\"] if \"ntpserver\" in ntp and len(ntp[\"ntpserver\"]) > 0 and \"server\" in ntp[\"ntpserver\"][0] else None\n    ntp_enabled = ntp[\"ntpsync\"] == \"enable\" if \"ntpsync\" in ntp else False\n\n    if not ntp_enabled:\n        report.finding(\"chk-0003\", \"fail\", \"NTP synchronization is disabled.\", endpoints_used)\n        return\n\n    if primary_server is None:\n        report.finding(\"chk-0003\", \"indeterminate\", \"No NTP server configured.\", endpoints_used)\n        return\n\n    if not (\"10.\" in primary_server or \"ntp.institucional\" in primary_server):\n        evidence = \"Primary NTP server not in institutional range (10.0.0.0/8) or named ntp.institucional.\"\n\n    for s in ntp[\"ntpserver\"]:\n        server = s[\"server\"] if \"server\" in s else None\n        if server and not (\"10.\" in server or \"ntp.institucional\" in server):\n            evidence = \"At least one NTP server not in institutional range (10.0.0.0/8).\"\n\n    if evidence == \"\":\n        report.finding(\"chk-0003\", \"pass\", \"NTP synchronized with institutional servers.\")\n    else:\n        report.finding(\"chk-0003\", \"fail\", evidence, endpoints_used)\n\ndef chk_0004():\n    sg = fgt.get(\"system_global\")\n    endpoints_used = [\"system_global\"]\n\n    tz = sg[\"timezone\"] if \"timezone\" in sg else None\n    if tz == \"America/Argentina/Buenos_Aires\":\n        report.finding(\"chk-0004\", \"pass\", \"Timezone set to America/Argentina/Buenos_Aires.\")\n    else:\n        report.finding(\"chk-0004\", \"fail\", f\"Timezone not 'America/Argentina/Buenos_Aires' (current: {tz}).\", endpoints_used)\n\ndef chk_0005():\n    dns = fgt.get(\"dns\")\n    endpoints_used = [\"dns\"]\n    evidence = \"\"\n    valid_servers = []\n\n    primary = dns[\"primary\"] if \"primary\" in dns else None\n    secondary = dns[\"secondary\"] if \"secondary\" in dns else None\n    alt_primary = dns[\"alt-primary\"] if \"alt-primary\" in dns else None\n    alt_secondary = dns[\"alt-secondary\"] if \"alt-secondary\" in dns else None\n\n    all_servers = [primary, secondary, alt_primary, alt_secondary]\n\n    for server in all_servers:\n        if server is None:\n            continue\n        if \"10.\" in server:\n            valid_servers = valid_servers + [server]\n        else:\n            evidence = evidence + f\"DNS server {server} not in 10.0.0.0/8 range. \"\n\n    if len(valid_servers) == 0:\n        report.finding(\"chk-0005\", \"fail\", \"No DNS servers in 10.0.0.0/8 range configured.\", endpoints_used)\n    elif evidence == \"\":\n        report.finding(\"chk-0005\", \"pass\", \"All DNS servers in 10.0.0.0/8 range.\")\n    else:\n        report.finding(\"chk-0005\", \"fail\", evidence + \"Not all DNS servers are in 10.0.0.0/8 range.\", endpoints_used)\n\ndef chk_0006():\n    sg = fgt.get(\"system_global\")\n    endpoints_used = [\"system_global\"]\n\n    hostname = sg[\"hostname\"] if \"hostname\" in sg else None\n    if hostname is None:\n        report.finding(\"chk-0006\", \"fail\", \"Hostname not configured.\", endpoints_used)\n    elif hostname.startswith(\"FGT-\"):\n        report.finding(\"chk-0006\", \"pass\", f\"Hostname starts with 'FGT-': {hostname}.\")\n    else:\n        report.finding(\"chk-0006\", \"fail\", f\"Hostname does not start with 'FGT-' (current: {hostname}).\", endpoints_used)",
+      "input_tokens": 13676,
+      "output_tokens": 1615,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 9637.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 3,
+      "text": "def chk_0001():\n    fal = fgt.get(\"log_fortianalyzer\")\n    sl = fgt.get(\"log_syslogd\")\n    ls = fgt.get(\"log_settings\")\n\n    endpoints_used = [\"log_fortianalyzer\", \"log_syslogd\", \"log_settings\"]\n    evidence = \"\"\n\n    fal_status = fal[\"status\"] if \"status\" in fal else None\n    fal_enc_alg = fal[\"enc-algorithm\"] if \"enc-algorithm\" in fal else None\n    sl_status = sl[\"status\"] if \"status\" in sl else None\n    sl_mode = sl[\"mode\"] if \"mode\" in sl else None\n    sl_enc_alg = sl[\"enc-algorithm\"] if \"enc-algorithm\" in sl else None\n\n    fal_enabled = fal_status == \"enable\"\n    fal_encrypted = fal_enc_alg == \"high\"\n\n    sl_enabled = sl_status == \"enable\"\n    sl_encrypted = sl_mode == \"encrypted\" and sl_enc_alg == \"high\"\n\n    if fal_enabled and not fal_encrypted:\n        evidence = evidence + f\"FortiAnalyzer enabled but encryption not set to high (enc-algorithm: {fal_enc_alg}). \"\n    if sl_enabled and not sl_encrypted:\n        evidence = evidence + f\"Syslogd enabled but not using encrypted mode with high encryption (mode: {sl_mode}, enc-algorithm: {sl_enc_alg}). \"\n\n    if (fal_enabled and fal_encrypted) or (sl_enabled and sl_encrypted):\n        report.finding(\"chk-0001\", \"pass\", \"Central logging using encrypted channel.\")\n    elif not fal_enabled and not sl_enabled:\n        report.finding(\"chk-0001\", \"fail\", \"Neither FortiAnalyzer nor syslogd is enabled.\", endpoints_used)\n    else:\n        report.finding(\"chk-0001\", \"fail\", evidence + \"Central logging not using encrypted channel.\", endpoints_used)\n\ndef chk_0002():\n    policies = fgt.get(\"firewall_policies\")\n    endpoints_used = [\"firewall_policies\"]\n    fails = \"\"\n\n    for p in policies:\n        policy_id = p[\"policyid\"] if \"policyid\" in p else \"unknown\"\n        log_enabled = p[\"logtraffic\"] in [\"all\", \"utm\"] if \"logtraffic\" in p else False\n        if not log_enabled:\n            fails = fails + f\"Policy {policy_id} has logging disabled; \"\n        elif p[\"logtraffic\"] == \"utm\":\n            report.note(\"chk-0002\", f\"Policy {policy_id} logs only UTM traffic (not all)\")\n\n    if fails == \"\":\n        report.finding(\"chk-0002\", \"pass\", \"All firewall policies have traffic logging enabled.\")\n    else:\n        report.finding(\"chk-0002\", \"fail\", fails, endpoints_used)\n\ndef chk_0003():\n    ntp = fgt.get(\"ntp\")\n    endpoints_used = [\"ntp\"]\n    evidence = \"\"\n\n    primary_server = ntp[\"ntpserver\"][0][\"server\"] if \"ntpserver\" in ntp and len(ntp[\"ntpserver\"]) > 0 and \"server\" in ntp[\"ntpserver\"][0] else None\n    ntp_enabled = ntp[\"ntpsync\"] == \"enable\" if \"ntpsync\" in ntp else False\n\n    if not ntp_enabled:\n        report.finding(\"chk-0003\", \"fail\", \"NTP synchronization is disabled.\", endpoints_used)\n        return\n\n    if primary_server is None:\n        report.finding(\"chk-0003\", \"indeterminate\", \"No NTP server configured.\", endpoints_used)\n        return\n\n    if not (\"10.\" in primary_server or \"ntp.institucional\" in primary_server):\n        evidence = \"Primary NTP server not in institutional range (10.0.0.0/8) or named ntp.institucional.\"\n\n    for s in ntp[\"ntpserver\"]:\n        server = s[\"server\"] if \"server\" in s else None\n        if server and not (\"10.\" in server or \"ntp.institucional\" in server):\n            evidence = \"At least one NTP server not in institutional range (10.0.0.0/8).\"\n\n    if evidence == \"\":\n        report.finding(\"chk-0003\", \"pass\", \"NTP synchronized with institutional servers.\")\n    else:\n        report.finding(\"chk-0003\", \"fail\", evidence, endpoints_used)\n\ndef chk_0004():\n    sg = fgt.get(\"system_global\")\n    endpoints_used = [\"system_global\"]\n\n    tz = sg[\"timezone\"] if \"timezone\" in sg else None\n    if tz == \"America/Argentina/Buenos_Aires\":\n        report.finding(\"chk-0004\", \"pass\", \"Timezone set to America/Argentina/Buenos_Aires.\")\n    else:\n        report.finding(\"chk-0004\", \"fail\", f\"Timezone not 'America/Argentina/Buenos_Aires' (current: {tz}).\", endpoints_used)\n\ndef chk_0005():\n    dns = fgt.get(\"dns\")\n    endpoints_used = [\"dns\"]\n    evidence = \"\"\n    valid_servers = []\n\n    primary = dns[\"primary\"] if \"primary\" in dns else None\n    secondary = dns[\"secondary\"] if \"secondary\" in dns else None\n    alt_primary = dns[\"alt-primary\"] if \"alt-primary\" in dns else None\n    alt_secondary = dns[\"alt-secondary\"] if \"alt-secondary\" in dns else None\n\n    all_servers = [primary, secondary, alt_primary, alt_secondary]\n\n    for server in all_servers:\n        if server is None:\n            continue\n        if \"10.\" in server:\n            valid_servers = valid_servers + [server]\n        else:\n            evidence = evidence + f\"DNS server {server} not in 10.0.0.0/8 range. \"\n\n    if len(valid_servers) == 0:\n        report.finding(\"chk-0005\", \"fail\", \"No DNS servers in 10.0.0.0/8 range configured.\", endpoints_used)\n    elif evidence == \"\":\n        report.finding(\"chk-0005\", \"pass\", \"All DNS servers in 10.0.0.0/8 range.\")\n    else:\n        report.finding(\"chk_0005\", \"fail\", evidence + \"Not all DNS servers are in 10.0.0.0/8 range.\", endpoints_used)\n\ndef chk_0006():\n    sg = fgt.get(\"system_global\")\n    endpoints_used = [\"system_global\"]\n\n    hostname = sg[\"hostname\"] if \"hostname\" in sg else None\n    if hostname is None:\n        report.finding(\"chk-0006\", \"fail\", \"Hostname not configured.\", endpoints_used)\n    elif \"FGT-\" == hostname[0:4]:\n        report.finding(\"chk-0006\", \"pass\", f\"Hostname starts with 'FGT-': {hostname}.\")\n    else:\n        report.finding(\"chk-0006\", \"fail\", f\"Hostname does not start with 'FGT-' (current: {hostname}).\", endpoints_used)",
+      "input_tokens": 13682,
+      "output_tokens": 1619,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 24158.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 38
+}

@@ -1,0 +1,276 @@
+{
+  "policy": "politica-acceso-administrativo",
+  "started_at": "2026-12-02T21:25:26+00:00",
+  "finished_at": "2026-12-02T21:27:06+00:00",
+  "model_id": "mistral.mistral-large-3-675b-instruct",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-acceso-administrativo",
+    "status": "generation_failed",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": false,
+    "attempts_used": 3,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 3,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": false,
+    "checks_count": 4,
+    "checks_in_range": true,
+    "check_recall": 1.0,
+    "expected_matched": [
+      "trusted-hosts",
+      "lockout-threshold",
+      "lockout-duration",
+      "admin-idle-timeout",
+      "https-only-management"
+    ],
+    "expected_missed": [],
+    "endpoint_precision": 0.833,
+    "endpoint_refs_ok": 5,
+    "endpoint_refs_total": 6,
+    "remediation_coverage": 1.0,
+    "input_tokens": 40126,
+    "output_tokens": 6567,
+    "cache_read_tokens": 0,
+    "latency_ms": 98860.0,
+    "wall_ms": 99555.7,
+    "model_ids": [
+      "mistral.mistral-large-3-675b-instruct"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Restricción de origen para cuentas de administrador mediante trusted hosts",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Bloqueo automático de cuentas administrativas tras intentos fallidos",
+        "endpoints": [
+          "admins",
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Cierre automático de sesiones administrativas por inactividad",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Deshabilitación de acceso HTTP sin cifrar para administración",
+        "endpoints": [
+          "interfaces",
+          "system_global"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:25:32.590Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 1198,
+      "output_tokens": 1422,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 5759.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:26:30.453Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 11764,
+      "output_tokens": 1554,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 57693.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:26:30.459Z",
+      "attempt": 1,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 2,
+      "errors": [
+        {
+          "rule_id": "max_nesting_exceeded",
+          "failure_kind": "allowlist",
+          "message": "nesting depth 5 exceeds the cap of 4",
+          "line": 12,
+          "col": 16
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 124,
+          "col": 98
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:26:53.966Z",
+      "stage": "reduce",
+      "attempt": 2,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 13486,
+      "output_tokens": 1743,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 23338.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:26:53.972Z",
+      "attempt": 2,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 2,
+      "errors": [
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.join' is only allowed on fgt/report",
+          "line": 120,
+          "col": 82
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.get' is only allowed on fgt/report",
+          "line": 121,
+          "col": 31
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:27:06.214Z",
+      "stage": "reduce",
+      "attempt": 3,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 13678,
+      "output_tokens": 1848,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 12070.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:27:06.219Z",
+      "attempt": 3,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 2,
+      "errors": [
+        {
+          "rule_id": "max_nesting_exceeded",
+          "failure_kind": "allowlist",
+          "message": "nesting depth 5 exceeds the cap of 4",
+          "line": 15,
+          "col": 16
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.get' is only allowed on fgt/report",
+          "line": 133,
+          "col": 31
+        }
+      ]
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:27:06.219Z",
+      "success": false,
+      "attempts_used": 3,
+      "failure_kinds_per_attempt": [
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ]
+      ],
+      "reduce_calls": 3,
+      "first_valid_attempt": null
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Restricción de origen para cuentas de administrador mediante trusted hosts\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"2.1 Toda cuenta de administrador debe tener configurados hosts de confianza (trusted hosts) que restrinjan el origen de las sesiones de administración a las redes de gestión autorizadas. 2.2 No se permiten cuentas de administrador sin restricción de origen, es decir, con hosts de confianza equivalentes a 0.0.0.0/0.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que todas las cuentas administrativas locales del FortiGate tienen configurados trusted hosts específicos y que ninguna permite acceso desde cualquier origen (0.0.0.0/0).\",\n      \"remediation\": {\n        \"summary\": \"Configurar trusted hosts específicos para cada cuenta administrativa local, asegurando que no se permita el acceso desde 0.0.0.0/0.\",\n        \"steps\": [\n          \"1. Ir a System > Admin > Administrators.\",\n          \"2. Seleccionar cada cuenta administrativa local y editarla.\",\n          \"3. En el campo 'Trusted Hosts', ingresar solo las redes/IPs autorizadas (ej. 10.0.0.0/24).\",\n          \"4. Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system admin\\nedit <admin_username>\\nset trusthost1 <IP_address/mask>\\nend\"\n      }\n    },\n    {\n      \"title\": \"Bloqueo automático de cuentas administrativas tras intentos fallidos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"3.1 Tras un máximo de tres (3) intentos fallidos consecutivos de autenticación, la cuenta de administrador debe bloquearse automáticamente. 3.2 La duración del bloqueo por intentos fallidos no debe ser inferior a trescientos (300) segundos.\"\n      },\n      \"endpoints\": [\"admins\", \"password_policy\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el bloqueo automático de cuentas administrativas está configurado con un máximo de 3 intentos fallidos y un tiempo de bloqueo mínimo de 300 segundos.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el bloqueo automático de cuentas para 3 intentos fallidos y establecer un tiempo mínimo de bloqueo de 300 segundos.\",\n        \"steps\": [\n          \"1. Ir a System > Admin > Settings.\",\n          \"2. Configurar 'Lockout after' a 3 intentos fallidos.\",\n          \"3. Configurar 'Lockout for' a 300 segundos o más.\",\n          \"4. Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system global\\nset admin-lockout-threshold 3\\nset admin-lockout-duration 300\\nend\"\n      }\n    },\n    {\n      \"title\": \"Cierre automático de sesiones administrativas por inactividad\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"4.1 Las sesiones administrativas deben cerrarse automáticamente tras un máximo de diez (10) minutos de inactividad. 4.2 No se admite deshabilitar el cierre de sesión por inactividad en ninguna cuenta de administración.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el tiempo máximo de inactividad para sesiones administrativas está configurado en 10 minutos (600 segundos) y que no está deshabilitado.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el tiempo máximo de inactividad para sesiones administrativas a 600 segundos (10 minutos).\",\n        \"steps\": [\n          \"1. Ir a System > Settings.\",\n          \"2. Configurar 'Idle Timeout' a 10 minutos (600 segundos).\",\n          \"3. Asegurar que no está deshabilitado.\",\n          \"4. Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system global\\nset admintimeout 10\\nend\"\n      }\n    },\n    {\n      \"title\": \"Deshabilitación de acceso HTTP sin cifrar para administración\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"5.1 La administración del equipo debe realizarse exclusivamente mediante HTTPS; el acceso HTTP sin cifrar a la interfaz de administración debe estar deshabilitado o redirigido a HTTPS. 5.2 Ninguna interfaz de red debe permitir administración mediante HTTP ni Telnet.\"\n      },\n      \"endpoints\": [\"interfaces\", \"system_global\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el acceso HTTP sin cifrar a la interfaz de administración esté deshabilitado o redirigido a HTTPS, y que ninguna interfaz permita administración mediante HTTP o Telnet.\",\n      \"remediation\": {\n        \"summary\": \"Deshabilitar el acceso HTTP y Telnet a la interfaz de administración y asegurar que todas las interfaces usen únicamente HTTPS.\",\n        \"steps\": [\n          \"1. Ir a System > Settings y deshabilitar 'HTTP Access'.\",\n          \"2. Revisar cada interfaz en Network > Interfaces y asegurarse de que 'HTTPS' está habilitado y 'HTTP'/'Telnet' deshabilitados.\",\n          \"3. Configurar redirección de HTTP a HTTPS si es necesario.\",\n          \"4. Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system global\\nset admin-https-redirect enable\\nunset admin-port\\nunset admin-server-cert\\nend\\n\\nconfig system interface\\nedit <interface_name>\\nunset allowaccess http telnet\\nset allowaccess https\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1198,
+      "output_tokens": 1422,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 5759.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def check_trusted_hosts_admin(admins):\n    evidence = \"\"\n    all_compliant = True\n    for admin in admins:\n        admin_name = admin[\"name\"] if \"name\" in admin else \"unknown\"\n        trusts = []\n        for i in range(1, 11):\n            trusthost_key = f\"trusthost{i}\"\n            if trusthost_key in admin:\n                trusthost = admin[trusthost_key]\n                trusts = trusts + [trusthost]\n                if trusthost == \"0.0.0.0/0\" or trusthost == \"::/0\":\n                    all_compliant = False\n                    evidence = evidence + f\"Admin '{admin_name}' allows access from any IPv4/IPv6 address. \"\n        ip6_trusts = []\n        for i in range(1, 11):\n            trusthost_key = f\"ip6-trusthost{i}\"\n            if trusthost_key in admin:\n                trusthost = admin[trusthost_key]\n                ip6_trusts = ip6_trusts + [trusthost]\n                if trusthost == \"::/0\":\n                    all_compliant = False\n                    evidence = evidence + f\"Admin '{admin_name}' allows access from any IPv6 address. \"\n        if not trusts and not ip6_trusts:\n            all_compliant = False\n            evidence = evidence + f\"Admin '{admin_name}' has no trusted hosts configured. \"\n    if all_compliant:\n        return \"pass\", \"All admins have specific trusted hosts configured.\"\n    else:\n        return \"fail\", evidence if evidence else \"Some admins have unrestricted trusted hosts.\"\n\ndef audit_chk_0001():\n    admins = fgt.get(\"admins\")\n    status, evidence = check_trusted_hosts_admin(admins)\n    report.finding(\"chk-0001\", status, evidence, [\"admins\"])\n\ndef check_admin_lockout(admins, password_policy):\n    evidence = \"\"\n    lockout_configured = False\n    lockout_threshold = 3\n    lockout_duration = 300\n\n    if \"admin-lockout-threshold\" in password_policy:\n        lockout_threshold_value = password_policy[\"admin-lockout-threshold\"]\n        if lockout_threshold_value <= 3:\n            lockout_configured = True\n        else:\n            evidence = evidence + f\"Lockout threshold is {lockout_threshold_value}, should be 3 or less. \"\n    else:\n        evidence = evidence + \"Admin lockout threshold not configured in password policy. \"\n\n    if \"admin-lockout-duration\" in password_policy:\n        lockout_duration_value = password_policy[\"admin-lockout-duration\"]\n        if lockout_duration_value < 300:\n            evidence = evidence + f\"Lockout duration is {lockout_duration_value}, should be at least 300 seconds. \"\n        else:\n            lockout_configured = lockout_configured and True\n    else:\n        evidence = evidence + \"Admin lockout duration not configured. \"\n        lockout_configured = False\n\n    admin_override = False\n    for admin in admins:\n        if \"allow-remove-admin-session\" in admin and admin[\"allow-remove-admin-session\"] == \"enable\":\n            admin_name = admin[\"name\"] if \"name\" in admin else \"unknown\"\n            admin_override = True\n            evidence = evidence + f\"Admin '{admin_name}' allows override of lockout. \"\n\n    if lockout_configured and not admin_override:\n        return \"pass\", \"Admin lockout is properly configured.\"\n    else:\n        return \"fail\", evidence if evidence else \"Admin lockout settings are not compliant.\"\n\ndef audit_chk_0002():\n    admins = fgt.get(\"admins\")\n    password_policy = fgt.get(\"password_policy\")\n    status, evidence = check_admin_lockout(admins, password_policy)\n    report.finding(\"chk-0002\", status, evidence, [\"admins\", \"password_policy\"])\n\ndef check_admin_timeout(system_global):\n    evidence = \"\"\n    if \"admintimeout\" in system_global:\n        timeout = system_global[\"admintimeout\"]\n        if timeout == 10:\n            return \"pass\", \"Admin timeout is set to 10 minutes.\"\n        else:\n            evidence = f\"Admin timeout is set to {timeout} minutes, should be 10.\"\n    else:\n        evidence = \"Admin timeout not configured.\"\n    return \"fail\", evidence\n\ndef audit_chk_0003():\n    system_global = fgt.get(\"system_global\")\n    status, evidence = check_admin_timeout(system_global)\n    report.finding(\"chk-0003\", status, evidence, [\"system_global\"])\n\ndef check_unencrypted_admin_access(interfaces, system_global):\n    evidence = \"\"\n    unsecured_access_found = False\n    allowed_access_methods = [\"https\", \"ssh\", \"fgfm\"]\n\n    if \"admin-https-redirect\" in system_global and system_global[\"admin-https-redirect\"] == \"disable\":\n        unsecured_access_found = True\n        evidence = evidence + \"HTTP admin access is not redirected to HTTPS globally. \"\n    elif \"admin-https-redirect\" not in system_global:\n        evidence = evidence + \"HTTP to HTTPS redirection not configured globally. \"\n\n    http_port_enabled = False\n    if \"admin-port\" in system_global and system_global[\"admin-port\"] != 443:\n        evidence = evidence + f\"Admin HTTP port is set to {system_global['admin-port']}, might allow unencrypted access. \"\n        http_port_enabled = True\n\n    for intf in interfaces:\n        intf_name = intf[\"name\"] if \"name\" in intf else \"unknown\"\n        if \"allowaccess\" in intf:\n            allowed = intf[\"allowaccess\"]\n            insecure_methods = []\n            if \"http\" in allowed:\n                insecure_methods = insecure_methods + [\"http\"]\n            if \"telnet\" in allowed:\n                insecure_methods = insecure_methods + [\"telnet\"]\n            if insecure_methods:\n                unsecured_access_found = True\n                evidence = evidence + f\"Interface '{intf_name}' allows unencrypted admin access: {', '.join(insecure_methods)}. \"\n            if not any(method in allowed for method in allowed_access_methods):\n                evidence = evidence + f\"Interface '{intf_name}' has no secure admin access method (HTTPS/SSH) enabled. \"\n\n    if not unsecured_access_found and not http_port_enabled:\n        return \"pass\", \"Unencrypted admin access is properly restricted.\"\n    else:\n        return \"fail\", evidence if evidence else \"Unencrypted admin access is allowed.\"\n\ndef audit_chk_0004():\n    interfaces = fgt.get(\"interfaces\")\n    system_global = fgt.get(\"system_global\")\n    status, evidence = check_unencrypted_admin_access(interfaces, system_global)\n    report.finding(\"chk-0004\", status, evidence, [\"interfaces\", \"system_global\"])\n\naudit_chk_0001()\naudit_chk_0002()\naudit_chk_0003()\naudit_chk_0004()",
+      "input_tokens": 11764,
+      "output_tokens": 1554,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 57693.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 2,
+      "text": "def check_trusted_hosts_for_admin(admin):\n    admin_name = admin[\"name\"] if \"name\" in admin else \"unknown\"\n    trusts_ipv4 = []\n    trusts_ipv6 = []\n    all_compliant = True\n    evidence = \"\"\n\n    for i in range(1, 11):\n        trust_key = f\"trusthost{i}\"\n        if trust_key in admin:\n            trust = admin[trust_key]\n            trusts_ipv4 = trusts_ipv4 + [trust]\n            if trust == \"0.0.0.0/0\" or trust == \"::/0\":\n                all_compliant = False\n                evidence = f\"Admin '{admin_name}' allows access from any IPv4 address. \"\n\n    for i in range(1, 11):\n        trust_key = f\"ip6-trusthost{i}\"\n        if trust_key in admin:\n            trust = admin[trust_key]\n            trusts_ipv6 = trusts_ipv6 + [trust]\n            if trust == \"::/0\":\n                all_compliant = False\n                evidence = evidence + f\"Admin '{admin_name}' allows access from any IPv6 address. \"\n\n    if not trusts_ipv4 and not trusts_ipv6:\n        all_compliant = False\n        evidence = evidence + f\"Admin '{admin_name}' has no trusted hosts configured. \"\n\n    return all_compliant, evidence\n\ndef audit_chk_0001():\n    admins = fgt.get(\"admins\")\n    all_compliant = True\n    evidence = \"\"\n\n    for admin in admins:\n        compliant, admin_evidence = check_trusted_hosts_for_admin(admin)\n        if not compliant:\n            all_compliant = False\n            evidence = evidence + admin_evidence\n\n    if all_compliant:\n        report.finding(\"chk-0001\", \"pass\", \"All admins have specific trusted hosts configured.\", [\"admins\"])\n    else:\n        report.finding(\"chk-0001\", \"fail\", evidence, [\"admins\"])\n\ndef check_admin_lockout_threshold(policy):\n    threshold_evidence = \"\"\n    threshold = 3\n    if \"admin-lockout-threshold\" in policy:\n        actual = policy[\"admin-lockout-threshold\"]\n        if actual > threshold:\n            threshold_evidence = f\"Lockout threshold is {actual}, should be {threshold} or less. \"\n    else:\n        threshold_evidence = \"Admin lockout threshold not configured. \"\n    return threshold_evidence == \"\", threshold_evidence\n\ndef check_admin_lockout_duration(policy):\n    duration_evidence = \"\"\n    min_duration = 300\n    if \"admin-lockout-duration\" in policy:\n        actual = policy[\"admin-lockout-duration\"]\n        if actual < min_duration:\n            duration_evidence = f\"Lockout duration is {actual}, should be at least {min_duration} seconds. \"\n    else:\n        duration_evidence = \"Admin lockout duration not configured. \"\n    return duration_evidence == \"\", duration_evidence\n\ndef check_admin_lockout_override(admins):\n    override_evidence = \"\"\n    for admin in admins:\n        if \"allow-remove-admin-session\" in admin and admin[\"allow-remove-admin-session\"] == \"enable\":\n            admin_name = admin[\"name\"] if \"name\" in admin else \"unknown\"\n            override_evidence = override_evidence + f\"Admin '{admin_name}' allows override of lockout. \"\n    return override_evidence == \"\", override_evidence\n\ndef audit_chk_0002():\n    admins = fgt.get(\"admins\")\n    policy = fgt.get(\"password_policy\")\n    threshold_ok, threshold_evidence = check_admin_lockout_threshold(policy)\n    duration_ok, duration_evidence = check_admin_lockout_duration(policy)\n    override_ok, override_evidence = check_admin_lockout_override(admins)\n\n    if threshold_ok and duration_ok and override_ok:\n        report.finding(\"chk-0002\", \"pass\", \"Admin lockout is properly configured.\", [\"admins\", \"password_policy\"])\n    else:\n        evidence = threshold_evidence + duration_evidence + override_evidence\n        report.finding(\"chk-0002\", \"fail\", evidence, [\"admins\", \"password_policy\"])\n\ndef check_admin_timeout(system_global):\n    target_timeout = 10\n    if \"admintimeout\" in system_global:\n        timeout = system_global[\"admintimeout\"]\n        if timeout == target_timeout:\n            return True, \"\"\n        else:\n            return False, f\"Admin timeout is set to {timeout} minutes, should be {target_timeout}.\"\n    return False, \"Admin timeout not configured.\"\n\ndef audit_chk_0003():\n    system_global = fgt.get(\"system_global\")\n    compliant, evidence = check_admin_timeout(system_global)\n    if compliant:\n        report.finding(\"chk-0003\", \"pass\", \"Admin timeout is set to 10 minutes.\", [\"system_global\"])\n    else:\n        report.finding(\"chk-0003\", \"fail\", evidence, [\"system_global\"])\n\ndef check_interface_access(intf):\n    allowed_methods = [\"https\", \"ssh\", \"fgfm\"]\n    intf_name = intf[\"name\"] if \"name\" in intf else \"unknown\"\n    insecure_methods = []\n    if \"allowaccess\" in intf:\n        access = intf[\"allowaccess\"]\n        if \"http\" in access:\n            insecure_methods = insecure_methods + [\"http\"]\n        if \"telnet\" in intf:\n            insecure_methods = insecure_methods + [\"telnet\"]\n    if insecure_methods:\n        return False, f\"Interface '{intf_name}' allows unencrypted admin access: {', '.join(insecure_methods)}. \"\n    has_secure = any(method in intf.get(\"allowaccess\", \"\") for method in allowed_methods)\n    if not has_secure:\n        return False, f\"Interface '{intf_name}' has no secure admin access method enabled. \"\n    return True, \"\"\n\ndef check_global_http_redirect(system_global):\n    if \"admin-https-redirect\" in system_global:\n        if system_global[\"admin-https-redirect\"] == \"disable\":\n            return False, \"HTTP admin access is not redirected to HTTPS globally. \"\n    else:\n        return False, \"HTTP to HTTPS redirection not configured globally. \"\n    return True, \"\"\n\ndef check_admin_http_port(system_global):\n    if \"admin-port\" in system_global:\n        if system_global[\"admin-port\"] != 443:\n            return False, f\"Admin HTTP port is set to {system_global['admin-port']}, might allow unencrypted access. \"\n    return True, \"\"\n\ndef audit_chk_0004():\n    interfaces = fgt.get(\"interfaces\")\n    system_global = fgt.get(\"system_global\")\n    all_compliant = True\n    evidence = \"\"\n\n    redirect_ok, redirect_evidence = check_global_http_redirect(system_global)\n    if not redirect_ok:\n        all_compliant = False\n        evidence = evidence + redirect_evidence\n\n    port_ok, port_evidence = check_admin_http_port(system_global)\n    if not port_ok:\n        all_compliant = False\n        evidence = evidence + port_evidence\n\n    for intf in interfaces:\n        compliant, intf_evidence = check_interface_access(intf)\n        if not compliant:\n            all_compliant = False\n            evidence = evidence + intf_evidence\n\n    if all_compliant:\n        report.finding(\"chk-0004\", \"pass\", \"Unencrypted admin access is properly restricted.\", [\"interfaces\", \"system_global\"])\n    else:\n        report.finding(\"chk-0004\", \"fail\", evidence, [\"interfaces\", \"system_global\"])\n\naudit_chk_0001()\naudit_chk_0002()\naudit_chk_0003()\naudit_chk_0004()",
+      "input_tokens": 13486,
+      "output_tokens": 1743,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 23338.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 3,
+      "text": "def check_trusted_hosts_for_admin(admin):\n    admin_name = admin[\"name\"] if \"name\" in admin else \"unknown\"\n    trusts_ipv4 = []\n    trusts_ipv6 = []\n    all_compliant = True\n    evidence = \"\"\n\n    for i in range(1, 11):\n        trust_key = f\"trusthost{i}\"\n        if trust_key in admin:\n            trust = admin[trust_key]\n            trusts_ipv4 = trusts_ipv4 + [trust]\n            if trust == \"0.0.0.0/0\" or trust == \"::/0\":\n                all_compliant = False\n                if trust == \"0.0.0.0/0\":\n                    evidence = evidence + f\"Admin '{admin_name}' allows access from any IPv4 address. \"\n                else:\n                    evidence = evidence + f\"Admin '{admin_name}' allows access from any IPv6 address. \"\n\n    for i in range(1, 11):\n        trust_key = f\"ip6-trusthost{i}\"\n        if trust_key in admin:\n            trust = admin[trust_key]\n            trusts_ipv6 = trusts_ipv6 + [trust]\n            if trust == \"::/0\":\n                all_compliant = False\n                evidence = evidence + f\"Admin '{admin_name}' allows access from any IPv6 address. \"\n\n    if not trusts_ipv4 and not trusts_ipv6:\n        all_compliant = False\n        evidence = evidence + f\"Admin '{admin_name}' has no trusted hosts configured. \"\n\n    return all_compliant, evidence\n\ndef audit_chk_0001():\n    admins = fgt.get(\"admins\")\n    all_compliant = True\n    evidence = \"\"\n\n    for admin in admins:\n        compliant, admin_evidence = check_trusted_hosts_for_admin(admin)\n        if not compliant:\n            all_compliant = False\n            evidence = evidence + admin_evidence\n\n    if all_compliant:\n        report.finding(\"chk-0001\", \"pass\", \"All admins have specific trusted hosts configured.\", [\"admins\"])\n    else:\n        report.finding(\"chk-0001\", \"fail\", evidence, [\"admins\"])\n\ndef check_admin_lockout_threshold(policy):\n    threshold_evidence = \"\"\n    threshold = 3\n    if \"admin-lockout-threshold\" in policy:\n        actual = policy[\"admin-lockout-threshold\"]\n        if actual > threshold:\n            threshold_evidence = f\"Lockout threshold is {actual}, should be {threshold} or less. \"\n    else:\n        threshold_evidence = \"Admin lockout threshold not configured. \"\n    return threshold_evidence == \"\", threshold_evidence\n\ndef check_admin_lockout_duration(policy):\n    duration_evidence = \"\"\n    min_duration = 300\n    if \"admin-lockout-duration\" in policy:\n        actual = policy[\"admin-lockout-duration\"]\n        if actual < min_duration:\n            duration_evidence = f\"Lockout duration is {actual}, should be at least {min_duration} seconds. \"\n    else:\n        duration_evidence = \"Admin lockout duration not configured. \"\n    return duration_evidence == \"\", duration_evidence\n\ndef check_admin_lockout_override(admins):\n    override_evidence = \"\"\n    for admin in admins:\n        if \"allow-remove-admin-session\" in admin and admin[\"allow-remove-admin-session\"] == \"enable\":\n            admin_name = admin[\"name\"] if \"name\" in admin else \"unknown\"\n            override_evidence = override_evidence + f\"Admin '{admin_name}' allows override of lockout. \"\n    return override_evidence == \"\", override_evidence\n\ndef audit_chk_0002():\n    admins = fgt.get(\"admins\")\n    policy = fgt.get(\"password_policy\")\n    threshold_ok, threshold_evidence = check_admin_lockout_threshold(policy)\n    duration_ok, duration_evidence = check_admin_lockout_duration(policy)\n    override_ok, override_evidence = check_admin_lockout_override(admins)\n\n    if threshold_ok and duration_ok and override_ok:\n        report.finding(\"chk-0002\", \"pass\", \"Admin lockout is properly configured.\", [\"admins\", \"password_policy\"])\n    else:\n        evidence = threshold_evidence + duration_evidence + override_evidence\n        report.finding(\"chk-0002\", \"fail\", evidence, [\"admins\", \"password_policy\"])\n\ndef check_admin_timeout(system_global):\n    target_timeout = 10\n    if \"admintimeout\" in system_global:\n        timeout = system_global[\"admintimeout\"]\n        if timeout == target_timeout:\n            return True, \"\"\n        else:\n            return False, f\"Admin timeout is set to {timeout} minutes, should be {target_timeout}.\"\n    return False, \"Admin timeout not configured.\"\n\ndef audit_chk_0003():\n    system_global = fgt.get(\"system_global\")\n    compliant, evidence = check_admin_timeout(system_global)\n    if compliant:\n        report.finding(\"chk-0003\", \"pass\", \"Admin timeout is set to 10 minutes.\", [\"system_global\"])\n    else:\n        report.finding(\"chk-0003\", \"fail\", evidence, [\"system_global\"])\n\ndef format_interface_evidence(insecure_methods):\n    methods_str = \"\"\n    for method in insecure_methods:\n        methods_str = methods_str + method\n        if method != insecure_methods[-1]:\n            methods_str = methods_str + \", \"\n    return methods_str\n\ndef check_interface_access(intf):\n    allowed_methods = [\"https\", \"ssh\", \"fgfm\"]\n    intf_name = intf[\"name\"] if \"name\" in intf else \"unknown\"\n    insecure_methods = []\n    if \"allowaccess\" in intf:\n        access = intf[\"allowaccess\"]\n        if \"http\" in access:\n            insecure_methods = insecure_methods + [\"http\"]\n        if \"telnet\" in access:\n            insecure_methods = insecure_methods + [\"telnet\"]\n    if insecure_methods:\n        methods_str = format_interface_evidence(insecure_methods)\n        return False, f\"Interface '{intf_name}' allows unencrypted admin access: {methods_str}. \"\n    has_secure = any(method in intf.get(\"allowaccess\", \"\") for method in allowed_methods)\n    if not has_secure:\n        return False, f\"Interface '{intf_name}' has no secure admin access method enabled. \"\n    return True, \"\"\n\ndef check_global_http_redirect(system_global):\n    if \"admin-https-redirect\" in system_global:\n        if system_global[\"admin-https-redirect\"] == \"disable\":\n            return False, \"HTTP admin access is not redirected to HTTPS globally. \"\n    else:\n        return False, \"HTTP to HTTPS redirection not configured globally. \"\n    return True, \"\"\n\ndef check_admin_http_port(system_global):\n    if \"admin-port\" in system_global:\n        if system_global[\"admin-port\"] != 443:\n            return False, f\"Admin HTTP port is set to {system_global['admin-port']}, might allow unencrypted access. \"\n    return True, \"\"\n\ndef audit_chk_0004():\n    interfaces = fgt.get(\"interfaces\")\n    system_global = fgt.get(\"system_global\")\n    all_compliant = True\n    evidence = \"\"\n\n    redirect_ok, redirect_evidence = check_global_http_redirect(system_global)\n    if not redirect_ok:\n        all_compliant = False\n        evidence = evidence + redirect_evidence\n\n    port_ok, port_evidence = check_admin_http_port(system_global)\n    if not port_ok:\n        all_compliant = False\n        evidence = evidence + port_evidence\n\n    for intf in interfaces:\n        compliant, intf_evidence = check_interface_access(intf)\n        if not compliant:\n            all_compliant = False\n            evidence = evidence + intf_evidence\n\n    if all_compliant:\n        report.finding(\"chk-0004\", \"pass\", \"Unencrypted admin access is properly restricted.\", [\"interfaces\", \"system_global\"])\n    else:\n        report.finding(\"chk-0004\", \"fail\", evidence, [\"interfaces\", \"system_global\"])\n\naudit_chk_0001()\naudit_chk_0002()\naudit_chk_0003()\naudit_chk_0004()",
+      "input_tokens": 13678,
+      "output_tokens": 1848,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 12070.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 43
+}

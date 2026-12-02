@@ -1,0 +1,194 @@
+{
+  "policy": "politica-contrasenas",
+  "started_at": "2026-12-02T21:49:02+00:00",
+  "finished_at": "2026-12-02T21:49:36+00:00",
+  "model_id": "us.anthropic.claude-sonnet-4-6",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-contrasenas",
+    "status": "ok",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": true,
+    "attempts_used": 1,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 1,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": true,
+    "checks_count": 10,
+    "checks_in_range": true,
+    "check_recall": 1.0,
+    "expected_matched": [
+      "password-min-length",
+      "password-complexity",
+      "password-reuse-history",
+      "admin-password-expiry",
+      "admin-force-password-change",
+      "local-user-two-factor",
+      "disabled-local-users",
+      "sslvpn-idle-timeout"
+    ],
+    "expected_missed": [],
+    "endpoint_precision": 1.0,
+    "endpoint_refs_ok": 11,
+    "endpoint_refs_total": 11,
+    "remediation_coverage": 1.0,
+    "input_tokens": 2740,
+    "output_tokens": 6558,
+    "cache_read_tokens": 13083,
+    "latency_ms": 34079.0,
+    "wall_ms": 34425.2,
+    "model_ids": [
+      "us.anthropic.claude-sonnet-4-6"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Longitud mínima de contraseña: 12 caracteres",
+        "endpoints": [
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Complejidad de contraseña: al menos 3 de 4 categorías",
+        "endpoints": [
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "No reutilización de las últimas 4 contraseñas",
+        "endpoints": [
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Caducidad de contraseñas de administrador: máximo 90 días",
+        "endpoints": [
+          "password_policy",
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0005",
+        "title": "Forzar cambio de contraseña en primer inicio de sesión para administradores",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0006",
+        "title": "Segundo factor de autenticación habilitado para usuarios locales de acceso remoto",
+        "endpoints": [
+          "local_users"
+        ]
+      },
+      {
+        "check_id": "chk-0007",
+        "title": "Sin usuarios locales de acceso remoto autenticados únicamente con contraseña",
+        "endpoints": [
+          "local_users"
+        ]
+      },
+      {
+        "check_id": "chk-0008",
+        "title": "Sin usuarios locales deshabilitados de forma permanente",
+        "endpoints": [
+          "local_users"
+        ]
+      },
+      {
+        "check_id": "chk-0009",
+        "title": "Tiempo de inactividad de sesión SSL-VPN: máximo 5 minutos",
+        "endpoints": [
+          "vpn_ssl"
+        ]
+      },
+      {
+        "check_id": "chk-0010",
+        "title": "Tiempo máximo de sesión SSL-VPN: 8 horas",
+        "endpoints": [
+          "vpn_ssl"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:49:21.420Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "input_tokens": 1465,
+      "output_tokens": 3554,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 19241.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:49:36.426Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "input_tokens": 1275,
+      "output_tokens": 3004,
+      "cache_read_tokens": 13083,
+      "cache_write_tokens": 0,
+      "latency_ms": 14838.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "field_catalog_check",
+      "ts": "2026-12-02T21:49:36.433Z",
+      "attempt": 1,
+      "fortios_version": "v7.6.8",
+      "unknown_field_references": 0,
+      "references": []
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:49:36.433Z",
+      "success": true,
+      "attempts_used": 1,
+      "failure_kinds_per_attempt": [],
+      "reduce_calls": 1,
+      "first_valid_attempt": 1,
+      "unknown_field_references": 0
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Longitud mínima de contraseña: 12 caracteres\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"Las contraseñas deben tener una longitud mínima de doce (12) caracteres.\"\n      },\n      \"endpoints\": [\"password_policy\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que la política de contraseñas del equipo exige al menos 12 caracteres de longitud mínima.\",\n      \"remediation\": {\n        \"summary\": \"Configurar la política de contraseñas para exigir un mínimo de 12 caracteres.\",\n        \"steps\": [\n          \"Acceder a System > Settings > Password Policy en la GUI de FortiGate.\",\n          \"Establecer 'Minimum Length' en 12 o superior.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system password-policy\\n    set status enable\\n    set minimum-length 12\\nend\"\n      }\n    },\n    {\n      \"title\": \"Complejidad de contraseña: al menos 3 de 4 categorías\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"Las contraseñas deben combinar al menos tres de las siguientes cuatro categorías: letras mayúsculas, letras minúsculas, dígitos y símbolos.\"\n      },\n      \"endpoints\": [\"password_policy\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que la política de contraseñas requiere combinación de mayúsculas, minúsculas, dígitos y símbolos (al menos 3 categorías activas).\",\n      \"remediation\": {\n        \"summary\": \"Habilitar los requisitos de complejidad en la política de contraseñas para exigir al menos 3 de las 4 categorías de caracteres.\",\n        \"steps\": [\n          \"Acceder a System > Settings > Password Policy en la GUI de FortiGate.\",\n          \"Habilitar las opciones de complejidad: 'Must Contain Uppercase', 'Must Contain Lowercase', 'Must Contain Numbers', 'Must Contain Special Characters' activando al menos 3 de ellas.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system password-policy\\n    set status enable\\n    set must-contain upper-case-letter lower-case-letter number non-alphanumeric\\nend\"\n      }\n    },\n    {\n      \"title\": \"No reutilización de las últimas 4 contraseñas\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"No se permite reutilizar ninguna de las últimas cuatro (4) contraseñas.\"\n      },\n      \"endpoints\": [\"password_policy\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la política de contraseñas impide la reutilización de las 4 últimas contraseñas utilizadas.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el historial de contraseñas para retener al menos las últimas 4 contraseñas e impedir su reutilización.\",\n        \"steps\": [\n          \"Acceder a System > Settings > Password Policy en la GUI de FortiGate.\",\n          \"Establecer 'Reuse History' en 4 o superior.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system password-policy\\n    set status enable\\n    set reuse-password disable\\nend\"\n      }\n    },\n    {\n      \"title\": \"Caducidad de contraseñas de administrador: máximo 90 días\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"Las contraseñas de las cuentas de administrador deben tener una fecha de caducidad configurada y renovarse al menos cada noventa (90) días.\"\n      },\n      \"endpoints\": [\"password_policy\", \"admins\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que la política de contraseñas establece una caducidad máxima de 90 días para cuentas de administrador.\",\n      \"remediation\": {\n        \"summary\": \"Configurar la expiración de contraseñas de administrador en un máximo de 90 días en la política de contraseñas.\",\n        \"steps\": [\n          \"Acceder a System > Settings > Password Policy en la GUI de FortiGate.\",\n          \"Habilitar 'Password Expiration' y establecer el valor en 90 días o menos.\",\n          \"Verificar que todos los administradores tienen la política aplicada.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system password-policy\\n    set status enable\\n    set expire-status enable\\n    set expire-day 90\\nend\"\n      }\n    },\n    {\n      \"title\": \"Forzar cambio de contraseña en primer inicio de sesión para administradores\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"Las cuentas de administrador creadas con contraseña inicial deben forzar el cambio de contraseña en el primer inicio de sesión.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que las cuentas de administrador tienen habilitada la opción de forzar cambio de contraseña en el primer acceso.\",\n      \"remediation\": {\n        \"summary\": \"Para cada cuenta de administrador con contraseña inicial, habilitar la opción 'Force Password Change' para que se solicite el cambio en el primer inicio de sesión.\",\n        \"steps\": [\n          \"Acceder a System > Administrators en la GUI de FortiGate.\",\n          \"Revisar cada cuenta de administrador.\",\n          \"Habilitar la opción 'Force this administrator to change password upon next log on' donde corresponda.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system admin\\n    edit <nombre_admin>\\n        set force-password-change enable\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Segundo factor de autenticación habilitado para usuarios locales de acceso remoto\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"Todo usuario local habilitado para acceso remoto debe tener activado un segundo factor de autenticación (token FortiToken, correo electrónico o SMS).\"\n      },\n      \"endpoints\": [\"local_users\"],\n      \"severity\": \"critical\",\n      \"intent\": \"Verificar que todos los usuarios locales habilitados para acceso remoto tienen configurado y activo un segundo factor de autenticación.\",\n      \"remediation\": {\n        \"summary\": \"Configurar un segundo factor de autenticación (FortiToken, email o SMS) en cada usuario local habilitado para acceso remoto.\",\n        \"steps\": [\n          \"Acceder a User & Authentication > User Definition en la GUI de FortiGate.\",\n          \"Para cada usuario local habilitado para acceso remoto, editar el perfil.\",\n          \"En la sección 'Two-factor Authentication', habilitar y asignar un token FortiToken, configurar email OTP o SMS OTP.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config user local\\n    edit <nombre_usuario>\\n        set two-factor fortitoken\\n        set fortitoken <token_serial>\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Sin usuarios locales de acceso remoto autenticados únicamente con contraseña\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"No se admiten usuarios locales de acceso remoto autenticados únicamente con contraseña.\"\n      },\n      \"endpoints\": [\"local_users\"],\n      \"severity\": \"critical\",\n      \"intent\": \"Verificar que ningún usuario local de acceso remoto tiene el segundo factor deshabilitado (autenticación solo por contraseña).\",\n      \"remediation\": {\n        \"summary\": \"Asegurarse de que ningún usuario local de acceso remoto tenga two-factor authentication en 'disable'; habilitar MFA en todos ellos.\",\n        \"steps\": [\n          \"Acceder a User & Authentication > User Definition en la GUI de FortiGate.\",\n          \"Identificar usuarios locales con 'Two-factor Authentication' deshabilitado que estén asociados a grupos de acceso remoto.\",\n          \"Habilitar MFA en cada usuario identificado.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config user local\\n    edit <nombre_usuario>\\n        set two-factor fortitoken\\n        set fortitoken <token_serial>\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Sin usuarios locales deshabilitados de forma permanente\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"No deben existir usuarios locales en estado deshabilitado de forma permanente.\"\n      },\n      \"endpoints\": [\"local_users\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que no existen usuarios locales en estado deshabilitado en el equipo, ya que deben eliminarse dentro de los 30 días posteriores a su deshabilitación.\",\n      \"remediation\": {\n        \"summary\": \"Identificar los usuarios locales deshabilitados y proceder a su eliminación del equipo si han superado el plazo de 30 días desde su deshabilitación.\",\n        \"steps\": [\n          \"Acceder a User & Authentication > User Definition en la GUI de FortiGate.\",\n          \"Identificar todos los usuarios con estado 'Disabled'.\",\n          \"Evaluar la fecha de deshabilitación de cada cuenta.\",\n          \"Eliminar manualmente (previa autorización) las cuentas que superen los 30 días deshabilitadas.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": null\n      }\n    },\n    {\n      \"title\": \"Tiempo de inactividad de sesión SSL-VPN: máximo 5 minutos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"El portal SSL-VPN debe cerrar las sesiones inactivas tras un máximo de cinco (5) minutos sin actividad.\"\n      },\n      \"endpoints\": [\"vpn_ssl\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el portal SSL-VPN tiene configurado un tiempo de inactividad máximo de 5 minutos para cierre de sesión automático.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el parámetro de idle-timeout en la configuración SSL-VPN a un máximo de 300 segundos (5 minutos).\",\n        \"steps\": [\n          \"Acceder a VPN > SSL-VPN Settings en la GUI de FortiGate.\",\n          \"Localizar el campo 'Idle Logout' o 'Idle Timeout'.\",\n          \"Establecer el valor en 300 segundos (5 minutos) o inferior.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config vpn ssl settings\\n    set idle-timeout 300\\nend\"\n      }\n    },\n    {\n      \"title\": \"Tiempo máximo de sesión SSL-VPN: 8 horas\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de contraseñas y cuentas de usuario\"],\n        \"page\": null,\n        \"quote\": \"El tiempo máximo total de una sesión SSL-VPN no debe superar las ocho (8) horas.\"\n      },\n      \"endpoints\": [\"vpn_ssl\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el portal SSL-VPN limita la duración máxima de una sesión a 8 horas (28800 segundos).\",\n      \"remediation\": {\n        \"summary\": \"Configurar el parámetro de auth-timeout o session timeout en la configuración SSL-VPN a un máximo de 28800 segundos (8 horas).\",\n        \"steps\": [\n          \"Acceder a VPN > SSL-VPN Settings en la GUI de FortiGate.\",\n          \"Localizar el campo 'Auth Timeout' o 'Session Timeout'.\",\n          \"Establecer el valor en 28800 segundos (8 horas) o inferior.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config vpn ssl settings\\n    set auth-timeout 28800\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1465,
+      "output_tokens": 3554,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 19241.0,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "pp = fgt.get(\"password_policy\")\nadmins_list = fgt.get(\"admins\")\nlocal_users_list = fgt.get(\"local_users\")\nvpn_ssl_data = fgt.get(\"vpn_ssl\")\n\n# chk-0001: Longitud minima de contrasena: 12 caracteres\ndef check_0001(pp):\n    min_len = pp[\"minimum-length\"] if \"minimum-length\" in pp else None\n    status = \"indeterminate\"\n    evidence = \"Campo minimum-length no encontrado en password_policy\"\n    if min_len is not None:\n        min_len_int = int(min_len)\n        status = \"pass\" if min_len_int >= 12 else \"fail\"\n        evidence = \"minimum-length = \" + str(min_len_int)\n    report.finding(\"chk-0001\", status, evidence, endpoints_used=[\"password_policy\"])\n\ncheck_0001(pp)\n\n# chk-0002: Complejidad: al menos 3 de 4 categorias\ndef check_0002(pp):\n    upper = pp[\"min-upper-case-letter\"] if \"min-upper-case-letter\" in pp else None\n    lower = pp[\"min-lower-case-letter\"] if \"min-lower-case-letter\" in pp else None\n    number = pp[\"min-number\"] if \"min-number\" in pp else None\n    non_alpha = pp[\"min-non-alphanumeric\"] if \"min-non-alphanumeric\" in pp else None\n    if upper is None and lower is None and number is None and non_alpha is None:\n        report.finding(\"chk-0002\", \"indeterminate\", \"Campos de complejidad no encontrados en password_policy\", endpoints_used=[\"password_policy\"])\n        return\n    upper_ok = int(upper) >= 1 if upper is not None else False\n    lower_ok = int(lower) >= 1 if lower is not None else False\n    number_ok = int(number) >= 1 if number is not None else False\n    non_alpha_ok = int(non_alpha) >= 1 if non_alpha is not None else False\n    active = sum([upper_ok, lower_ok, number_ok, non_alpha_ok])\n    status = \"pass\" if active >= 3 else \"fail\"\n    evidence = (\"min-upper=\" + str(upper) + \" min-lower=\" + str(lower) +\n                \" min-number=\" + str(number) + \" min-non-alpha=\" + str(non_alpha) +\n                \" categorias_activas=\" + str(active))\n    report.finding(\"chk-0002\", status, evidence, endpoints_used=[\"password_policy\"])\n\ncheck_0002(pp)\n\n# chk-0003: No reutilizacion de las ultimas 4 contrasenas\ndef check_0003(pp):\n    reuse = pp[\"reuse-password\"] if \"reuse-password\" in pp else None\n    reuse_limit = pp[\"reuse-password-limit\"] if \"reuse-password-limit\" in pp else None\n    if reuse is None:\n        report.finding(\"chk-0003\", \"indeterminate\", \"Campo reuse-password no encontrado en password_policy\", endpoints_used=[\"password_policy\"])\n        return\n    if reuse == \"disable\":\n        report.finding(\"chk-0003\", \"fail\", \"reuse-password=disable (no se restringe reutilizacion)\", endpoints_used=[\"password_policy\"])\n        return\n    limit_val = int(reuse_limit) if reuse_limit is not None else 0\n    status = \"pass\" if limit_val >= 4 else \"fail\"\n    evidence = \"reuse-password=\" + str(reuse) + \" reuse-password-limit=\" + str(reuse_limit)\n    report.finding(\"chk-0003\", status, evidence, endpoints_used=[\"password_policy\"])\n\ncheck_0003(pp)\n\n# chk-0004: Caducidad de contrasenas: maximo 90 dias\ndef check_0004(pp):\n    expire_status = pp[\"expire-status\"] if \"expire-status\" in pp else None\n    expire_day = pp[\"expire-day\"] if \"expire-day\" in pp else None\n    apply_to = pp[\"apply-to\"] if \"apply-to\" in pp else None\n    if expire_status is None:\n        report.finding(\"chk-0004\", \"indeterminate\", \"Campo expire-status no encontrado en password_policy\", endpoints_used=[\"password_policy\", \"admins\"])\n        return\n    if expire_status == \"disable\":\n        report.finding(\"chk-0004\", \"fail\", \"expire-status=disable (caducidad deshabilitada)\", endpoints_used=[\"password_policy\", \"admins\"])\n        return\n    day_val = int(expire_day) if expire_day is not None else 0\n    status = \"pass\" if day_val <= 90 and day_val > 0 else \"fail\"\n    evidence = (\"expire-status=\" + str(expire_status) + \" expire-day=\" + str(expire_day) +\n                \" apply-to=\" + str(apply_to))\n    report.finding(\"chk-0004\", status, evidence, endpoints_used=[\"password_policy\", \"admins\"])\n\ncheck_0004(pp)\n\n# chk-0005: Forzar cambio de contrasena en primer inicio de sesion\ndef check_0005(admins_list):\n    if not admins_list:\n        report.finding(\"chk-0005\", \"indeterminate\", \"No se encontraron administradores en admins\", endpoints_used=[\"admins\"])\n        return\n    fail_list = []\n    ok_list = []\n    for admin in admins_list:\n        name = admin[\"name\"] if \"name\" in admin else \"unknown\"\n        force = admin[\"force-password-change\"] if \"force-password-change\" in admin else None\n        is_fail = force != \"enable\"\n        fail_list = fail_list + [name] if is_fail else fail_list\n        ok_list = ok_list + [name] if not is_fail else ok_list\n    status = \"pass\" if len(fail_list) == 0 else \"fail\"\n    evidence = \"sin_forzar_cambio=\" + str(fail_list) + \" con_forzar_cambio=\" + str(ok_list)\n    report.finding(\"chk-0005\", status, evidence, endpoints_used=[\"admins\"])\n\ncheck_0005(admins_list)\n\n# chk-0006: Segundo factor habilitado para usuarios locales\ndef check_0006(local_users_list):\n    if not local_users_list:\n        report.finding(\"chk-0006\", \"indeterminate\", \"No se encontraron usuarios locales en local_users\", endpoints_used=[\"local_users\"])\n        return\n    enabled_no2fa = []\n    enabled_2fa = []\n    for u in local_users_list:\n        name = u[\"name\"] if \"name\" in u else \"unknown\"\n        status_u = u[\"status\"] if \"status\" in u else None\n        two_factor = u[\"two-factor\"] if \"two-factor\" in u else None\n        is_enabled = status_u == \"enable\"\n        has_2fa = two_factor is not None and two_factor != \"disable\"\n        enabled_no2fa = enabled_no2fa + [name] if is_enabled and not has_2fa else enabled_no2fa\n        enabled_2fa = enabled_2fa + [name] if is_enabled and has_2fa else enabled_2fa\n    status = \"pass\" if len(enabled_no2fa) == 0 else \"fail\"\n    evidence = \"habilitados_sin_2fa=\" + str(enabled_no2fa) + \" habilitados_con_2fa=\" + str(enabled_2fa)\n    report.finding(\"chk-0006\", status, evidence, endpoints_used=[\"local_users\"])\n\ncheck_0006(local_users_list)\n\n# chk-0007: Sin usuarios locales autenticados solo con contrasena\ndef check_0007(local_users_list):\n    if not local_users_list:\n        report.finding(\"chk-0007\", \"indeterminate\", \"No se encontraron usuarios locales en local_users\", endpoints_used=[\"local_users\"])\n        return\n    only_pwd = []\n    for u in local_users_list:\n        name = u[\"name\"] if \"name\" in u else \"unknown\"\n        status_u = u[\"status\"] if \"status\" in u else None\n        two_factor = u[\"two-factor\"] if \"two-factor\" in u else None\n        is_enabled = status_u == \"enable\"\n        no_2fa = two_factor is None or two_factor == \"disable\"\n        only_pwd = only_pwd + [name] if is_enabled and no_2fa else only_pwd\n    status = \"pass\" if len(only_pwd) == 0 else \"fail\"\n    evidence = \"usuarios_solo_password=\" + str(only_pwd)\n    report.finding(\"chk-0007\", status, evidence, endpoints_used=[\"local_users\"])\n\ncheck_0007(local_users_list)\n\n# chk-0008: Sin usuarios locales deshabilitados de forma permanente\ndef check_0008(local_users_list):\n    if not local_users_list:\n        report.finding(\"chk-0008\", \"indeterminate\", \"No se encontraron usuarios locales en local_users\", endpoints_used=[\"local_users\"])\n        return\n    disabled_users = []\n    for u in local_users_list:\n        name = u[\"name\"] if \"name\" in u else \"unknown\"\n        status_u = u[\"status\"] if \"status\" in u else None\n        disabled_users = disabled_users + [name] if status_u == \"disable\" else disabled_users\n    status = \"pass\" if len(disabled_users) == 0 else \"fail\"\n    evidence = \"usuarios_deshabilitados=\" + str(disabled_users)\n    report.finding(\"chk-0008\", status, evidence, endpoints_used=[\"local_users\"])\n\ncheck_0008(local_users_list)\n\n# chk-0009: Tiempo de inactividad SSL-VPN: maximo 5 minutos (300 segundos)\ndef check_0009(vpn_ssl_data):\n    idle_timeout = vpn_ssl_data[\"idle-timeout\"] if \"idle-timeout\" in vpn_ssl_data else None\n    if idle_timeout is None:\n        report.finding(\"chk-0009\", \"indeterminate\", \"Campo idle-timeout no encontrado en vpn_ssl\", endpoints_used=[\"vpn_ssl\"])\n        return\n    idle_val = int(idle_timeout)\n    status = \"pass\" if idle_val <= 300 and idle_val > 0 else \"fail\"\n    evidence = \"idle-timeout=\" + str(idle_val) + \" segundos (maximo permitido=300)\"\n    report.finding(\"chk-0009\", status, evidence, endpoints_used=[\"vpn_ssl\"])\n\ncheck_0009(vpn_ssl_data)\n\n# chk-0010: Tiempo maximo de sesion SSL-VPN: 8 horas (28800 segundos)\ndef check_0010(vpn_ssl_data):\n    auth_timeout = vpn_ssl_data[\"auth-timeout\"] if \"auth-timeout\" in vpn_ssl_data else None\n    if auth_timeout is None:\n        report.finding(\"chk-0010\", \"indeterminate\", \"Campo auth-timeout no encontrado en vpn_ssl\", endpoints_used=[\"vpn_ssl\"])\n        return\n    auth_val = int(auth_timeout)\n    status = \"pass\" if auth_val <= 28800 and auth_val > 0 else \"fail\"\n    evidence = \"auth-timeout=\" + str(auth_val) + \" segundos (maximo permitido=28800)\"\n    report.finding(\"chk-0010\", status, evidence, endpoints_used=[\"vpn_ssl\"])\n\ncheck_0010(vpn_ssl_data)",
+      "input_tokens": 1275,
+      "output_tokens": 3004,
+      "cache_read_tokens": 13083,
+      "cache_write_tokens": 0,
+      "latency_ms": 14838.0,
+      "model_id": "us.anthropic.claude-sonnet-4-6",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 48
+}

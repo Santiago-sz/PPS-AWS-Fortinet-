@@ -1,0 +1,150 @@
+{
+  "policy": "politica-acceso-administrativo",
+  "started_at": "2026-12-02T21:55:33+00:00",
+  "finished_at": "2026-12-02T21:56:28+00:00",
+  "model_id": "mistral.mistral-large-3-675b-instruct",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-acceso-administrativo",
+    "status": "ok",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": true,
+    "attempts_used": 1,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 1,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": true,
+    "checks_count": 4,
+    "checks_in_range": true,
+    "check_recall": 1.0,
+    "expected_matched": [
+      "trusted-hosts",
+      "lockout-threshold",
+      "lockout-duration",
+      "admin-idle-timeout",
+      "https-only-management"
+    ],
+    "expected_missed": [],
+    "endpoint_precision": 1.0,
+    "endpoint_refs_ok": 6,
+    "endpoint_refs_total": 6,
+    "remediation_coverage": 1.0,
+    "input_tokens": 12938,
+    "output_tokens": 2482,
+    "cache_read_tokens": 0,
+    "latency_ms": 54093.0,
+    "wall_ms": 54437.3,
+    "model_ids": [
+      "mistral.mistral-large-3-675b-instruct"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Restricción de hosts de confianza para cuentas de administrador",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Bloqueo automático de cuentas de administrador tras intentos fallidos",
+        "endpoints": [
+          "admins",
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Cierre automático de sesiones administrativas por inactividad",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Deshabilitar acceso HTTP para administración y redirigir a HTTPS",
+        "endpoints": [
+          "interfaces",
+          "system_global"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:55:43.281Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 1198,
+      "output_tokens": 1376,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 9437.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:56:28.108Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 11740,
+      "output_tokens": 1106,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 44656.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "field_catalog_check",
+      "ts": "2026-12-02T21:56:28.113Z",
+      "attempt": 1,
+      "fortios_version": "v7.6.8",
+      "unknown_field_references": 0,
+      "references": []
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:56:28.113Z",
+      "success": true,
+      "attempts_used": 1,
+      "failure_kinds_per_attempt": [],
+      "reduce_calls": 1,
+      "first_valid_attempt": 1,
+      "unknown_field_references": 0
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Restricción de hosts de confianza para cuentas de administrador\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"2.1 Toda cuenta de administrador debe tener configurados hosts de confianza (trusted hosts) que restrinjan el origen de las sesiones de administración a las redes de gestión autorizadas. 2.2 No se permiten cuentas de administrador sin restricción de origen, es decir, con hosts de confianza equivalentes a 0.0.0.0/0.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que todas las cuentas de administrador locales tienen configurados trusted hosts específicos y que ningún trusted host es 0.0.0.0/0.\",\n      \"remediation\": {\n        \"summary\": \"Configurar trusted hosts específicos para cada cuenta de administrador y eliminar cualquier configuración 0.0.0.0/0.\",\n        \"steps\": [\n          \"1. Ir a System > Admin > Administrators.\",\n          \"2. Seleccionar cada cuenta de administrador y verificar los 'Trusted Hosts'.\",\n          \"3. Asegurar que los trusted hosts están configurados con las redes de gestión autorizadas y no son 0.0.0.0/0.\"\n        ],\n        \"fortigate_cli\": \"config system admin\\n  edit <admin_username>\\n    set trusthost1 <authorized_ip_netmask>\\n    unset trusthost2\\n    unset trusthost3\\n  next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Bloqueo automático de cuentas de administrador tras intentos fallidos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"3.1 Tras un máximo de tres (3) intentos fallidos consecutivos de autenticación, la cuenta de administrador debe bloquearse automáticamente. 3.2 La duración del bloqueo por intentos fallidos no debe ser inferior a trescientos (300) segundos.\"\n      },\n      \"endpoints\": [\"admins\", \"system_global\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que las cuentas de administrador se bloquean tras 3 intentos fallidos y que la duración del bloqueo es al menos de 300 segundos.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el bloqueo de cuentas tras 3 intentos fallidos con una duración mínima de bloqueo de 300 segundos.\",\n        \"steps\": [\n          \"1. Ir a System > Admin > Settings.\",\n          \"2. Configurar 'Unsuccessful Login Attempts' a 3.\",\n          \"3. Configurar 'Block Duration' a 300 segundos o más.\"\n        ],\n        \"fortigate_cli\": \"config system global\\n  set admin-lockout-threshold 3\\n  set admin-lockout-duration 300\\nend\"\n      }\n    },\n    {\n      \"title\": \"Cierre automático de sesiones administrativas por inactividad\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"4.1 Las sesiones administrativas deben cerrarse automáticamente tras un máximo de diez (10) minutos de inactividad. 4.2 No se admite deshabilitar el cierre de sesión por inactividad en ninguna cuenta de administración.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el tiempo máximo de inactividad para sesiones administrativas es de 10 minutos y está habilitado.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el tiempo máximo de inactividad para sesiones administrativas a 10 minutos (600 segundos).\",\n        \"steps\": [\n          \"1. Ir a System > Admin > Settings.\",\n          \"2. Configurar 'Idle Timeout' a 600 segundos (10 minutos).\"\n        ],\n        \"fortigate_cli\": \"config system global\\n  set admintimeout 10\\nend\"\n      }\n    },\n    {\n      \"title\": \"Deshabilitar acceso HTTP para administración y redirigir a HTTPS\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"5.1 La administración del equipo debe realizarse exclusivamente mediante HTTPS; el acceso HTTP sin cifrar a la interfaz de administración debe estar deshabilitado o redirigido a HTTPS. 5.2 Ninguna interfaz de red debe permitir administración mediante HTTP ni Telnet.\"\n      },\n      \"endpoints\": [\"interfaces\", \"system_global\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el acceso HTTP para administración está deshabilitado o configurado para redirigir a HTTPS y que ninguna interfaz permite administración mediante HTTP o Telnet.\",\n      \"remediation\": {\n        \"summary\": \"Deshabilitar el acceso HTTP en todas las interfaces de administración y asegurar que el servicio HTTPS está habilitado y el HTTP redirigido o bloqueado.\",\n        \"steps\": [\n          \"1. Ir a System > Admin > Settings.\",\n          \"2. Asegurar que 'HTTP Port' está deshabilitado o configurado para redirigir a HTTPS.\",\n          \"3. Ir a Network > Interfaces y verificar que ninguna interfaz tiene 'HTTP' o 'Telnet' habilitado bajo 'Administrative Access'.\"\n        ],\n        \"fortigate_cli\": \"config system global\\n  set admin-port 443\\n  set admin-server-cert <certificate_name>\\nend\\n\\nconfig system interface\\n  edit <interface_name>\\n    unset allowaccess http telnet\\n    set allowaccess https\\n  next\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1198,
+      "output_tokens": 1376,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 9437.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def chk_0001():\n    admins = fgt.get(\"admins\")\n    endpoints_used = [\"admins\"]\n    findings = []\n    for admin in admins:\n        trusthosts = []\n        for i in range(1, 11):\n            trusthost_key = f\"trusthost{i}\"\n            trusthost_ipv6_key = f\"ip6-trusthost{i}\"\n            trusthost = admin[trusthost_key] if trusthost_key in admin else None\n            trusthost_ipv6 = admin[trusthost_ipv6_key] if trusthost_ipv6_key in admin else None\n            if trusthost:\n                trusthosts = trusthosts + [trusthost]\n            if trusthost_ipv6:\n                trusthosts = trusthosts + [trusthost_ipv6]\n        any_allow_all = False\n        evidence = \"\"\n        for th in trusthosts:\n            if th == \"0.0.0.0/0\" or th == \"::/0\":\n                any_allow_all = True\n                evidence = evidence + f\"Admin '{admin['name']}' tiene trusted host 'allow-all': {th}. \"\n        if not trusthosts:\n            evidence = f\"Admin '{admin['name']}' no tiene ningún trusted host configurado.\"\n            findings = findings + [\"fail\"]\n        elif any_allow_all:\n            findings = findings + [\"fail\"]\n        else:\n            findings = findings + [\"pass\"]\n    if \"fail\" in findings:\n        report.finding(\"chk-0001\", \"fail\", evidence, endpoints_used)\n    else:\n        report.finding(\"chk-0001\", \"pass\", \"Todos los administradores tienen trusted hosts específicos configurados.\", endpoints_used)\n\ndef chk_0002():\n    admins = fgt.get(\"admins\")\n    sys_global = fgt.get(\"system_global\")\n    endpoints_used = [\"admins\", \"system_global\"]\n    lockout_threshold = sys_global[\"admin-lockout-threshold\"] if \"admin-lockout-threshold\" in sys_global else None\n    lockout_duration = sys_global[\"admin-lockout-duration\"] if \"admin-lockout-duration\" in sys_global else None\n    evidence = \"\"\n    if lockout_threshold is None or lockout_threshold > 3:\n        evidence = evidence + f\"admin-lockout-threshold no configurado correctamente (valor: {lockout_threshold}). \"\n    if lockout_duration is None or lockout_duration < 300:\n        evidence = evidence + f\"admin-lockout-duration no configurado correctamente (valor: {lockout_duration}). \"\n    for admin in admins:\n        if \"remote-auth\" in admin and admin[\"remote-auth\"] == \"enable\":\n            evidence = evidence + f\"Admin '{admin['name']}' usa autenticación remota, el bloqueo depende del servidor externo. \"\n    if evidence:\n        report.finding(\"chk-0002\", \"fail\", evidence, endpoints_used)\n    else:\n        report.finding(\"chk-0002\", \"pass\", \"Bloqueo de cuentas tras intentos fallidos está configurado correctamente.\", endpoints_used)\n\ndef chk_0003():\n    sys_global = fgt.get(\"system_global\")\n    endpoints_used = [\"system_global\"]\n    admintimeout = sys_global[\"admintimeout\"] if \"admintimeout\" in sys_global else None\n    evidence = \"\"\n    if admintimeout is None or admintimeout > 10:\n        evidence = f\"admintimeout no configurado correctamente (valor: {admintimeout}). \"\n    if evidence:\n        report.finding(\"chk-0003\", \"fail\", evidence, endpoints_used)\n    else:\n        report.finding(\"chk-0003\", \"pass\", \"Cierre automático de sesiones administrativas está configurado correctamente.\", endpoints_used)\n\ndef chk_0004():\n    interfaces = fgt.get(\"interfaces\")\n    sys_global = fgt.get(\"system_global\")\n    endpoints_used = [\"interfaces\", \"system_global\"]\n    http_redirect = sys_global[\"admin-https-redirect\"] if \"admin-https-redirect\" in sys_global else \"disable\"\n    evidence = \"\"\n    for iface in interfaces:\n        allowaccess = iface[\"allowaccess\"] if \"allowaccess\" in iface else []\n        if \"http\" in allowaccess or \"telnet\" in allowaccess:\n            evidence = evidence + f\"Interfaz '{iface['name']}' permite administración vía HTTP o Telnet. \"\n    if http_redirect != \"enable\":\n        evidence = evidence + \"admin-https-redirect no está habilitado para redirigir HTTP a HTTPS. \"\n    if evidence:\n        report.finding(\"chk-0004\", \"fail\", evidence, endpoints_used)\n    else:\n        report.finding(\"chk-0004\", \"pass\", \"Acceso HTTP deshabilitado o redirigido a HTTPS en todas las interfaces.\", endpoints_used)\n\nchk_0001()\nchk_0002()\nchk_0003()\nchk_0004()",
+      "input_tokens": 11740,
+      "output_tokens": 1106,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 44656.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 24
+}

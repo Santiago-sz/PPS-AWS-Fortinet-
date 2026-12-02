@@ -1,0 +1,79 @@
+{
+  "policy": "politica-registro-y-ntp",
+  "started_at": "2026-12-02T21:57:39+00:00",
+  "finished_at": "2026-12-02T21:58:34+00:00",
+  "model_id": "deepseek.v3.2",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-registro-y-ntp",
+    "status": "error",
+    "error": "MapResponseParseError: model map response is not valid JSON: Expecting property name enclosed in double quotes: line 38 column 7 (char 2803)",
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": false,
+    "attempts_used": 0,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 0,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": false,
+    "checks_count": 0,
+    "checks_in_range": false,
+    "check_recall": 0.0,
+    "expected_matched": [],
+    "expected_missed": [
+      "centralized-logging",
+      "log-transport-encrypted",
+      "firewall-policy-logtraffic-all",
+      "implicit-deny-logging",
+      "ntp-sync-enabled",
+      "timezone-argentina",
+      "internal-dns-servers",
+      "hostname-prefix"
+    ],
+    "endpoint_precision": 0.0,
+    "endpoint_refs_ok": 0,
+    "endpoint_refs_total": 0,
+    "remediation_coverage": 0.0,
+    "input_tokens": 1315,
+    "output_tokens": 2366,
+    "cache_read_tokens": 0,
+    "latency_ms": 54775.0,
+    "wall_ms": 54951.7,
+    "model_ids": [
+      "deepseek.v3.2"
+    ],
+    "produced_checks": []
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:58:34.947Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 1315,
+      "output_tokens": 2366,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 54775.0,
+      "stop_reason": "end_turn"
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Registro centralizado habilitado\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"2.1 El firewall debe enviar todos sus registros de eventos y de tráfico a la plataforma de registro centralizado de la organización (FortiAnalyzer o servidor syslog institucional).\"\n      },\n      \"endpoints\": [\"log_fortianalyzer\", \"log_syslogd\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el FortiGate está configurado para enviar todos los logs de eventos y tráfico a un servidor FortiAnalyzer o syslog externo, según lo establecido para el registro centralizado.\",\n      \"remediation\": {\n        \"summary\": \"Configurar un destino central de logs (FortiAnalyzer o servidor syslog).\",\n        \"steps\": [\"Ir a Log & Report > Log Settings > Log Settings.\", \"En 'Upload to FortiAnalyzer/FortiManager', configurar la dirección IP/FQDN, tipo de puerto y clave de autenticación.\", \"O, en 'Send logs to syslog', configurar al menos un servidor syslog habilitado.\"],\n        \"fortigate_cli\": \"config log fortianalyzer setting\\n    set status enable\\n    set server <IP_FortiAnalyzer>\\n    set port 514\\n    set enc-algorithm high\\nend\\nconfig log syslogd setting\\n    set status enable\\n    config server\\n        edit 1\\n            set server <IP_Syslog>\\n            set port 514\\n        next\\n    end\\nend\"\n      }\n    },\n    {\n      \"title\": \"Registro cifrado en canal de logs\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"2.2 El envío de registros debe utilizar un canal cifrado cuando la plataforma de destino lo soporte.\"\n      },\n      \"endpoints\": [\"log_fortianalyzer\", \"log_syslogd\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la transmisión de logs hacia FortiAnalyzer y/o syslog esté configurada con cifrado (por ejemplo, IPsec, SSL) para proteger la confidencialidad e integridad de los datos de registro.\",\n      \"remediation\": {\n        \"summary\": \"Habilitar y configurar el cifrado para el envío de logs.\",\n        \"steps\": [\"Verificar que en la configuración de FortiAnalyzer (Log & Report > Log Settings) el campo 'Encryption Algorithm' esté en 'high' (un cifrado fuerte como AES).\", \"Para Syslog, considerar usar 'Secure Syslog' (puerto 6514/TCP con TLS) o configurar el envío a través de una VPN.\"],\n        \"fortigate_cli\": \"config log fortianalyzer setting\\n    set enc-algorithm high\\nend\\n# Para syslog seguro, puede requerirse configurar el puerto 6514/TCP y un perfil SSL apropiado.\"\n      }\n    },\n    {\n      {\n      \"title\": \"Registro de tráfico habilitado en políticas de firewall\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"3.1 Toda política de firewall debe tener habilitado el registro de tráfico para todas las sesiones (registro de sesiones permitidas y denegadas), no solo para las violaciones de seguridad.\"\n      },\n      \"endpoints\": [\"firewall_policies\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que todas las políticas de firewall (tanto de IPv4 como de IPv6) tengan habilitado el logging para las acciones 'accept' y/o 'deny' (según corresponda), asegurando la trazabilidad completa del tráfico.\",\n      \"remediation\": {\n        \"summary\": \"Habilitar el logging para 'All Sessions' en todas las políticas de firewall.\",\n        \"steps\": [\"Ir a Policy & Objects > Firewall Policy.\", \"Para cada política, editarla y en la pestaña 'Logging Options' asegurarse que 'Log Allowed Traffic' y/o 'Log Violation Traffic' estén habilitados según el efecto de la política.\"],\n        \"fortigate_cli\": \"config firewall policy\\n    edit <policy_id>\\n        set logtraffic all\\n        set logtraffic-start enable\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Sincronización horaria NTP configurada\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"4.1 El firewall debe sincronizar su reloj mediante NTP contra los servidores de hora institucionales.\"\n      },\n      \"endpoints\": [\"system_global\", \"ntp\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el servicio NTP esté habilitado y configurado con los servidores de tiempo de la organización para mantener la hora precisa, esencial para la correlación de eventos y logs.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el cliente NTP del FortiGate.\",\n        \"steps\": [\"Ir a System > Settings.\", \"En la sección 'Administrative Settings', hacer clic en 'NTP Settings'.\", \"Habilitar 'Synchronize with NTP server' y agregar las IPs/FQDNs de los servidores NTP institucionales.\"],\n        \"fortigate_cli\": \"config system ntp\\n    set type custom\\n    set ntpsync enable\\n    config ntpserver\\n        edit 1\\n            set server <IP_NTP>\\n        next\\n    end\\nend\"\n      }\n    },\n    {\n      \"title\": \"Zona horaria Argentina configurada\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"4.2 La zona horaria configurada en el equipo debe corresponder a la zona horaria de Argentina (America/Argentina/Buenos_Aires), de modo que las marcas de tiempo de los registros sean comparables con el resto de la infraestructura.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"low\",\n      \"intent\": \"Verificar que la zona horaria configurada sea 'America/Argentina/Buenos_Aires' para garantizar que las marcas de tiempo de los logs sean consistentes y comparables en toda la organización.\",\n      \"remediation\": {\n        \"summary\": \"Establecer la zona horaria a Argentina / Buenos Aires.\",\n        \"steps\": [\"Ir a System > Settings.\", \"En la sección 'Administrative Settings', buscar el campo 'Time Zone'.\", \"Seleccionar '(GMT-3:00) America/Argentina/Buenos_Aires'.\"],\n        \"fortigate_cli\": \"config system global\\n    set timezone 56\\nend\"\n      }\n    },\n    {\n      \"title\": \"DNS configurado con servidores internos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"5.1 El firewall debe utilizar exclusivamente los servidores DNS internos de la organización, ubicados en el rango 10.0.0.0/8, como servidores DNS primario y secundario.\"\n      },\n      \"endpoints\": [\"system_global\", \"dns\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que la configuración de DNS del sistema utilice sólo servidores DNS internos (con IPs en el rango 10.0.0.0/8), evitando dependencias inseguras y garantizando resolución interna adecuada y controlada.\",\n      \"remediation\": {\n        \"summary\": \"Configurar los servidores DNS del sistema con las IPs de los DNS internos.\",\n        \"steps\": [\"Ir a System > Settings.\", \"En la sección 'Administrative Settings', en 'DNS Servers', ingresar las IPs de los servidores DNS internos (ej., 10.x.x.x).\", \"Asegurarse que 'Specify' esté seleccionado y que no haya servidores públicos (como 8.8.8.8).\"],\n        \"fortigate_cli\": \"config system dns\\n    set primary 10.x.x.x\\n    set secondary 10.x.x.x\\nend\"\n      }\n    },\n    {\n      \"title\": \"Nombre de host con convención institucional\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"6.1 El nombre de host del firewall debe seguir la convención institucional y comenzar con el prefijo FGT-.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"low\",\n      \"intent\": \"Verificar que el nombre de host configurado en el FortiGate inicie con el prefijo 'FGT-' para cumplir con la convención de nomenclatura institucional, facilitando la identificación y gestión de activos.\",\n      \"remediation\": {\n        \"summary\": \"Cambiar el nombre de host del equipo para que comience con 'FGT-'.\",\n        \"steps\": [\"Ir a System > Settings.\", \"En la sección 'Administrative Settings', editar el campo 'Host Name'.\", \"Cambiarlo a un valor que comience con 'FGT-', por ejemplo 'FGT-PERIMETRAL'.\"],\n        \"fortigate_cli\": \"config system global\\n    set hostname FGT-<Nombre>\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1315,
+      "output_tokens": 2366,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 54775.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 40
+}

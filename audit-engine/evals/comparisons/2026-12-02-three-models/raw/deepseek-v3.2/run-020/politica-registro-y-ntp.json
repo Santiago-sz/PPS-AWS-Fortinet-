@@ -1,0 +1,331 @@
+{
+  "policy": "politica-registro-y-ntp",
+  "started_at": "2026-12-02T21:54:44+00:00",
+  "finished_at": "2026-12-02T21:58:31+00:00",
+  "model_id": "deepseek.v3.2",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-registro-y-ntp",
+    "status": "generation_failed",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": false,
+    "attempts_used": 3,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 3,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": false,
+    "checks_count": 5,
+    "checks_in_range": true,
+    "check_recall": 0.75,
+    "expected_matched": [
+      "centralized-logging",
+      "firewall-policy-logtraffic-all",
+      "ntp-sync-enabled",
+      "timezone-argentina",
+      "internal-dns-servers",
+      "hostname-prefix"
+    ],
+    "expected_missed": [
+      "log-transport-encrypted",
+      "implicit-deny-logging"
+    ],
+    "endpoint_precision": 1.0,
+    "endpoint_refs_ok": 9,
+    "endpoint_refs_total": 9,
+    "remediation_coverage": 1.0,
+    "input_tokens": 42226,
+    "output_tokens": 7279,
+    "cache_read_tokens": 0,
+    "latency_ms": 226673.0,
+    "wall_ms": 227451.4,
+    "model_ids": [
+      "deepseek.v3.2"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Registro centralizado a servidor syslog",
+        "endpoints": [
+          "log_syslogd",
+          "log_fortianalyzer"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Registro de tráfico obligatorio en políticas de firewall",
+        "endpoints": [
+          "firewall_policies",
+          "log_settings"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Configuración de NTP y zona horaria institucional",
+        "endpoints": [
+          "ntp",
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Configuración de DNS interno exclusivo",
+        "endpoints": [
+          "dns",
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0005",
+        "title": "Nombre de host según convención institucional",
+        "endpoints": [
+          "system_global"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:55:20.663Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 1315,
+      "output_tokens": 1716,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 36063.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:55:59.036Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 12331,
+      "output_tokens": 1632,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 38200.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:55:59.102Z",
+      "attempt": 1,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 4,
+      "errors": [
+        {
+          "rule_id": "max_nesting_exceeded",
+          "failure_kind": "allowlist",
+          "message": "nesting depth 5 exceeds the cap of 4",
+          "line": 43,
+          "col": 16
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 130,
+          "col": 19
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 143,
+          "col": 23
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 161,
+          "col": 15
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:57:08.383Z",
+      "stage": "reduce",
+      "attempt": 2,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 14091,
+      "output_tokens": 2019,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 69107.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:57:08.390Z",
+      "attempt": 2,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 4,
+      "errors": [
+        {
+          "rule_id": "max_nesting_exceeded",
+          "failure_kind": "allowlist",
+          "message": "nesting depth 5 exceeds the cap of 4",
+          "line": 29,
+          "col": 16
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 150,
+          "col": 19
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 162,
+          "col": 19
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 196,
+          "col": 15
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:58:31.872Z",
+      "stage": "reduce",
+      "attempt": 3,
+      "model_id": "deepseek.v3.2",
+      "input_tokens": 14489,
+      "output_tokens": 1912,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 83303.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:58:31.877Z",
+      "attempt": 3,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 4,
+      "errors": [
+        {
+          "rule_id": "max_nesting_exceeded",
+          "failure_kind": "allowlist",
+          "message": "nesting depth 5 exceeds the cap of 4",
+          "line": 27,
+          "col": 16
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 144,
+          "col": 19
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 153,
+          "col": 19
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.startswith' is only allowed on fgt/report",
+          "line": 184,
+          "col": 15
+        }
+      ]
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:58:31.877Z",
+      "success": false,
+      "attempts_used": 3,
+      "failure_kinds_per_attempt": [
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ]
+      ],
+      "reduce_calls": 3,
+      "first_valid_attempt": null
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Registro centralizado a servidor syslog\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"2.1 El firewall debe enviar todos sus registros de eventos y de tráfico a la plataforma de registro centralizado de la organización (FortiAnalyzer o servidor syslog institucional).\"\n      },\n      \"endpoints\": [\"log_syslogd\", \"log_fortianalyzer\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que los logs estén siendo enviados a un servidor de registro centralizado externo (syslog o FortiAnalyzer), como lo exige la política para asegurar la trazabilidad.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el envío de logs a un servidor syslog o FortiAnalyzer centralizado.\",\n        \"steps\": [\"En la GUI, navegar a Log & Report > Log Settings > Log Settings.\", \"Configurar 'Log Allowed Traffic' como 'Enable' para políticas de firewall.\", \"En 'Send Logs to' seleccionar FortiAnalyzer/syslog y completar los datos del servidor (IP, puerto, formato).\"],\n        \"fortigate_cli\": \"config log syslogd setting\\n    set status enable\\n    set server \\\"<ip_servidor>\\\"\\n    set port <puerto>\\nend\"\n      }\n    },\n    {\n      \"title\": \"Registro de tráfico obligatorio en políticas de firewall\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"3.1 Toda política de firewall debe tener habilitado el registro de tráfico para todas las sesiones (registro de sesiones permitidas y denegadas), no solo para las violaciones de seguridad.\"\n      },\n      \"endpoints\": [\"firewall_policies\", \"log_settings\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que todas las políticas de firewall tengan habilitado el registro (log) para el tráfico permitido y denegado, asegurando la trazabilidad completa como lo exige la política.\",\n      \"remediation\": {\n        \"summary\": \"Habilitar el registro (logging) en todas las políticas de firewall.\",\n        \"steps\": [\"En la GUI, navegar a Policy & Objects > IPv4 Policy.\", \"Revisar cada política y asegurarse de que la opción 'Log Allowed Traffic' esté marcada como 'Enable'.\", \"Para políticas de denegación, verificar que 'Log Violation Traffic' también esté habilitado.\"],\n        \"fortigate_cli\": \"config firewall policy\\n    edit <policy_id>\\n        set logtraffic all\\n    next\\nend\"\n      }\n    },\n    {\n      \"title\": \"Configuración de NTP y zona horaria institucional\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"4.1 El firewall debe sincronizar su reloj mediante NTP contra los servidores de hora institucionales. 4.2 La zona horaria configurada en el equipo debe corresponder a la zona horaria de Argentina (America/Argentina/Buenos_Aires), de modo que las marcas de tiempo de los registros sean comparables con el resto de la infraestructura.\"\n      },\n      \"endpoints\": [\"ntp\", \"system_global\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el firewall esté sincronizando su hora con servidores NTP y que su zona horaria esté configurada correctamente para América/Argentina/Buenos_Aires, asegurando la coherencia temporal en los logs.\",\n      \"remediation\": {\n        \"summary\": \"Configurar los servidores NTP institucionales y establecer la zona horaria correcta.\",\n        \"steps\": [\"En la GUI, navegar a System > Settings.\", \"En la sección 'Time Settings', configurar la 'Time Zone' como '(GMT-3:00) Buenos Aires'.\", \"En la misma sección, agregar los servidores NTP institucionales en 'Primary NTP Server' y 'Secondary NTP Server'.\"],\n        \"fortigate_cli\": \"config system ntp\\n    set ntpsync enable\\n    set server-mode enable\\n    set server <ntp_server_1>\\n    set server <ntp_server_2>\\n    set timezone 56\\nend\"\n      }\n    },\n    {\n      \"title\": \"Configuración de DNS interno exclusivo\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"5.1 El firewall debe utilizar exclusivamente los servidores DNS internos de la organización, ubicados en el rango 10.0.0.0/8, como servidores DNS primario y secundario.\"\n      },\n      \"endpoints\": [\"dns\", \"system_global\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que los servidores DNS configurados en el firewall sean solo los internos de la organización (dentro del rango 10.0.0.0/8), para cumplir con la política de resolución de nombres y evitar consultas externas no autorizadas.\",\n      \"remediation\": {\n        \"summary\": \"Configurar los servidores DNS del firewall con las direcciones IP de los servidores DNS internos de la organización.\",\n        \"steps\": [\"En la GUI, navegar a System > Settings.\", \"En la sección 'Administrative Settings', configurar 'Primary DNS Server' y 'Secondary DNS Server' con las IPs de los servidores DNS internos.\"],\n        \"fortigate_cli\": \"config system dns\\n    set primary <dns_ip_1>\\n    set secondary <dns_ip_2>\\nend\"\n      }\n    },\n    {\n      \"title\": \"Nombre de host según convención institucional\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de registro de eventos, sincronización horaria y resolución de nombres\"],\n        \"page\": null,\n        \"quote\": \"6.1 El nombre de host del firewall debe seguir la convención institucional y comenzar con el prefijo FGT-.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"low\",\n      \"intent\": \"Verificar que el nombre de host del firewall cumpla con la convención de nomenclatura institucional (prefijo 'FGT-'), facilitando la identificación del equipo en la red.\",\n      \"remediation\": {\n        \"summary\": \"Cambiar el nombre de host del firewall para que comience con 'FGT-'.\",\n        \"steps\": [\"En la GUI, navegar a System > Settings.\", \"En la sección 'System Information', cambiar el campo 'Hostname' para que comience con 'FGT-' (ejemplo: 'FGT-FW01').\"],\n        \"fortigate_cli\": \"config system global\\n    set hostname \\\"FGT-<nombre>\\\"\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1315,
+      "output_tokens": 1716,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 36063.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def check_chk_0001():\n    status = \"indeterminate\"\n    evidence = \"No se encontraron datos suficientes.\"\n    endpoints_used = \"\"\n    syslog_data = fgt.get(\"log_syslogd\") if \"log_syslogd\" in fgt.endpoints() else None\n    faz_data = fgt.get(\"log_fortianalyzer\") if \"log_fortianalyzer\" in fgt.endpoints() else None\n    \n    if syslog_data is not None:\n        endpoints_used = \"log_syslogd\"\n        if \"status\" in syslog_data:\n            if syslog_data[\"status\"] == \"enable\":\n                status = \"pass\"\n                evidence = \"Syslog habilitado.\"\n            else:\n                status = \"fail\"\n                evidence = \"Syslog deshabilitado.\"\n    if faz_data is not None:\n        endpoints_used = endpoints_used + (\", \" if endpoints_used else \"\") + \"log_fortianalyzer\"\n        if \"status\" in faz_data:\n            if faz_data[\"status\"] == \"enable\":\n                status = \"pass\"\n                evidence = \"FortiAnalyzer habilitado.\"\n            else:\n                status = \"fail\"\n                evidence = \"FortiAnalyzer deshabilitado.\"\n    if status == \"indeterminate\":\n        evidence = \"No se pudo determinar configuracion de logging centralizado.\"\n        if endpoints_used:\n            evidence = evidence + \" Endpoints usados: \" + endpoints_used\n    report.finding(\"chk-0001\", status, evidence, endpoints_used)\n\ndef check_chk_0002():\n    status = \"pass\"\n    evidence = \"\"\n    endpoints_used = \"\"\n    policies = fgt.get(\"firewall_policies\") if \"firewall_policies\" in fgt.endpoints() else []\n    log_settings = fgt.get(\"log_settings\") if \"log_settings\" in fgt.endpoints() else None\n    \n    if isinstance(policies, list):\n        endpoints_used = \"firewall_policies\"\n        for policy in policies:\n            if \"logtraffic\" in policy:\n                if policy[\"logtraffic\"] == \"disable\":\n                    status = \"fail\"\n                    evidence = \"Politica sin registro.\"\n                    break\n            else:\n                status = \"indeterminate\"\n                evidence = \"Campo logtraffic no presente en policies.\"\n                break\n        if status == \"pass\":\n            evidence = \"Todas las politicas tienen registro.\"\n    else:\n        status = \"indeterminate\"\n        evidence = \"Endpoint firewall_policies no disponible.\"\n    \n    if log_settings is not None:\n        endpoints_used = endpoints_used + (\", \" if endpoints_used else \"\") + \"log_settings\"\n        if \"logtraffic\" in log_settings:\n            if log_settings[\"logtraffic\"] == \"disable\":\n                status = \"fail\"\n                evidence = \"Registro global deshabilitado.\"\n        else:\n            status = \"indeterminate\"\n            evidence = \"Campo logtraffic no presente en log_settings.\"\n    \n    if evidence == \"\":\n        evidence = \"Revisión completada.\"\n    report.finding(\"chk-0002\", status, evidence, endpoints_used)\n\ndef check_chk_0003():\n    status = \"indeterminate\"\n    evidence = \"No se verifico NTP.\"\n    endpoints_used = \"\"\n    ntp_data = fgt.get(\"ntp\") if \"ntp\" in fgt.endpoints() else None\n    global_data = fgt.get(\"system_global\") if \"system_global\" in fgt.endpoints() else None\n    \n    if ntp_data is not None:\n        endpoints_used = \"ntp\"\n        sync_ok = False\n        if \"ntpsync\" in ntp_data:\n            if ntp_data[\"ntpsync\"] == \"enable\":\n                if \"ntpserver\" in ntp_data:\n                    servers = ntp_data[\"ntpserver\"]\n                    if isinstance(servers, list):\n                        if len(servers) > 0:\n                            sync_ok = True\n                    else:\n                        evidence = \"Campo ntpserver no es lista.\"\n                else:\n                    evidence = \"Campo ntpserver no presente en ntp.\"\n            else:\n                evidence = \"NTP deshabilitado.\"\n        else:\n            evidence = \"Campo ntpsync no presente en ntp.\"\n        if sync_ok:\n            status = \"pass\"\n            evidence = \"NTP habilitado con servidores.\"\n        else:\n            status = \"fail\"\n    \n    if global_data is not None:\n        endpoints_used = endpoints_used + (\", \" if endpoints_used else \"\") + \"system_global\"\n        if \"timezone\" in global_data:\n            tz = global_data[\"timezone\"]\n            if tz == \"55\":\n                pass\n            else:\n                status = \"fail\"\n                evidence = \"Zona horaria no es America/Argentina/Buenos_Aires.\"\n        else:\n            status = \"indeterminate\"\n            evidence = \"Campo timezone no presente en system_global.\"\n    \n    if status == \"indeterminate\":\n        evidence = \"No se pudo determinar configuracion NTP/hora.\"\n    report.finding(\"chk-0003\", status, evidence, endpoints_used)\n\ndef check_chk_0004():\n    status = \"indeterminate\"\n    evidence = \"No se encontraron datos DNS.\"\n    endpoints_used = \"\"\n    dns_data = fgt.get(\"dns\") if \"dns\" in fgt.endpoints() else None\n    \n    if dns_data is not None:\n        endpoints_used = \"dns\"\n        if \"primary\" in dns_data:\n            primary = dns_data[\"primary\"]\n            if primary is not None:\n                if primary.startswith(\"10.\"):\n                    status = \"pass\"\n                    evidence = \"DNS primario interno.\"\n                else:\n                    status = \"fail\"\n                    evidence = \"DNS primario externo.\"\n            else:\n                evidence = \"DNS primario no configurado.\"\n        else:\n            evidence = \"Campo primary no presente en dns.\"\n        if \"secondary\" in dns_data and status != \"fail\":\n            secondary = dns_data[\"secondary\"]\n            if secondary is not None:\n                if not secondary.startswith(\"10.\"):\n                    status = \"fail\"\n                    evidence = \"DNS secundario externo.\"\n    else:\n        evidence = \"Endpoint dns no disponible.\"\n    \n    report.finding(\"chk-0004\", status, evidence, endpoints_used)\n\ndef check_chk_0005():\n    status = \"indeterminate\"\n    evidence = \"No se encontro nombre de host.\"\n    endpoints_used = \"\"\n    global_data = fgt.get(\"system_global\") if \"system_global\" in fgt.endpoints() else None\n    \n    if global_data is not None:\n        endpoints_used = \"system_global\"\n        if \"hostname\" in global_data:\n            hostname = global_data[\"hostname\"]\n            if hostname.startswith(\"FGT-\"):\n                status = \"pass\"\n                evidence = \"Nombre de host cumple convencion.\"\n            else:\n                status = \"fail\"\n                evidence = \"Nombre de host no cumple convencion.\"\n        else:\n            evidence = \"Campo hostname no presente en system_global.\"\n    report.finding(\"chk-0005\", status, evidence, endpoints_used)\n\ncheck_chk_0001()\ncheck_chk_0002()\ncheck_chk_0003()\ncheck_chk_0004()\ncheck_chk_0005()",
+      "input_tokens": 12331,
+      "output_tokens": 1632,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 38200.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 2,
+      "text": "def check_chk_0001():\n    status = \"indeterminate\"\n    evidence = \"\"\n    endpoints_used = \"\"\n    syslog_data = fgt.get(\"log_syslogd\") if \"log_syslogd\" in fgt.endpoints() else None\n    faz_data = fgt.get(\"log_fortianalyzer\") if \"log_fortianalyzer\" in fgt.endpoints() else None\n    \n    if syslog_data is not None:\n        endpoints_used = \"log_syslogd\"\n        if \"status\" in syslog_data:\n            if syslog_data[\"status\"] == \"enable\":\n                status = \"pass\"\n                evidence = \"Syslog habilitado.\"\n            else:\n                status = \"fail\"\n                evidence = \"Syslog deshabilitado.\"\n        else:\n            evidence = \"Campo status no presente en log_syslogd.\"\n    if faz_data is not None:\n        if endpoints_used:\n            endpoints_used = endpoints_used + \", log_fortianalyzer\"\n        else:\n            endpoints_used = \"log_fortianalyzer\"\n        if \"status\" in faz_data:\n            if faz_data[\"status\"] == \"enable\":\n                status = \"pass\"\n                evidence = evidence + \" FortiAnalyzer habilitado.\" if evidence else \"FortiAnalyzer habilitado.\"\n            else:\n                if status != \"fail\":\n                    status = \"fail\"\n                    evidence = \"FortiAnalyzer deshabilitado.\"\n        else:\n            evidence = evidence + \" Campo status no presente en log_fortianalyzer.\" if evidence else \"Campo status no presente en log_fortianalyzer.\"\n    if status == \"indeterminate\":\n        if evidence:\n            evidence = \"No configurado: \" + evidence\n        else:\n            evidence = \"No se pudo determinar configuracion de logging centralizado.\"\n    if not endpoints_used:\n        endpoints_used = None\n    report.finding(\"chk-0001\", status, evidence, endpoints_used)\n\ndef check_chk_0002():\n    status = \"indeterminate\"\n    evidence = \"\"\n    endpoints_used = \"\"\n    policies = fgt.get(\"firewall_policies\") if \"firewall_policies\" in fgt.endpoints() else None\n    log_settings = fgt.get(\"log_settings\") if \"log_settings\" in fgt.endpoints() else None\n    \n    if policies is not None and isinstance(policies, list):\n        endpoints_used = \"firewall_policies\"\n        status = \"pass\"\n        evidence = \"Todas las politicas tienen registro.\"\n        for policy in policies:\n            if \"logtraffic\" in policy:\n                if policy[\"logtraffic\"] == \"disable\":\n                    status = \"fail\"\n                    evidence = \"Politica sin registro.\"\n                    break\n            else:\n                status = \"indeterminate\"\n                evidence = \"Campo logtraffic no presente en policies.\"\n                break\n    else:\n        evidence = \"Endpoint firewall_policies no disponible.\"\n    \n    if log_settings is not None:\n        if endpoints_used:\n            endpoints_used = endpoints_used + \", log_settings\"\n        else:\n            endpoints_used = \"log_settings\"\n        if \"logtraffic\" in log_settings:\n            if log_settings[\"logtraffic\"] == \"disable\":\n                status = \"fail\"\n                evidence = \"Registro global deshabilitado.\"\n        else:\n            status = \"indeterminate\"\n            evidence = \"Campo logtraffic no presente en log_settings.\"\n    \n    if status == \"indeterminate\" and evidence == \"\":\n        evidence = \"No se pudo determinar configuracion de registro.\"\n    if not endpoints_used:\n        endpoints_used = None\n    report.finding(\"chk-0002\", status, evidence, endpoints_used)\n\ndef check_chk_0003():\n    status = \"indeterminate\"\n    evidence = \"\"\n    endpoints_used = \"\"\n    ntp_data = fgt.get(\"ntp\") if \"ntp\" in fgt.endpoints() else None\n    global_data = fgt.get(\"system_global\") if \"system_global\" in fgt.endpoints() else None\n    \n    if ntp_data is not None:\n        endpoints_used = \"ntp\"\n        if \"ntpsync\" in ntp_data:\n            if ntp_data[\"ntpsync\"] == \"enable\":\n                if \"ntpserver\" in ntp_data:\n                    servers = ntp_data[\"ntpserver\"]\n                    if isinstance(servers, list) and len(servers) > 0:\n                        status = \"pass\"\n                        evidence = \"NTP habilitado con servidores.\"\n                    else:\n                        status = \"fail\"\n                        evidence = \"NTP sin servidores.\"\n                else:\n                    evidence = \"Campo ntpserver no presente.\"\n            else:\n                status = \"fail\"\n                evidence = \"NTP deshabilitado.\"\n        else:\n            evidence = \"Campo ntpsync no presente.\"\n    if global_data is not None:\n        if endpoints_used:\n            endpoints_used = endpoints_used + \", system_global\"\n        else:\n            endpoints_used = \"system_global\"\n        if \"timezone\" in global_data:\n            tz = global_data[\"timezone\"]\n            if tz != \"55\":\n                status = \"fail\"\n                evidence = evidence + \" Zona horaria incorrecta.\" if evidence else \"Zona horaria incorrecta.\"\n            else:\n                if status != \"fail\":\n                    evidence = evidence + \" Zona horaria correcta.\" if evidence else \"Zona horaria correcta.\"\n        else:\n            status = \"indeterminate\"\n            evidence = evidence + \" Campo timezone no presente.\" if evidence else \"Campo timezone no presente.\"\n    if status == \"indeterminate\":\n        if evidence:\n            evidence = \"No determinado: \" + evidence\n        else:\n            evidence = \"No se pudo determinar configuracion NTP/hora.\"\n    if not endpoints_used:\n        endpoints_used = None\n    report.finding(\"chk-0003\", status, evidence, endpoints_used)\n\ndef check_chk_0004():\n    status = \"indeterminate\"\n    evidence = \"\"\n    endpoints_used = \"\"\n    dns_data = fgt.get(\"dns\") if \"dns\" in fgt.endpoints() else None\n    \n    if dns_data is not None:\n        endpoints_used = \"dns\"\n        primary_ok = False\n        secondary_ok = False\n        if \"primary\" in dns_data:\n            primary = dns_data[\"primary\"]\n            if primary is not None:\n                if primary.startswith(\"10.\"):\n                    primary_ok = True\n                    evidence = \"DNS primario interno.\"\n                else:\n                    evidence = \"DNS primario externo.\"\n            else:\n                evidence = \"DNS primario no configurado.\"\n        else:\n            evidence = \"Campo primary no presente.\"\n        if \"secondary\" in dns_data:\n            secondary = dns_data[\"secondary\"]\n            if secondary is not None:\n                if secondary.startswith(\"10.\"):\n                    secondary_ok = True\n                    evidence = evidence + \" DNS secundario interno.\" if evidence else \"DNS secundario interno.\"\n                else:\n                    evidence = evidence + \" DNS secundario externo.\" if evidence else \"DNS secundario externo.\"\n            else:\n                evidence = evidence + \" DNS secundario no configurado.\" if evidence else \"DNS secundario no configurado.\"\n        else:\n            evidence = evidence + \" Campo secondary no presente.\" if evidence else \"Campo secondary no presente.\"\n        if primary_ok and secondary_ok:\n            status = \"pass\"\n        else:\n            status = \"fail\"\n    else:\n        evidence = \"Endpoint dns no disponible.\"\n    if status == \"indeterminate\":\n        if evidence:\n            evidence = \"No determinado: \" + evidence\n        else:\n            evidence = \"No se encontraron datos DNS.\"\n    if not endpoints_used:\n        endpoints_used = None\n    report.finding(\"chk-0004\", status, evidence, endpoints_used)\n\ndef check_chk_0005():\n    status = \"indeterminate\"\n    evidence = \"\"\n    endpoints_used = \"\"\n    global_data = fgt.get(\"system_global\") if \"system_global\" in fgt.endpoints() else None\n    \n    if global_data is not None:\n        endpoints_used = \"system_global\"\n        if \"hostname\" in global_data:\n            hostname = global_data[\"hostname\"]\n            if hostname.startswith(\"FGT-\"):\n                status = \"pass\"\n                evidence = \"Nombre de host cumple convencion.\"\n            else:\n                status = \"fail\"\n                evidence = \"Nombre de host no cumple convencion.\"\n        else:\n            evidence = \"Campo hostname no presente.\"\n    else:\n        evidence = \"Endpoint system_global no disponible.\"\n    if status == \"indeterminate\":\n        if evidence:\n            evidence = \"No determinado: \" + evidence\n        else:\n            evidence = \"No se encontro nombre de host.\"\n    if not endpoints_used:\n        endpoints_used = None\n    report.finding(\"chk-0005\", status, evidence, endpoints_used)\n\ncheck_chk_0001()\ncheck_chk_0002()\ncheck_chk_0003()\ncheck_chk_0004()\ncheck_chk_0005()",
+      "input_tokens": 14091,
+      "output_tokens": 2019,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 69107.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 3,
+      "text": "def check_chk_0001():\n    status = \"indeterminate\"\n    evidence = \"\"\n    endpoints_used = \"\"\n    \n    if \"log_syslogd\" in fgt.endpoints():\n        syslog_data = fgt.get(\"log_syslogd\")\n        endpoints_used = \"log_syslogd\"\n        if syslog_data is not None and \"status\" in syslog_data:\n            if syslog_data[\"status\"] == \"enable\":\n                status = \"pass\"\n                evidence = \"Syslog habilitado.\"\n            else:\n                status = \"fail\"\n                evidence = \"Syslog deshabilitado.\"\n        else:\n            evidence = \"Campo status no presente en log_syslogd.\"\n    \n    if \"log_fortianalyzer\" in fgt.endpoints():\n        faz_data = fgt.get(\"log_fortianalyzer\")\n        if endpoints_used:\n            endpoints_used = endpoints_used + \", log_fortianalyzer\"\n        else:\n            endpoints_used = \"log_fortianalyzer\"\n        if faz_data is not None and \"status\" in faz_data:\n            if faz_data[\"status\"] == \"enable\":\n                if status != \"fail\":\n                    status = \"pass\"\n                evidence = evidence + \" FortiAnalyzer habilitado.\" if evidence else \"FortiAnalyzer habilitado.\"\n            else:\n                status = \"fail\"\n                evidence = \"FortiAnalyzer deshabilitado.\" if not evidence else evidence\n        else:\n            evidence = evidence + \" Campo status no presente en log_fortianalyzer.\" if evidence else \"Campo status no presente en log_fortianalyzer.\"\n    \n    if status == \"indeterminate\":\n        evidence = \"No configurado: \" + evidence if evidence else \"No se pudo determinar configuracion de logging centralizado.\"\n    \n    report.finding(\"chk-0001\", status, evidence, endpoints_used if endpoints_used else None)\n\ndef check_chk_0002():\n    status = \"indeterminate\"\n    evidence = \"\"\n    endpoints_used = \"\"\n    \n    if \"firewall_policies\" in fgt.endpoints():\n        policies = fgt.get(\"firewall_policies\")\n        endpoints_used = \"firewall_policies\"\n        if policies is not None and isinstance(policies, list):\n            status = \"pass\"\n            evidence = \"Todas las politicas tienen registro.\"\n            for policy in policies:\n                if \"logtraffic\" in policy:\n                    if policy[\"logtraffic\"] == \"disable\":\n                        status = \"fail\"\n                        evidence = \"Politica sin registro.\"\n                        break\n                else:\n                    status = \"indeterminate\"\n                    evidence = \"Campo logtraffic no presente.\"\n                    break\n        else:\n            evidence = \"Endpoint firewall_policies no disponible.\"\n    else:\n        evidence = \"Endpoint firewall_policies no disponible.\"\n    \n    if \"log_settings\" in fgt.endpoints():\n        log_settings = fgt.get(\"log_settings\")\n        if endpoints_used:\n            endpoints_used = endpoints_used + \", log_settings\"\n        else:\n            endpoints_used = \"log_settings\"\n        if log_settings is not None and \"logtraffic\" in log_settings:\n            if log_settings[\"logtraffic\"] == \"disable\":\n                status = \"fail\"\n                evidence = \"Registro global deshabilitado.\"\n        else:\n            status = \"indeterminate\"\n            evidence = \"Campo logtraffic no presente en log_settings.\"\n    \n    if status == \"indeterminate\":\n        evidence = \"No se pudo determinar configuracion de registro.\" if not evidence else evidence\n    \n    report.finding(\"chk-0002\", status, evidence, endpoints_used if endpoints_used else None)\n\ndef check_chk_0003():\n    status = \"indeterminate\"\n    evidence = \"\"\n    endpoints_used = \"\"\n    \n    if \"ntp\" in fgt.endpoints():\n        ntp_data = fgt.get(\"ntp\")\n        endpoints_used = \"ntp\"\n        if ntp_data is not None and \"ntpsync\" in ntp_data:\n            if ntp_data[\"ntpsync\"] == \"enable\":\n                if \"ntpserver\" in ntp_data and isinstance(ntp_data[\"ntpserver\"], list) and len(ntp_data[\"ntpserver\"]) > 0:\n                    status = \"pass\"\n                    evidence = \"NTP habilitado con servidores.\"\n                else:\n                    status = \"fail\"\n                    evidence = \"NTP sin servidores.\"\n            else:\n                status = \"fail\"\n                evidence = \"NTP deshabilitado.\"\n        else:\n            evidence = \"Campo ntpsync no presente.\"\n    else:\n        evidence = \"Endpoint ntp no disponible.\"\n    \n    if \"system_global\" in fgt.endpoints():\n        global_data = fgt.get(\"system_global\")\n        if endpoints_used:\n            endpoints_used = endpoints_used + \", system_global\"\n        else:\n            endpoints_used = \"system_global\"\n        if global_data is not None and \"timezone\" in global_data:\n            if global_data[\"timezone\"] != \"55\":\n                status = \"fail\"\n                evidence = evidence + \" Zona horaria incorrecta.\" if evidence else \"Zona horaria incorrecta.\"\n            else:\n                if status != \"fail\":\n                    evidence = evidence + \" Zona horaria correcta.\" if evidence else \"Zona horaria correcta.\"\n        else:\n            status = \"indeterminate\"\n            evidence = evidence + \" Campo timezone no presente.\" if evidence else \"Campo timezone no presente.\"\n    \n    if status == \"indeterminate\":\n        evidence = \"No determinado: \" + evidence if evidence else \"No se pudo determinar configuracion NTP/hora.\"\n    \n    report.finding(\"chk-0003\", status, evidence, endpoints_used if endpoints_used else None)\n\ndef check_chk_0004():\n    status = \"indeterminate\"\n    evidence = \"\"\n    endpoints_used = \"\"\n    \n    if \"dns\" in fgt.endpoints():\n        dns_data = fgt.get(\"dns\")\n        endpoints_used = \"dns\"\n        if dns_data is not None:\n            primary_ok = False\n            secondary_ok = False\n            if \"primary\" in dns_data and dns_data[\"primary\"] is not None:\n                if dns_data[\"primary\"].startswith(\"10.\"):\n                    primary_ok = True\n                    evidence = \"DNS primario interno.\"\n                else:\n                    evidence = \"DNS primario externo.\"\n            else:\n                evidence = \"DNS primario no configurado.\"\n            \n            if \"secondary\" in dns_data and dns_data[\"secondary\"] is not None:\n                if dns_data[\"secondary\"].startswith(\"10.\"):\n                    secondary_ok = True\n                    evidence = evidence + \" DNS secundario interno.\" if evidence else \"DNS secundario interno.\"\n                else:\n                    evidence = evidence + \" DNS secundario externo.\" if evidence else \"DNS secundario externo.\"\n            else:\n                evidence = evidence + \" DNS secundario no configurado.\" if evidence else \"DNS secundario no configurado.\"\n            \n            if primary_ok and secondary_ok:\n                status = \"pass\"\n            else:\n                status = \"fail\"\n        else:\n            evidence = \"Endpoint dns no disponible.\"\n    else:\n        evidence = \"Endpoint dns no disponible.\"\n    \n    if status == \"indeterminate\":\n        evidence = \"No determinado: \" + evidence if evidence else \"No se encontraron datos DNS.\"\n    \n    report.finding(\"chk-0004\", status, evidence, endpoints_used if endpoints_used else None)\n\ndef check_chk_0005():\n    status = \"indeterminate\"\n    evidence = \"\"\n    endpoints_used = \"\"\n    \n    if \"system_global\" in fgt.endpoints():\n        global_data = fgt.get(\"system_global\")\n        endpoints_used = \"system_global\"\n        if global_data is not None and \"hostname\" in global_data:\n            if global_data[\"hostname\"].startswith(\"FGT-\"):\n                status = \"pass\"\n                evidence = \"Nombre de host cumple convencion.\"\n            else:\n                status = \"fail\"\n                evidence = \"Nombre de host no cumple convencion.\"\n        else:\n            evidence = \"Campo hostname no presente.\"\n    else:\n        evidence = \"Endpoint system_global no disponible.\"\n    \n    if status == \"indeterminate\":\n        evidence = \"No determinado: \" + evidence if evidence else \"No se encontro nombre de host.\"\n    \n    report.finding(\"chk-0005\", status, evidence, endpoints_used if endpoints_used else None)\n\ncheck_chk_0001()\ncheck_chk_0002()\ncheck_chk_0003()\ncheck_chk_0004()\ncheck_chk_0005()",
+      "input_tokens": 14489,
+      "output_tokens": 1912,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 83303.0,
+      "model_id": "deepseek.v3.2",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 20
+}

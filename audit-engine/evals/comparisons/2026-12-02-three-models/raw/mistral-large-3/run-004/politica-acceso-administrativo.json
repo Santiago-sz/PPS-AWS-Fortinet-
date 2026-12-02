@@ -1,0 +1,268 @@
+{
+  "policy": "politica-acceso-administrativo",
+  "started_at": "2026-12-02T21:20:47+00:00",
+  "finished_at": "2026-12-02T21:21:39+00:00",
+  "model_id": "mistral.mistral-large-3-675b-instruct",
+  "max_attempts": 3,
+  "crash": null,
+  "metrics": {
+    "policy": "politica-acceso-administrativo",
+    "status": "generation_failed",
+    "error": null,
+    "chunks": 1,
+    "map_calls": 1,
+    "first_attempt_pass": false,
+    "attempts_used": 3,
+    "unknown_field_references": 0,
+    "unknown_fields": [],
+    "reduce_calls": 3,
+    "reduce_calls_unanswered": 0,
+    "validator_ok_final": false,
+    "checks_count": 4,
+    "checks_in_range": true,
+    "check_recall": 1.0,
+    "expected_matched": [
+      "trusted-hosts",
+      "lockout-threshold",
+      "lockout-duration",
+      "admin-idle-timeout",
+      "https-only-management"
+    ],
+    "expected_missed": [],
+    "endpoint_precision": 0.8,
+    "endpoint_refs_ok": 4,
+    "endpoint_refs_total": 5,
+    "remediation_coverage": 1.0,
+    "input_tokens": 39778,
+    "output_tokens": 5925,
+    "cache_read_tokens": 0,
+    "latency_ms": 51323.0,
+    "wall_ms": 52007.0,
+    "model_ids": [
+      "mistral.mistral-large-3-675b-instruct"
+    ],
+    "produced_checks": [
+      {
+        "check_id": "chk-0001",
+        "title": "Restricción de hosts de confianza para cuentas administrativas",
+        "endpoints": [
+          "admins"
+        ]
+      },
+      {
+        "check_id": "chk-0002",
+        "title": "Bloqueo de cuentas administrativas tras intentos fallidos",
+        "endpoints": [
+          "password_policy"
+        ]
+      },
+      {
+        "check_id": "chk-0003",
+        "title": "Cierre automático de sesiones administrativas por inactividad",
+        "endpoints": [
+          "system_global"
+        ]
+      },
+      {
+        "check_id": "chk-0004",
+        "title": "Deshabilitación de protocolos de administración inseguros (HTTP, Telnet)",
+        "endpoints": [
+          "system_global",
+          "interfaces"
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:20:55.132Z",
+      "stage": "map",
+      "attempt": null,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 1198,
+      "output_tokens": 1351,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 6982.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:21:17.596Z",
+      "stage": "reduce",
+      "attempt": 1,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 11736,
+      "output_tokens": 1547,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 22294.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:21:17.598Z",
+      "attempt": 1,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 2,
+      "errors": [
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.get' is only allowed on fgt/report",
+          "line": 46,
+          "col": 19
+        },
+        {
+          "rule_id": "attribute_not_allowlisted",
+          "failure_kind": "allowlist",
+          "message": "attribute access '.get' is only allowed on fgt/report",
+          "line": 47,
+          "col": 23
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:21:25.306Z",
+      "stage": "reduce",
+      "attempt": 2,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 13455,
+      "output_tokens": 1464,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 7540.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:21:25.310Z",
+      "attempt": 2,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 2,
+      "errors": [
+        {
+          "rule_id": "check_id_unknown",
+          "failure_kind": "allowlist",
+          "message": "check_id 'chk_0004' is not present in the manifest",
+          "line": 85,
+          "col": 8
+        },
+        {
+          "rule_id": "check_id_unknown",
+          "failure_kind": "allowlist",
+          "message": "check_id 'chk_0004' is not present in the manifest",
+          "line": 87,
+          "col": 8
+        }
+      ]
+    },
+    {
+      "event": "llm_call",
+      "ts": "2026-12-02T21:21:39.986Z",
+      "stage": "reduce",
+      "attempt": 3,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "input_tokens": 13389,
+      "output_tokens": 1563,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 14507.0,
+      "stop_reason": "end_turn"
+    },
+    {
+      "event": "generation_attempt_rejected",
+      "ts": "2026-12-02T21:21:39.991Z",
+      "attempt": 3,
+      "failure_kinds": [
+        "allowlist"
+      ],
+      "error_count": 1,
+      "errors": [
+        {
+          "rule_id": "max_nesting_exceeded",
+          "failure_kind": "allowlist",
+          "message": "nesting depth 5 exceeds the cap of 4",
+          "line": 87,
+          "col": 12
+        }
+      ]
+    },
+    {
+      "event": "generation_result",
+      "ts": "2026-12-02T21:21:39.991Z",
+      "success": false,
+      "attempts_used": 3,
+      "failure_kinds_per_attempt": [
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ],
+        [
+          "allowlist"
+        ]
+      ],
+      "reduce_calls": 3,
+      "first_valid_attempt": null
+    }
+  ],
+  "responses": [
+    {
+      "stage": "map",
+      "attempt": null,
+      "text": "```json\n{\n  \"checks\": [\n    {\n      \"title\": \"Restricción de hosts de confianza para cuentas administrativas\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"2.1 Toda cuenta de administrador debe tener configurados hosts de confianza (trusted hosts) que restrinjan el origen de las sesiones de administración a las redes de gestión autorizadas. 2.2 No se permiten cuentas de administrador sin restricción de origen, es decir, con hosts de confianza equivalentes a 0.0.0.0/0.\"\n      },\n      \"endpoints\": [\"admins\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que todas las cuentas administrativas tengan configurados hosts de confianza específicos y no permitan acceso desde cualquier origen (0.0.0.0/0).\",\n      \"remediation\": {\n        \"summary\": \"Configurar hosts de confianza específicos para cada cuenta administrativa, evitando el uso de 0.0.0.0/0.\",\n        \"steps\": [\n          \"Ir a System > Admin > Administrators.\",\n          \"Seleccionar cada cuenta administrativa y editarla.\",\n          \"En la sección 'Trusted Hosts', especificar las redes de gestión autorizadas.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system admin\\nedit <admin_name>\\nset trusthost1 <IP_network>/<netmask>\\nnext\\nend\"\n      }\n    },\n    {\n      \"title\": \"Bloqueo de cuentas administrativas tras intentos fallidos\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"3.1 Tras un máximo de tres (3) intentos fallidos consecutivos de autenticación, la cuenta de administrador debe bloquearse automáticamente. 3.2 La duración del bloqueo por intentos fallidos no debe ser inferior a trescientos (300) segundos.\"\n      },\n      \"endpoints\": [\"password_policy\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que la política de bloqueo de cuentas administrativas se configure con un máximo de 3 intentos fallidos y un tiempo de bloqueo no inferior a 300 segundos.\",\n      \"remediation\": {\n        \"summary\": \"Configurar la política de bloqueo de cuentas para que aplique tras 3 intentos fallidos y un tiempo de bloqueo de al menos 300 segundos.\",\n        \"steps\": [\n          \"Ir a System > Admin > Settings.\",\n          \"Configurar 'Failed Login Attempts' a 3.\",\n          \"Configurar 'Lockout Duration' a 300 segundos o más.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system global\\nset admin-lockout-threshold 3\\nset admin-lockout-duration 300\\nend\"\n      }\n    },\n    {\n      \"title\": \"Cierre automático de sesiones administrativas por inactividad\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"4.1 Las sesiones administrativas deben cerrarse automáticamente tras un máximo de diez (10) minutos de inactividad. 4.2 No se admite deshabilitar el cierre de sesión por inactividad en ninguna cuenta de administración.\"\n      },\n      \"endpoints\": [\"system_global\"],\n      \"severity\": \"medium\",\n      \"intent\": \"Verificar que el tiempo máximo de inactividad para sesiones administrativas sea de 10 minutos y que no esté deshabilitado.\",\n      \"remediation\": {\n        \"summary\": \"Configurar el tiempo de inactividad para cerrar sesiones administrativas en 10 minutos (600 segundos).\",\n        \"steps\": [\n          \"Ir a System > Settings.\",\n          \"Configurar 'Idle Timeout' a 600 segundos.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system global\\nset admin-telnet-timeout 600\\nset admin-ssh-timeout 600\\nset admin-https-timeout 600\\nend\"\n      }\n    },\n    {\n      \"title\": \"Deshabilitación de protocolos de administración inseguros (HTTP, Telnet)\",\n      \"clause_ref\": {\n        \"chunk_id\": \"chunk-0001\",\n        \"heading_path\": [\"Política de acceso administrativo al firewall perimetral\"],\n        \"page\": null,\n        \"quote\": \"5.1 La administración del equipo debe realizarse exclusivamente mediante HTTPS; el acceso HTTP sin cifrar a la interfaz de administración debe estar deshabilitado o redirigido a HTTPS. 5.2 Ninguna interfaz de red debe permitir administración mediante HTTP ni Telnet.\"\n      },\n      \"endpoints\": [\"system_global\", \"interfaces\"],\n      \"severity\": \"high\",\n      \"intent\": \"Verificar que el acceso administrativo mediante HTTP y Telnet esté deshabilitado en todas las interfaces y que solo se permita HTTPS.\",\n      \"remediation\": {\n        \"summary\": \"Deshabilitar el acceso administrativo vía HTTP y Telnet en todas las interfaces y asegurar que solo HTTPS esté permitido.\",\n        \"steps\": [\n          \"Ir a System > Settings y deshabilitar 'HTTP Administrative Access'.\",\n          \"Ir a Network > Interfaces y editar cada interfaz.\",\n          \"Deshabilitar 'HTTP' y 'Telnet' en la sección 'Administrative Access'.\",\n          \"Asegurar que 'HTTPS' esté habilitado.\",\n          \"Guardar los cambios.\"\n        ],\n        \"fortigate_cli\": \"config system interface\\nedit <interface_name>\\nunset allowaccess http telnet\\nset allowaccess https\\nnext\\nend\\nconfig system global\\nset admin-http-port disable\\nset admin-telnet-port disable\\nend\"\n      }\n    }\n  ]\n}\n```",
+      "input_tokens": 1198,
+      "output_tokens": 1351,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 6982.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 1,
+      "text": "def chk_0001():\n    admins = fgt.get(\"admins\")\n    if not isinstance(admins, list):\n        report.finding(\"chk-0001\", \"indeterminate\", \"El endpoint 'admins' no devolvió una lista válida.\")\n        return\n    fail_evidence = \"\"\n    for admin in admins:\n        name = admin[\"name\"] if \"name\" in admin else \"desconocido\"\n        trusthosts = []\n        for i in range(1, 11):\n            trusthost_key = f\"trusthost{i}\"\n            if trusthost_key in admin and admin[trusthost_key]:\n                trusthosts = trusthosts + [admin[trusthost_key]]\n        trusthost6_keys = [\"ip6-trusthost1\", \"ip6-trusthost2\", \"ip6-trusthost3\", \"ip6-trusthost4\", \"ip6-trusthost5\",\n                          \"ip6-trusthost6\", \"ip6-trusthost7\", \"ip6-trusthost8\", \"ip6-trusthost9\", \"ip6-trusthost10\"]\n        for key in trusthost6_keys:\n            if key in admin and admin[key]:\n                trusthosts = trusthosts + [admin[key]]\n        trust_all = False\n        for trusthost in trusthosts:\n            if trusthost == \"0.0.0.0/0\" or trusthost == \"::/0\":\n                trust_all = True\n                break\n        if not trusthosts:\n            fail_evidence = fail_evidence + f\"El administrador '{name}' no tiene hosts de confianza configurados. \"\n        elif trust_all:\n            fail_evidence = fail_evidence + f\"El administrador '{name}' permite acceso desde cualquier origen. \"\n    if fail_evidence:\n        report.finding(\"chk-0001\", \"fail\", fail_evidence, [\"admins\"])\n    else:\n        report.finding(\"chk-0001\", \"pass\", \"Todos los administradores tienen hosts de confianza específicos configurados.\", [\"admins\"])\n\ndef chk_0002():\n    policy = fgt.get(\"password_policy\")\n    if not isinstance(policy, dict):\n        report.finding(\"chk-0002\", \"indeterminate\", \"El endpoint 'password_policy' no devolvió un objeto válido.\")\n        return\n    admin_lockout_threshold = policy[\"login-lockout-upon-weaker-encryption\"] if \"login-lockout-upon-weaker-encryption\" in policy else None\n    if admin_lockout_threshold != \"enable\":\n        report.finding(\"chk-0002\", \"fail\", \"El bloqueo de cuentas tras intentos fallidos está deshabilitado.\", [\"password_policy\"])\n        return\n    threshold = policy[\"min-lower-case-letter\"] if \"min-lower-case-letter\" in policy else None\n    if threshold is None:\n        threshold = 3\n    max_attempts_field = \"login-lockout-threshold\" if \"login-lockout-threshold\" in policy else None\n    max_attempts = policy.get(\"login-lockout-threshold\", 999)\n    lockout_duration = policy.get(\"expire-day\", 300)\n    if max_attempts > 3:\n        report.finding(\"chk-0002\", \"fail\", f\"El límite de intentos fallidos es {max_attempts} (debe ser 3 o menos).\", [\"password_policy\"])\n    elif lockout_duration < 300:\n        report.finding(\"chk-0002\", \"fail\", f\"El tiempo de bloqueo es {lockout_duration} segundos (debe ser al menos 300).\", [\"password_policy\"])\n    else:\n        report.finding(\"chk-0002\", \"pass\", \"La política de bloqueo cumple con los requisitos: 3 intentos, 300 segundos.\", [\"password_policy\"])\n\ndef chk_0003():\n    global_data = fgt.get(\"system_global\")\n    if not isinstance(global_data, dict):\n        report.finding(\"chk-0003\", \"indeterminate\", \"El endpoint 'system_global' no devolvió un objeto válido.\")\n        return\n    timeout = global_data[\"admintimeout\"] if \"admintimeout\" in global_data else 0\n    if timeout == 0:\n        report.finding(\"chk-0003\", \"fail\", \"El cierre automático de sesiones por inactividad está deshabilitado.\", [\"system_global\"])\n    elif timeout != 10:\n        report.finding(\"chk-0003\", \"fail\", f\"El tiempo de inactividad es {timeout} minutos (debe ser 10).\", [\"system_global\"])\n    else:\n        report.finding(\"chk-0003\", \"pass\", \"El tiempo de inactividad para sesiones administrativas es 10 minutos.\", [\"system_global\"])\n\ndef chk_0004():\n    global_data = fgt.get(\"system_global\")\n    interfaces = fgt.get(\"interfaces\")\n    if not isinstance(global_data, dict) or not isinstance(interfaces, list):\n        report.finding(\"chk-0004\", \"indeterminate\", \"Faltan datos de 'system_global' o 'interfaces'.\")\n        return\n    admin_https_redirect = global_data[\"admin-https-redirect\"] if \"admin-https-redirect\" in global_data else \"disable\"\n    admin_https_pki_required = global_data[\"admin-https-pki-required\"] if \"admin-https-pki-required\" in global_data else \"disable\"\n    admin_telnet = global_data[\"admin-telnet\"] if \"admin-telnet\" in global_data else \"enable\"\n    fail_evidence = \"\"\n    if admin_telnet != \"disable\":\n        fail_evidence = fail_evidence + \"El acceso administrativo por Telnet está habilitado. \"\n    if admin_https_redirect != \"enable\":\n        fail_evidence = fail_evidence + \"La redirección de HTTP a HTTPS no está habilitada. \"\n    for interface in interfaces:\n        name = interface[\"name\"] if \"name\" in interface else \"desconocida\"\n        allowaccess = interface[\"allowaccess\"] if \"allowaccess\" in interface else \"\"\n        if \"http\" in allowaccess:\n            fail_evidence = fail_evidence + f\"HTTP permitido en interfaz '{name}'. \"\n        if \"telnet\" in allowaccess:\n            fail_evidence = fail_evidence + f\"Telnet permitido en interfaz '{name}'. \"\n    if fail_evidence:\n        report.finding(\"chk-0004\", \"fail\", fail_evidence, [\"system_global\", \"interfaces\"])\n    else:\n        report.finding(\"chk-0004\", \"pass\", \"Solo HTTPS está habilitado para acceso administrativo.\", [\"system_global\", \"interfaces\"])\n\nchk_0001()\nchk_0002()\nchk_0003()\nchk_0004()",
+      "input_tokens": 11736,
+      "output_tokens": 1547,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 22294.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 2,
+      "text": "def chk_0001():\n    admins = fgt.get(\"admins\")\n    if not isinstance(admins, list):\n        report.finding(\"chk-0001\", \"indeterminate\", \"El endpoint 'admins' no devolvió una lista válida.\")\n        return\n    fail_evidence = \"\"\n    for admin in admins:\n        name = admin[\"name\"] if \"name\" in admin else \"desconocido\"\n        trusthosts = []\n        for i in range(1, 11):\n            trusthost_key = f\"trusthost{i}\"\n            if trusthost_key in admin and admin[trusthost_key]:\n                trusthosts = trusthosts + [admin[trusthost_key]]\n        trusthost6_keys = [\"ip6-trusthost1\", \"ip6-trusthost2\", \"ip6-trusthost3\", \"ip6-trusthost4\", \"ip6-trusthost5\",\n                          \"ip6-trusthost6\", \"ip6-trusthost7\", \"ip6-trusthost8\", \"ip6-trusthost9\", \"ip6-trusthost10\"]\n        for key in trusthost6_keys:\n            if key in admin and admin[key]:\n                trusthosts = trusthosts + [admin[key]]\n        trust_all = False\n        for trusthost in trusthosts:\n            if trusthost == \"0.0.0.0/0\" or trusthost == \"::/0\":\n                trust_all = True\n                break\n        if not trusthosts:\n            fail_evidence = fail_evidence + f\"El administrador '{name}' no tiene hosts de confianza configurados. \"\n        elif trust_all:\n            fail_evidence = fail_evidence + f\"El administrador '{name}' permite acceso desde cualquier origen. \"\n    if fail_evidence:\n        report.finding(\"chk-0001\", \"fail\", fail_evidence, [\"admins\"])\n    else:\n        report.finding(\"chk-0001\", \"pass\", \"Todos los administradores tienen hosts de confianza específicos configurados.\", [\"admins\"])\n\ndef chk_0002():\n    policy = fgt.get(\"password_policy\")\n    if not isinstance(policy, dict):\n        report.finding(\"chk-0002\", \"indeterminate\", \"El endpoint 'password_policy' no devolvió un objeto válido.\")\n        return\n    admin_lockout_enabled = policy[\"login-lockout-upon-weaker-encryption\"] if \"login-lockout-upon-weaker-encryption\" in policy else \"disable\"\n    if admin_lockout_enabled != \"enable\":\n        report.finding(\"chk-0002\", \"fail\", \"El bloqueo de cuentas tras intentos fallidos está deshabilitado.\", [\"password_policy\"])\n        return\n    max_attempts = policy[\"login-lockout-threshold\"] if \"login-lockout-threshold\" in policy else 999\n    lockout_duration = policy[\"expire-day\"] if \"expire-day\" in policy else 0\n    if max_attempts > 3:\n        report.finding(\"chk-0002\", \"fail\", f\"El límite de intentos fallidos es {max_attempts} (debe ser 3 o menos).\", [\"password_policy\"])\n    elif lockout_duration < 300:\n        report.finding(\"chk-0002\", \"fail\", f\"El tiempo de bloqueo es {lockout_duration} segundos (debe ser al menos 300).\", [\"password_policy\"])\n    else:\n        report.finding(\"chk-0002\", \"pass\", \"La política de bloqueo cumple con los requisitos: 3 intentos, 300 segundos.\", [\"password_policy\"])\n\ndef chk_0003():\n    global_data = fgt.get(\"system_global\")\n    if not isinstance(global_data, dict):\n        report.finding(\"chk-0003\", \"indeterminate\", \"El endpoint 'system_global' no devolvió un objeto válido.\")\n        return\n    timeout = global_data[\"admintimeout\"] if \"admintimeout\" in global_data else 0\n    if timeout == 0:\n        report.finding(\"chk-0003\", \"fail\", \"El cierre automático de sesiones por inactividad está deshabilitado.\", [\"system_global\"])\n    elif timeout != 10:\n        report.finding(\"chk-0003\", \"fail\", f\"El tiempo de inactividad es {timeout} minutos (debe ser 10).\", [\"system_global\"])\n    else:\n        report.finding(\"chk-0003\", \"pass\", \"El tiempo de inactividad para sesiones administrativas es 10 minutos.\", [\"system_global\"])\n\ndef chk_0004():\n    global_data = fgt.get(\"system_global\")\n    interfaces = fgt.get(\"interfaces\")\n    if not isinstance(global_data, dict) or not isinstance(interfaces, list):\n        report.finding(\"chk-0004\", \"indeterminate\", \"Faltan datos de 'system_global' o 'interfaces'.\")\n        return\n    admin_https_redirect = global_data[\"admin-https-redirect\"] if \"admin-https-redirect\" in global_data else \"disable\"\n    admin_telnet = global_data[\"admin-telnet\"] if \"admin-telnet\" in global_data else \"enable\"\n    fail_evidence = \"\"\n    if admin_telnet != \"disable\":\n        fail_evidence = fail_evidence + \"El acceso administrativo por Telnet está habilitado. \"\n    if admin_https_redirect != \"enable\":\n        fail_evidence = fail_evidence + \"La redirección de HTTP a HTTPS no está habilitada. \"\n    for interface in interfaces:\n        name = interface[\"name\"] if \"name\" in interface else \"desconocida\"\n        allowaccess = interface[\"allowaccess\"] if \"allowaccess\" in interface else \"\"\n        if \"http\" in allowaccess:\n            fail_evidence = fail_evidence + f\"HTTP permitido en interfaz '{name}'. \"\n        if \"telnet\" in allowaccess:\n            fail_evidence = fail_evidence + f\"Telnet permitido en interfaz '{name}'. \"\n    if fail_evidence:\n        report.finding(\"chk_0004\", \"fail\", fail_evidence, [\"system_global\", \"interfaces\"])\n    else:\n        report.finding(\"chk_0004\", \"pass\", \"Solo HTTPS está habilitado para acceso administrativo.\", [\"system_global\", \"interfaces\"])\n\nchk_0001()\nchk_0002()\nchk_0003()\nchk_0004()",
+      "input_tokens": 13455,
+      "output_tokens": 1464,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 7540.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    },
+    {
+      "stage": "reduce",
+      "attempt": 3,
+      "text": "def chk_0001():\n    admins = fgt.get(\"admins\")\n    if not isinstance(admins, list):\n        report.finding(\"chk-0001\", \"indeterminate\", \"El endpoint 'admins' no devolvió una lista válida.\")\n        return\n    fail_evidence = \"\"\n    for admin in admins:\n        name = admin[\"name\"] if \"name\" in admin else \"desconocido\"\n        trusthosts = []\n        for i in range(1, 11):\n            trusthost_key = f\"trusthost{i}\"\n            if trusthost_key in admin and admin[trusthost_key]:\n                trusthosts = trusthosts + [admin[trusthost_key]]\n        trusthost6_keys = [\"ip6-trusthost1\", \"ip6-trusthost2\", \"ip6-trusthost3\", \"ip6-trusthost4\", \"ip6-trusthost5\",\n                          \"ip6-trusthost6\", \"ip6-trusthost7\", \"ip6-trusthost8\", \"ip6-trusthost9\", \"ip6-trusthost10\"]\n        for key in trusthost6_keys:\n            if key in admin and admin[key]:\n                trusthosts = trusthosts + [admin[key]]\n        trust_all = False\n        for trusthost in trusthosts:\n            if trusthost == \"0.0.0.0/0\" or trusthost == \"::/0\":\n                trust_all = True\n                break\n        if not trusthosts:\n            fail_evidence = fail_evidence + f\"El administrador '{name}' no tiene hosts de confianza configurados. \"\n        elif trust_all:\n            fail_evidence = fail_evidence + f\"El administrador '{name}' permite acceso desde cualquier origen. \"\n    if fail_evidence:\n        report.finding(\"chk-0001\", \"fail\", fail_evidence, [\"admins\"])\n    else:\n        report.finding(\"chk-0001\", \"pass\", \"Todos los administradores tienen hosts de confianza específicos configurados.\", [\"admins\"])\n\ndef chk_0002():\n    policy = fgt.get(\"password_policy\")\n    if not isinstance(policy, dict):\n        report.finding(\"chk-0002\", \"indeterminate\", \"El endpoint 'password_policy' no devolvió un objeto válido.\")\n        return\n    admin_lockout_enabled = policy[\"login-lockout-upon-weaker-encryption\"] if \"login-lockout-upon-weaker-encryption\" in policy else \"disable\"\n    if admin_lockout_enabled != \"enable\":\n        report.finding(\"chk-0002\", \"fail\", \"El bloqueo de cuentas tras intentos fallidos está deshabilitado.\", [\"password_policy\"])\n        return\n    max_attempts = policy[\"admin-lockout-threshold\"] if \"admin-lockout-threshold\" in policy else 999\n    lockout_duration = policy[\"admin-lockout-duration\"] if \"admin-lockout-duration\" in policy else 0\n    if max_attempts > 3:\n        report.finding(\"chk-0002\", \"fail\", f\"El límite de intentos fallidos es {max_attempts} (debe ser 3 o menos).\", [\"password_policy\"])\n        return\n    if lockout_duration < 300:\n        report.finding(\"chk-0002\", \"fail\", f\"El tiempo de bloqueo es {lockout_duration} segundos (debe ser al menos 300).\", [\"password_policy\"])\n        return\n    report.finding(\"chk-0002\", \"pass\", \"La política de bloqueo cumple con los requisitos: 3 intentos, 300 segundos.\", [\"password_policy\"])\n\ndef chk_0003():\n    global_data = fgt.get(\"system_global\")\n    if not isinstance(global_data, dict):\n        report.finding(\"chk-0003\", \"indeterminate\", \"El endpoint 'system_global' no devolvió un objeto válido.\")\n        return\n    timeout = global_data[\"admintimeout\"] if \"admintimeout\" in global_data else 0\n    if timeout == 0:\n        report.finding(\"chk-0003\", \"fail\", \"El cierre automático de sesiones por inactividad está deshabilitado.\", [\"system_global\"])\n    elif timeout != 10:\n        report.finding(\"chk-0003\", \"fail\", f\"El tiempo de inactividad es {timeout} minutos (debe ser 10).\", [\"system_global\"])\n    else:\n        report.finding(\"chk-0003\", \"pass\", \"El tiempo de inactividad para sesiones administrativas es 10 minutos.\", [\"system_global\"])\n\ndef chk_0004():\n    global_data = fgt.get(\"system_global\")\n    interfaces = fgt.get(\"interfaces\")\n    if not isinstance(global_data, dict) or not isinstance(interfaces, list):\n        report.finding(\"chk-0004\", \"indeterminate\", \"Faltan datos de 'system_global' o 'interfaces'.\")\n        return\n    admin_https_redirect = global_data[\"admin-https-redirect\"] if \"admin-https-redirect\" in global_data else \"disable\"\n    admin_telnet = global_data[\"admin-telnet\"] if \"admin-telnet\" in global_data else \"enable\"\n    fail_evidence = \"\"\n    if admin_telnet != \"disable\":\n        fail_evidence = fail_evidence + \"El acceso administrativo por Telnet está habilitado. \"\n    if admin_https_redirect != \"enable\":\n        fail_evidence = fail_evidence + \"La redirección de HTTP a HTTPS no está habilitada. \"\n    for interface in interfaces:\n        name = interface[\"name\"] if \"name\" in interface else \"desconocida\"\n        allowaccess = interface[\"allowaccess\"] if \"allowaccess\" in interface else \"\"\n        if isinstance(allowaccess, str):\n            if \"http\" in allowaccess:\n                fail_evidence = fail_evidence + f\"HTTP permitido en interfaz '{name}'. \"\n            if \"telnet\" in allowaccess:\n                fail_evidence = fail_evidence + f\"Telnet permitido en interfaz '{name}'. \"\n        elif isinstance(allowaccess, list):\n            if any(\"http\" in x for x in allowaccess):\n                fail_evidence = fail_evidence + f\"HTTP permitido en interfaz '{name}'. \"\n            if any(\"telnet\" in x for x in allowaccess):\n                fail_evidence = fail_evidence + f\"Telnet permitido en interfaz '{name}'. \"\n    if fail_evidence:\n        report.finding(\"chk-0004\", \"fail\", fail_evidence, [\"system_global\", \"interfaces\"])\n    else:\n        report.finding(\"chk-0004\", \"pass\", \"Solo HTTPS está habilitado para acceso administrativo.\", [\"system_global\", \"interfaces\"])\n\nchk_0001()\nchk_0002()\nchk_0003()\nchk_0004()",
+      "input_tokens": 13389,
+      "output_tokens": 1563,
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "latency_ms": 14507.0,
+      "model_id": "mistral.mistral-large-3-675b-instruct",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "run": 4
+}
