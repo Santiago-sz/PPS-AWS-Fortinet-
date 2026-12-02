@@ -47,13 +47,39 @@ class TestResolveModelId:
 
 class TestBuildRequest:
     def test_request_shape_matches_converse_contract(self):
-        req = build_request("SYS", "USER", max_tokens=1234, model_id="m-1")
+        req = build_request("SYS", "USER", max_tokens=1234, model_id=DEFAULT_MODEL_ID)
 
-        assert req["modelId"] == "m-1"
+        assert req["modelId"] == DEFAULT_MODEL_ID
         assert req["system"] == [{"text": "SYS"}, {"cachePoint": {"type": "default"}}]
         assert req["messages"] == [{"role": "user", "content": [{"text": "USER"}]}]
         # maxTokens is ALWAYS explicit
         assert req["inferenceConfig"] == {"maxTokens": 1234}
+
+    @pytest.mark.parametrize(
+        "model_id",
+        [
+            "us.anthropic.claude-sonnet-4-6",
+            "eu.anthropic.claude-sonnet-4-6",
+            "anthropic.claude-sonnet-4-6",
+        ],
+    )
+    def test_anthropic_models_keep_the_cache_point(self, model_id):
+        req = build_request("SYS", "USER", max_tokens=10, model_id=model_id)
+
+        assert req["system"] == [{"text": "SYS"}, {"cachePoint": {"type": "default"}}]
+
+    @pytest.mark.parametrize(
+        "model_id",
+        ["deepseek.v3.2", "mistral.mistral-large-3-675b-instruct"],
+    )
+    def test_models_without_prompt_caching_get_no_cache_point(self, model_id):
+        # Bedrock rechaza la request completa (AccessDeniedException) si
+        # recibe un cachePoint para un modelo sin prompt caching.
+        req = build_request("SYS", "USER", max_tokens=10, model_id=model_id)
+
+        assert req["system"] == [{"text": "SYS"}]
+        assert req["modelId"] == model_id
+        assert req["inferenceConfig"] == {"maxTokens": 10}
 
 
 class TestConverse:
@@ -69,7 +95,9 @@ class TestConverse:
             stop_reason="end_turn",
         )
 
-        result = converse("SYS", "USER", max_tokens=50, model_id="m-1", client=client, stage="map")
+        result = converse(
+            "SYS", "USER", max_tokens=50, model_id=DEFAULT_MODEL_ID, client=client, stage="map"
+        )
 
         assert isinstance(result, ConverseResult)
         assert result.text == "hola"
@@ -78,11 +106,11 @@ class TestConverse:
         assert result.cache_read_tokens == 60
         assert result.cache_write_tokens == 40
         assert result.latency_ms == 321
-        assert result.model_id == "m-1"
+        assert result.model_id == DEFAULT_MODEL_ID
         assert result.stop_reason == "end_turn"
 
         _, kwargs = client.converse.call_args
-        assert kwargs["modelId"] == "m-1"
+        assert kwargs["modelId"] == DEFAULT_MODEL_ID
         assert kwargs["inferenceConfig"] == {"maxTokens": 50}
         assert {"cachePoint": {"type": "default"}} in kwargs["system"]
 

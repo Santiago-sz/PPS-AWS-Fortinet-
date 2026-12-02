@@ -14,7 +14,10 @@ Contrato:
   - `converse()` envia SIEMPRE `maxTokens` explicito, un unico mensaje de
     usuario y el system prompt seguido de un `cachePoint` (prompt caching
     del lado de Bedrock -- el system prompt es identico entre llamadas de
-    una misma fase, asi que es el prefijo cacheable natural).
+    una misma fase, asi que es el prefijo cacheable natural). El
+    `cachePoint` solo se envia a modelos de Anthropic: Bedrock rechaza la
+    request completa si lo recibe para un modelo sin prompt caching
+    (comprobado el 2026-12-02 con DeepSeek V3.2 y Mistral Large 3).
   - Cualquier fallo (SDK, servicio, forma de respuesta inesperada) se
     traduce a `BedrockCallError`; el caller decide como reportarlo.
   - Cada llamada emite un evento `llm_call` y tres metricas EMF via
@@ -80,11 +83,23 @@ def reset_client() -> None:
     _client = None
 
 
+def supports_prompt_caching(model_id: str) -> bool:
+    """True si el modelo acepta `cachePoint` (modelos de Anthropic).
+
+    Cubre el id base (`anthropic.*`) y los perfiles de inferencia
+    (`us.anthropic.*`, `eu.anthropic.*`, `global.anthropic.*`).
+    """
+    return model_id.startswith("anthropic.") or ".anthropic." in model_id
+
+
 def build_request(system_prompt: str, user_prompt: str, *, max_tokens: int, model_id: str) -> dict:
     """Arma el payload exacto de `Converse` -- separado para poder testearlo."""
+    system: list[dict] = [{"text": system_prompt}]
+    if supports_prompt_caching(model_id):
+        system.append({"cachePoint": {"type": "default"}})
     return {
         "modelId": model_id,
-        "system": [{"text": system_prompt}, {"cachePoint": {"type": "default"}}],
+        "system": system,
         "messages": [{"role": "user", "content": [{"text": user_prompt}]}],
         "inferenceConfig": {"maxTokens": max_tokens},
     }
