@@ -48,8 +48,13 @@ from .domain import (
     export_local,
     redact,
 )
+from .report_export import ReportExportError, export_report
 from .storage import SecureCache
 from .widgets import COLORS, STYLE, Donut, label, button, card, row, table, fill_table
+
+# Texto del filtro del diálogo de guardado -> formato de exportación.
+EXPORT_FORMATS = (("Word", "docx"), ("PDF", "pdf"), ("Markdown", "md"), ("JSON", "json"))
+REPORT_FORMATS = {"docx", "pdf"}
 
 
 class Worker(QThread):
@@ -1769,12 +1774,17 @@ class Window(QMainWindow):
         path, selected = QFileDialog.getSaveFileName(
             self,
             "Exportar reporte · archivo sensible",
-            "pps-reporte.json",
-            "JSON (*.json);;Markdown (*.md)",
+            "pps-informe.docx",
+            "Word (*.docx);;PDF (*.pdf);;JSON (*.json);;Markdown (*.md)",
         )
         if not path:
             return
-        fmt = "md" if "Markdown" in selected else "json"
+        fmt = next(
+            (code for name, code in EXPORT_FORMATS if name in selected),
+            "json",
+        )
+        if not Path(path).suffix:
+            path += "." + fmt
         if (
             QMessageBox.question(
                 self,
@@ -1786,6 +1796,16 @@ class Window(QMainWindow):
         ):
             return
         result, client = self.current, self.client
+        if fmt in REPORT_FORMATS:
+            # El informe se compone en el equipo con el resultado ya cargado: funciona
+            # sin conexión y con datos de demostración, y no pide nada al servicio.
+            try:
+                export_report(result, fmt, path)
+            except ReportExportError as exc:
+                self.show_error(exc)
+                return
+            self.statusBar().showMessage("Informe exportado a " + path)
+            return
 
         def write(data):
             try:

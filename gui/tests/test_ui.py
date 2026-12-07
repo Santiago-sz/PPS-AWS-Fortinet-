@@ -322,11 +322,64 @@ def test_results_tab_lets_you_choose_which_audit_to_show(window):
 
 def test_results_selector_reaches_an_audit_hidden_by_the_summary_filters(window):
     window.snapshot["audits"].append(
-        {**window.snapshot["audits"][0], "id": "old-audit", "started_at": "2020-01-01T00:00:00Z",
-         "finished_at": "2020-01-01T00:05:00Z"}
+        {
+            **window.snapshot["audits"][0],
+            "id": "old-audit",
+            "started_at": "2020-01-01T00:00:00Z",
+            "finished_at": "2020-01-01T00:05:00Z",
+        }
     )
     window.render()
     window.use_dates.setChecked(True)  # el filtro de fechas del resumen deja afuera la de 2020
     assert window.audit_filter.findData("old-audit") == -1
     window.result_audit.setCurrentIndex(window.result_audit.findData("old-audit"))
     assert window.audit_filter.currentData() == "old-audit"
+
+
+def _stub_export_dialogs(monkeypatch, path, selected):
+    from PySide6.QtWidgets import QFileDialog, QMessageBox
+
+    seen = {}
+
+    def save(parent, caption, default, filters):
+        seen["default"], seen["filters"] = default, filters
+        return str(path), selected
+
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(save))
+    monkeypatch.setattr(
+        QMessageBox, "question", staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes)
+    )
+    return seen
+
+
+def test_export_offers_word_and_pdf_and_writes_them(window, tmp_path, monkeypatch):
+    import zipfile
+
+    seen = _stub_export_dialogs(monkeypatch, tmp_path / "informe.docx", "Word (*.docx)")
+    window.export()
+    for label in ("Word (*.docx)", "PDF (*.pdf)", "JSON (*.json)", "Markdown (*.md)"):
+        assert label in seen["filters"]
+    assert zipfile.is_zipfile(tmp_path / "informe.docx")
+    _stub_export_dialogs(monkeypatch, tmp_path / "informe.pdf", "PDF (*.pdf)")
+    window.export()
+    assert (tmp_path / "informe.pdf").read_bytes().startswith(b"%PDF")
+
+
+def test_export_json_still_works(window, tmp_path, monkeypatch):
+    _stub_export_dialogs(monkeypatch, tmp_path / "r.json", "JSON (*.json)")
+    window.export()
+    assert b'"run_id"' in (tmp_path / "r.json").read_bytes()
+
+
+def test_export_failure_shows_message_and_leaves_no_file(window, tmp_path, monkeypatch):
+    from pps_desktop import report_export
+
+    _stub_export_dialogs(monkeypatch, tmp_path / "informe.docx", "Word (*.docx)")
+    errors = []
+    monkeypatch.setattr(window, "show_error", errors.append)
+    monkeypatch.setattr(
+        report_export, "write_docx", lambda m, p: (_ for _ in ()).throw(RuntimeError("x"))
+    )
+    window.export()
+    assert errors and "No se pudo generar el informe" in str(errors[0])
+    assert not (tmp_path / "informe.docx").exists()

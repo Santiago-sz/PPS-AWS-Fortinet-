@@ -155,6 +155,18 @@ def snapshot():
             "fortigate_cli": None,
         },
     }
+    # Documentos de la base de conocimiento que citaría cada control (solo claves de objeto).
+    references = {
+        "CHK-001": [
+            {"source": "nist/NIST-SP-800-53r5.pdf", "score": 0.82},
+            {"source": "fortinet/fortios-7.6-administration-guide.pdf", "score": 0.77},
+        ],
+        "CHK-002": [{"source": "nist/NIST-SP-800-92.pdf", "score": 0.74}],
+        "CHK-004": [
+            {"source": "nist/NIST-SP-800-53r5.pdf", "score": 0.8},
+            {"source": "propio/notas-laboratorio-fortigate.md", "score": 0.61},
+        ],
+    }
     checks, findings = [], []
     for index, (title, group, status, endpoint, clause, evidence) in enumerate(definitions, 1):
         cid = f"CHK-{index:03d}"
@@ -180,16 +192,26 @@ def snapshot():
                     "clause_ref": ref,
                     "endpoints_used": [endpoint],
                     "remediation": remediation,
+                    **({"references": references[cid]} if cid in references else {}),
                 }
             )
-    manifest = {"run_id": "demo-run-20260928", "checks": checks, "policy_sha256": "a" * 64}
+    manifest = {
+        "run_id": "demo-run-20260928",
+        "policy_key": "policies/politica-seguridad-institucional.pdf",
+        "checks": checks,
+        "policy_sha256": "a" * 64,
+    }
     report = {
         "run_id": manifest["run_id"],
+        "policy_key": manifest["policy_key"],
         "status": "truncated",
         "truncated": True,
         "timestamp": timestamp,
         "findings": findings,
-        "notes": [],
+        "notes": [
+            "Datos de ejemplo: no provienen de un equipo real.",
+            "Los controles sin resultado no se evaluaron antes del límite de tiempo.",
+        ],
         "failure_reason": "Se alcanzó el límite de tiempo; 3 controles no fueron evaluados.",
         "remediation_count": 3,
     }
