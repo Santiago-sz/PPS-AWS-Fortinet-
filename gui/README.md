@@ -83,7 +83,10 @@ aplicada, y este flujo completo no se ejecutó contra AWS ni contra el equipo.
   detalle de controles/versiones y vista previa textual cuando el servicio la ofrece.
 - Análisis: fases confirmadas, errores, sondeo cada 4 segundos durante ejecuciones
   activas y espera progresiva hasta 60 segundos al perder conexión.
-- Resultados: filtros, evidencia, cláusula verificable, endpoints y exportación JSON/Markdown.
+- Resultados: filtros, evidencia, cláusula verificable, endpoints y exportación a Word (.docx), PDF, JSON y Markdown. El informe Word/PDF
+  (portada, índice, resumen, hallazgos, indeterminados y bibliografía) se genera en el
+  equipo, funciona sin conexión y con datos de demostración; ver la
+  [decisión 14](../docs/context/decisions/14-informe-word-pdf.md).
   Duplicados y observaciones desconocidas se conservan para investigación.
 - Configuración: inicio de sesión OIDC Authorization Code + PKCE en navegador del sistema,
   roles informados por el servidor, cierre de sesión, tamaño de texto y borrado de caché.

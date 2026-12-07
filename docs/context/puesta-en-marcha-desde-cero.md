@@ -97,9 +97,11 @@ partes de la demostración no pueden mostrarse.
 | `audit-engine/evals/results/` | Resultados de las evaluaciones | Se regeneran | Volver a correr las evaluaciones |
 
 La aplicación de escritorio propone guardar sus exportaciones como
-`pps-reporte.json`. Si se guardan en la raíz del clon quedan ignoradas por git
-(regla `/pps-reporte*.json`), pero contienen datos de reportes: no moverlas a
-carpetas con seguimiento.
+`pps-informe.docx` (el informe en Word o PDF) o, para JSON y Markdown, con el
+nombre que se elija; las anteriores usaban `pps-reporte.json`. Si se guardan en
+la raíz del clon quedan ignoradas por git (reglas `/pps-reporte*.json` y
+`/pps-informe*`), pero contienen datos de reportes: no moverlas a carpetas con
+seguimiento.
 
 ## 3. Instalación desde cero en Windows
 
