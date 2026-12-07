@@ -55,6 +55,20 @@ from .widgets import COLORS, STYLE, Donut, label, button, card, row, table, fill
 # Texto del filtro del diálogo de guardado -> formato de exportación.
 EXPORT_FORMATS = (("Word", "docx"), ("PDF", "pdf"), ("Markdown", "md"), ("JSON", "json"))
 REPORT_FORMATS = {"docx", "pdf"}
+EXPORT_EXTENSIONS = {"docx", "pdf", "md", "json"}
+
+
+def export_target(path, selected):
+    """Ruta y formato finales: manda una extensión conocida escrita por la persona.
+
+    Si la extensión no es una de las cuatro conocidas (o falta), se usa el filtro
+    elegido en el diálogo y se agrega su extensión.
+    """
+    typed = Path(path).suffix.lstrip(".").lower()
+    if typed in EXPORT_EXTENSIONS:
+        return path, typed
+    fmt = next((code for name, code in EXPORT_FORMATS if name in selected), "json")
+    return path + "." + fmt, fmt
 
 
 class Worker(QThread):
@@ -1779,12 +1793,7 @@ class Window(QMainWindow):
         )
         if not path:
             return
-        fmt = next(
-            (code for name, code in EXPORT_FORMATS if name in selected),
-            "json",
-        )
-        if not Path(path).suffix:
-            path += "." + fmt
+        path, fmt = export_target(path, selected)
         if (
             QMessageBox.question(
                 self,
@@ -1799,11 +1808,19 @@ class Window(QMainWindow):
         if fmt in REPORT_FORMATS:
             # El informe se compone en el equipo con el resultado ya cargado: funciona
             # sin conexión y con datos de demostración, y no pide nada al servicio.
+            # Corre en el hilo de la interfaz (los objetos de Qt no se comparten con otro hilo):
+            # se muestra el cursor de espera y el estado para que la ventana no parezca colgada.
+            self.statusBar().showMessage("Generando informe…")
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            QApplication.processEvents()
             try:
                 export_report(result, fmt, path)
             except ReportExportError as exc:
+                self.statusBar().clearMessage()
                 self.show_error(exc)
                 return
+            finally:
+                QApplication.restoreOverrideCursor()
             self.statusBar().showMessage("Informe exportado a " + path)
             return
 

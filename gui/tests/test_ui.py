@@ -383,3 +383,49 @@ def test_export_failure_shows_message_and_leaves_no_file(window, tmp_path, monke
     window.export()
     assert errors and "No se pudo generar el informe" in str(errors[0])
     assert not (tmp_path / "informe.docx").exists()
+
+
+@pytest.mark.parametrize(
+    "path, selected, expected_path, expected_fmt",
+    [
+        ("x.docx", "PDF (*.pdf)", "x.docx", "docx"),
+        ("x.PDF", "Word (*.docx)", "x.PDF", "pdf"),
+        ("x.md", "JSON (*.json)", "x.md", "md"),
+        ("x", "PDF (*.pdf)", "x.pdf", "pdf"),
+        ("x.informe", "Word (*.docx)", "x.informe.docx", "docx"),
+        ("x.txt", "Markdown (*.md)", "x.txt.md", "md"),
+    ],
+)
+def test_export_format_follows_a_known_typed_extension(path, selected, expected_path, expected_fmt):
+    from pps_desktop.app import export_target
+
+    assert export_target(path, selected) == (expected_path, expected_fmt)
+
+
+def test_typed_docx_extension_with_pdf_filter_writes_a_word_file(window, tmp_path, monkeypatch):
+    import zipfile
+
+    _stub_export_dialogs(monkeypatch, tmp_path / "x.docx", "PDF (*.pdf)")
+    window.export()
+    assert zipfile.is_zipfile(tmp_path / "x.docx")
+
+
+def test_export_shows_a_busy_state_and_restores_it(window, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QApplication
+
+    _stub_export_dialogs(monkeypatch, tmp_path / "x.pdf", "PDF (*.pdf)")
+    seen = []
+    from pps_desktop import app as app_module
+
+    real = app_module.export_report
+
+    def spy(*args, **kwargs):
+        seen.append(
+            (QApplication.overrideCursor() is not None, window.statusBar().currentMessage())
+        )
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(app_module, "export_report", spy)
+    window.export()
+    assert seen[0][0] and "Generando informe" in seen[0][1]
+    assert QApplication.overrideCursor() is None
