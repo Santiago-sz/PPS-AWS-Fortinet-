@@ -148,3 +148,58 @@ def minimal_result(status="completed", findings=None, checks=None, **report_extr
     manifest = {"run_id": "r", "checks": checks or []}
     report = {"run_id": "r", "status": status, "findings": findings or [], **report_extra}
     return normalize(manifest, report, {"audit_id": "a"})
+
+
+LEAKS = [
+    '{"AccountId": "123456789012"}',
+    "AccessDenied on bucket pps-dev-reports-123456789012",
+    "arn:aws:s3:::pps-dev-reports-123456789012/reportes/x.json",
+    "https://pps-dev-reports.s3.amazonaws.com/r/x.json?X-Amz-Credential=AKIAXXXXXXXXXXXXXXXX"
+    "%2F20260928&X-Amz-Signature=deadbeefcafe",
+    "ver (s3://pps-bucket/reports/x.json), luego seguir",
+]
+LEAK_NEEDLES = [
+    "123456789012",
+    "s3://",
+    "X-Amz-Signature=deadbeef",
+    "X-Amz-Credential=AKIA",
+    "amazonaws.com",
+    "pps-bucket",
+]
+KEPT = [
+    "serie 123456789012 del equipo",
+    "sha256 3f2a9c4e1b7d5a60123456789012cafe0011223344556677889900aabbccddee",
+    "marca 202609281242 en el log",
+    "auditoría 3f2a1b9c-4d5e-4f60-8a7b-123456789012",
+    "audit-7",
+]
+
+
+def kept_result():
+    """Datos que parecen ids de cuenta pero no lo son: deben llegar intactos."""
+    manifest = {"run_id": "r", "checks": [{"check_id": "K-1", "title": "Datos"}]}
+    finding = {"check_id": "K-1", "status": "pass", "evidence": "\n".join(KEPT)}
+    return normalize(manifest, {"run_id": "r", "status": "completed", "findings": [finding]})
+
+
+def leaky_result():
+    """Una auditoría cuya evidencia, motivo, nota y CLI traen cada forma de fuga conocida."""
+    manifest = {"run_id": "r", "checks": [{"check_id": "L-1", "title": "Fugas"}]}
+    report = {
+        "run_id": "r",
+        "status": "completed",
+        "notes": [LEAKS[1]],
+        "findings": [
+            {
+                "check_id": "L-1",
+                "status": "fail",
+                "evidence": "\n".join(LEAKS),
+                "remediation": {
+                    "summary": LEAKS[0],
+                    "steps": [LEAKS[2]],
+                    "fortigate_cli": LEAKS[4],
+                },
+            }
+        ],
+    }
+    return normalize(manifest, report, {"audit_id": "a"})

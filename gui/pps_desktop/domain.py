@@ -83,6 +83,12 @@ def newest_first(items, field):
     return [entry[2] for entry in known + unknown]
 
 
+def _bucket_suffix(match):
+    """Oculta la cuenta al final de un nombre tipo bucket, no de un UUID ni de un hash."""
+    prefix = match.group(1)
+    return prefix + "[OCULTO]" if re.search(r"[g-z]", prefix) else match.group(0)
+
+
 def redact(value):
     """Defense in depth; the remote service must also sanitize evidence."""
     if isinstance(value, dict):
@@ -90,6 +96,10 @@ def redact(value):
             key: "[OCULTO]"
             if re.search(
                 r"password|passwd|secret|token|api.?key|authorization|private.?key", key, re.I
+            )
+            or (
+                re.fullmatch(r"(?i)account[_ -]?id", str(key))
+                and re.fullmatch(r"\s*\d{12}\s*", str(item))
             )
             else redact(item)
             for key, item in value.items()
@@ -105,15 +115,28 @@ def redact(value):
             value,
         )
         value = re.sub(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b", "[OCULTO]", value)
-        # Un URI de S3 completo lleva el bucket; no debe llegar a ningún informe.
-        value = re.sub(r"(?i)\bs3a?://\S+", "[OCULTO]", value)
-        # Id de cuenta AWS: dentro de un ARN o tras la palabra «account»/«cuenta».
-        value = re.sub(r"(?i)(\barn:aws[\w-]*:[\w-]*:[\w-]*:)\d{12}\b", r"\1[OCULTO]", value)
+        # URL de AWS (incluidas las prefirmadas) y parámetros de firma sueltos.
         value = re.sub(
-            r"(?i)\b((?:account(?:[_ -]?id)?|cuenta(?: aws)?)\s*[:=]?\s*)\d{12}\b",
+            r"(?i)\bhttps?://[^\s\"'<>]*?amazonaws\.com(?:[^\s\"'<>]*[^\s\"'<>.,;:)\]}])?",
+            "[OCULTO]",
+            value,
+        )
+        value = re.sub(r"(?i)\b(X-Amz-[\w-]+=)[^&\s\"'<>]+", r"\1[OCULTO]", value)
+        # Un URI de S3 completo lleva el bucket; la puntuación final no forma parte.
+        value = re.sub(r"(?i)\bs3a?://[^\s\"'<>]*[^\s\"'<>.,;:)\]}]", "[OCULTO]", value)
+        # Id de cuenta AWS: en cualquier ARN, tras «account»/«cuenta» (también como clave
+        # JSON) y como sufijo de un nombre de bucket en minúsculas (`prefijo-…-<cuenta>`).
+        value = re.sub(
+            r"(?i)\barn:aws[\w-]*:[^\s\"'<>,;)]+",
+            lambda m: re.sub(r"(?<!\d)\d{12}(?!\d)", "[OCULTO]", m.group(0)),
+            value,
+        )
+        value = re.sub(
+            r"(?i)\b((?:account(?:[_ -]?id)?|cuenta(?: aws)?)[\"']?\s*[:=]?\s*[\"']?)\d{12}\b",
             r"\1[OCULTO]",
             value,
         )
+        value = re.sub(r"(?<![\w.-])((?:[a-z0-9.]+-)+)\d{12}(?!\d)", _bucket_suffix, value)
     return value
 
 

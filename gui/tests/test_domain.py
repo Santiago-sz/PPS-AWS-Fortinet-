@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from report_fixtures import KEPT, LEAKS, LEAK_NEEDLES
 from pps_desktop.domain import (
     RUN_STATUSES,
     normalize,
@@ -266,3 +267,25 @@ def test_full_s3_uri_in_reference_source_is_reduced_to_the_key():
         ],
     }
     assert normalize(manifest, report)["rows"][0]["references"][0]["source"] == "nist/x.pdf"
+
+
+@pytest.mark.parametrize("text", LEAKS)
+def test_redact_hides_every_known_account_or_bucket_form(text):
+    cleaned = redact(text)
+    assert not any(needle in cleaned for needle in LEAK_NEEDLES), cleaned
+    assert "[OCULTO]" in cleaned
+
+
+def test_redact_hides_account_id_in_dict_values():
+    assert redact({"AccountId": "123456789012"}) == {"AccountId": "[OCULTO]"}
+    assert redact({"account_id": 123456789012}) == {"account_id": "[OCULTO]"}
+
+
+@pytest.mark.parametrize("text", KEPT)
+def test_redact_keeps_serials_hashes_timestamps_and_audit_ids(text):
+    assert redact(text) == text
+
+
+def test_s3_uri_pattern_leaves_closing_punctuation_alone():
+    assert redact("ver (s3://b/k.json), luego") == "ver ([OCULTO]), luego"
+    assert redact("destino s3://b/k.json.") == "destino [OCULTO]."
