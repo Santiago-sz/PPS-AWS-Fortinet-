@@ -83,7 +83,7 @@ aplicada, y este flujo completo no se ejecutó contra AWS ni contra el equipo.
   detalle de controles/versiones y vista previa textual cuando el servicio la ofrece.
 - Análisis: fases confirmadas, errores, sondeo cada 4 segundos durante ejecuciones
   activas y espera progresiva hasta 60 segundos al perder conexión.
-- Resultados: filtros, evidencia, cláusula verificable, endpoints y exportación a Word (.docx), PDF, JSON y Markdown. El informe Word/PDF
+- Resultados: filtros, evidencia, cláusula verificable, endpoints y descarga del informe a Word (.docx), PDF, JSON y Markdown con el botón «Descargar informe» (arriba a la derecha, también en Resumen). El informe Word/PDF
   (portada, índice, resumen, hallazgos, indeterminados y bibliografía) se genera en el
   equipo, funciona sin conexión y con datos de demostración; ver la
   [decisión 14](../docs/context/decisions/14-informe-word-pdf.md).
@@ -95,13 +95,19 @@ aplicada, y este flujo completo no se ejecutó contra AWS ni contra el equipo.
   persiste caché. Preferencias sin secretos en `QSettings`; tokens únicamente en memoria.
 - Ventana adaptable: tres, dos o una columna; tablas desplazables y navegación por teclado.
   `Ctrl+O`: abrir reportes. `F5`: actualizar. Botones explícitos permiten abrir una fila sin ratón.
+- Sin falsos clics: cada botón está deshabilitado, con su motivo en el tooltip, hasta que se cumple su
+  precondición (fila elegida, análisis con resultados, conexión, rol, campos completos, sin operación en
+  curso). Las tablas vacías dicen qué hacer a continuación. Tabla completa en la
+  [decisión 15](../docs/context/decisions/15-gui-acciones-y-aspecto.md).
+- Aspecto: los colores, el espaciado y la hoja de estilos están en `pps_desktop/theme.py`; los estados
+  (Aprobado, Fallido, Indeterminado…) son etiquetas con texto, nunca solo color.
 
 ![Resumen de demostración](docs/resumen.png)
 
 ## Tres fuentes claramente diferenciadas
 
 **Demostración:** datos ficticios deterministas, sin red, sin subida, sin ejecución ni
-seguimiento remoto. Sirve para recorrer todas las pantallas y exportar una vista de ejemplo.
+seguimiento remoto. Sirve para recorrer todas las pantallas y descargar una vista de ejemplo.
 
 **Archivos locales:** en Políticas o Configuración, elegir primero `manifest.json` y luego
 `report.json` del pipeline. Se comprueba que correspondan al mismo `run_id` y política.

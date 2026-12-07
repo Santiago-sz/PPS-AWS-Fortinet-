@@ -10,7 +10,8 @@
 
 ## En una frase
 
-Con una auditoría abierta, «Exportar…» ofrece además un informe en Word (`.docx`)
+Con una auditoría abierta, el botón «Descargar informe» (antes «Exportar…»; ver la
+[decisión 15](15-gui-acciones-y-aspecto.md)) ofrece además un informe en Word (`.docx`)
 y en PDF con todo lo que la auditoría obtuvo; ambos salen de un único modelo de
 contenido y se generan en el equipo del usuario, sin red.
 

@@ -28,7 +28,7 @@ lambda/, terraform/          Copias legacy de raíz: intactas
 
 `gui/pps_desktop/report_model.py` (modelo sin Qt ni python-docx),
 `report_docx.py` (Word), `report_pdf.py` (PDF con Qt) y `report_export.py`
-(escritura atómica) generan el informe descargable desde «Exportar…». Ver la
+(escritura atómica) generan el informe descargable desde «Descargar informe». Ver la
 [decisión 14](decisions/14-informe-word-pdf.md).
 
 ## API local

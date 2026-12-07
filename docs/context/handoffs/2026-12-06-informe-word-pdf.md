@@ -63,7 +63,8 @@ se siguió AGENTS.md.
 
 1. `.venv/Scripts/python.exe gui/launch.py --demo` (datos
    ficticios, sin red).
-2. En «Resultados», botón «Exportar…», elegir «Word (*.docx)» o «PDF (*.pdf)»,
+2. En «Resultados», botón «Descargar informe» (arriba a la derecha; antes «Exportar…»,
+   ver la decisión 15), elegir «Word (.docx)» o «PDF»,
    confirmar el aviso de archivo sensible.
 3. Guardar fuera de carpetas con seguimiento de git. Con una auditoría real el
    procedimiento es el mismo, con la API local y los permisos habituales.
