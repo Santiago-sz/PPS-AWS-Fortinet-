@@ -105,6 +105,15 @@ def redact(value):
             value,
         )
         value = re.sub(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b", "[OCULTO]", value)
+        # Un URI de S3 completo lleva el bucket; no debe llegar a ningún informe.
+        value = re.sub(r"(?i)\bs3a?://\S+", "[OCULTO]", value)
+        # Id de cuenta AWS: dentro de un ARN o tras la palabra «account»/«cuenta».
+        value = re.sub(r"(?i)(\barn:aws[\w-]*:[\w-]*:[\w-]*:)\d{12}\b", r"\1[OCULTO]", value)
+        value = re.sub(
+            r"(?i)\b((?:account(?:[_ -]?id)?|cuenta(?: aws)?)\s*[:=]?\s*)\d{12}\b",
+            r"\1[OCULTO]",
+            value,
+        )
     return value
 
 
@@ -123,6 +132,28 @@ def normalize_remediation(value):
     if not (result["summary"] or result["steps"] or result["fortigate_cli"]):
         return None
     return result
+
+
+def policy_file_name(*keys):
+    """Nombre de archivo del documento auditado, a partir de la clave de su objeto."""
+    for key in keys:
+        if isinstance(key, str) and key.strip().strip("/"):
+            return redact(key.strip().rstrip("/").rsplit("/", 1)[-1])
+    return None
+
+
+def clean_references(value):
+    """Referencias `{source, score}` con la clave del objeto, nunca un URI completo."""
+    if not isinstance(value, list):
+        return []
+    cleaned = []
+    for entry in value:
+        source = entry.get("source") if isinstance(entry, dict) else None
+        if not isinstance(source, str) or not source.strip():
+            continue
+        source = re.sub(r"(?i)^s3a?://[^/]+/", "", source.strip())
+        cleaned.append({"source": redact(source), "score": entry.get("score")})
+    return cleaned
 
 
 def section(check):
@@ -214,6 +245,10 @@ def normalize(manifest, report, context=None):
                 "remediation": None
                 if finding.get("data_gaps")
                 else normalize_remediation(finding.get("remediation") or check.get("remediation")),
+                "references": clean_references(finding.get("references")),
+                "data_gaps": redact(finding["data_gaps"])
+                if isinstance(finding.get("data_gaps"), list)
+                else [],
                 "status_reason": redact(str(finding["status_reason"]))
                 if finding.get("status_reason")
                 else None,
@@ -240,6 +275,10 @@ def normalize(manifest, report, context=None):
         "status": report.get("status", "unknown"),
         "timestamp": report.get("timestamp"),
         "policy_sha256": manifest.get("policy_sha256"),
+        "policy_file": policy_file_name(report.get("policy_key"), manifest.get("policy_key")),
+        "notes": [redact(str(n)) for n in report.get("notes", []) if n]
+        if isinstance(report.get("notes"), list)
+        else [],
         "counts": {
             **{key: counts[key] for key in STATUSES},
             "expected": total,
@@ -251,9 +290,7 @@ def normalize(manifest, report, context=None):
         "rows": rows,
         # Solo se cuentan propuestas de controles fallidos o indeterminados: es lo que
         # la interfaz muestra. Un control aprobado no requiere remediación.
-        "remediation_count": sum(
-            1 for r in rows if r["remediation"] and r["status"] in ACTIONABLE
-        ),
+        "remediation_count": sum(1 for r in rows if r["remediation"] and r["status"] in ACTIONABLE),
         "groups": dict(groups),
         "anomalies": anomalies,
         "unknown_findings": unknown,

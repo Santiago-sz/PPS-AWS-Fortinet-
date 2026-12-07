@@ -216,3 +216,53 @@ def test_newest_first_puts_the_later_item_first_when_dates_tie():
         {"id": "second", "started_at": "2026-11-23T03:05:57Z"},
     ]
     assert [item["id"] for item in newest_first(items, "started_at")] == ["second", "first"]
+
+
+def test_rows_carry_references_data_gaps_notes_and_policy_file():
+    manifest = {"run_id": "r", "policy_key": "policies/norma.pdf", "checks": [{"check_id": "1"}]}
+    report = {
+        "run_id": "r",
+        "policy_key": "policies/norma.pdf",
+        "status": "completed",
+        "notes": ["nota"],
+        "findings": [
+            {
+                "check_id": "1",
+                "status": "indeterminate",
+                "references": [{"source": "nist/a.pdf", "score": 0.5}],
+                "data_gaps": [{"endpoint": "admins", "kind": "unreadable"}],
+            }
+        ],
+    }
+    result = normalize(manifest, report)
+    row = result["rows"][0]
+    assert row["references"] == [{"source": "nist/a.pdf", "score": 0.5}]
+    assert row["data_gaps"] == [{"endpoint": "admins", "kind": "unreadable"}]
+    assert result["notes"] == ["nota"]
+    assert result["policy_file"] == "norma.pdf"
+
+
+def test_rows_without_references_or_notes_have_safe_defaults():
+    result = normalize(*pair())
+    assert result["rows"][0]["references"] == []
+    assert result["rows"][0]["data_gaps"] == []
+    assert result["notes"] == []
+    assert result["policy_file"] is None
+
+
+def test_redact_hides_account_ids_and_full_s3_uris():
+    text = "rol arn:aws:iam::123456789012:role/x, cuenta 123456789012, s3://bucket/reports/a.json"
+    cleaned = redact(text)
+    assert "123456789012" not in cleaned and "s3://" not in cleaned
+    assert redact("serie 202609281242 sin cambios") == "serie 202609281242 sin cambios"
+
+
+def test_full_s3_uri_in_reference_source_is_reduced_to_the_key():
+    manifest = {"run_id": "r", "checks": [{"check_id": "1"}]}
+    report = {
+        "run_id": "r",
+        "findings": [
+            {"check_id": "1", "status": "pass", "references": [{"source": "s3://b/nist/x.pdf"}]}
+        ],
+    }
+    assert normalize(manifest, report)["rows"][0]["references"][0]["source"] == "nist/x.pdf"
