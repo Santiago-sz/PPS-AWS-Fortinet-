@@ -81,6 +81,9 @@ del índice; `endpoints_used` como cadena; formato según la extensión escrita;
 bibliografía con el mismo nombre en carpetas distintas; pasada de saltos de página
 cuadrática; mensajes distintos para fallo de composición y de guardado.
 
+Resultado tras las correcciones: GUI 139 aprobados, API local 53 aprobados, `ruff check .` y
+`ruff format --check .` limpios en `gui/`.
+
 Tiempos medidos tras la corrección, 150 controles con remediación, en el equipo de
 desarrollo: PDF 0,9 s y Word 1,0 s (antes 7,9 s el PDF). La corrección del handoff
 anterior: «cerca de un segundo con 12 controles» no estaba medido. Sigue en el hilo
