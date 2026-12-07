@@ -61,12 +61,18 @@ contenido y se generan en el equipo del usuario, sin red.
    compara los números impresos con la página donde aparece cada título.
 9. **Fallos.** El archivo se genera en un temporal junto al destino y solo lo
    reemplaza al terminar; ante un error se borra el temporal, se conserva el
-   archivo anterior y la ventana muestra «No se pudo generar el informe…».
+   archivo anterior y la ventana muestra «No se pudo generar el informe…» (falla
+   al componer) o «No se pudo guardar el archivo en el destino elegido…» (falla
+   al escribir). Los caracteres de control inválidos en XML se quitan del texto
+   en el modelo; el resto del dato no se altera (ni mayúsculas ni minúsculas).
 
 ## Límites
 
 - El DOCX no se pudo abrir en Word ni LibreOffice en el equipo de desarrollo: su
   estructura está verificada con python-docx, su aspecto no.
+- Al abrir el DOCX, Word pregunta si debe actualizar los campos: el índice está marcado
+  como pendiente de actualización (`w:dirty`) para que Word calcule los números de
+  página. Aceptar muestra el índice completo; rechazar deja los títulos sin números.
 - En Word, los números de página del índice aparecen al actualizar el campo; hasta
   entonces se ven solo los títulos.
 - Qt no ofrece «mantener con el siguiente»: cada tabla que cabe en una página se
@@ -74,9 +80,14 @@ contenido y se generan en el equipo del usuario, sin red.
   página es posible.
 - Con `QT_QPA_PLATFORM=offscreen` en Windows Qt no tiene fuentes y el PDF sale con
   recuadros: los tests definen `QT_QPA_FONTDIR=C:/Windows/Fonts`.
-- La generación corre en el hilo de la interfaz (cerca de un segundo con 12
-  controles); un informe con cientos de controles bloquearía la ventana unos
-  segundos.
+- La generación corre en el hilo de la interfaz (los objetos de Qt no se comparten
+  entre hilos) con el cursor de espera y «Generando informe…». Medido el
+  2026-12-07 en el equipo de desarrollo con 150 controles: PDF 0,9 s y Word
+  1,0 s. Antes de unificar el cálculo de saltos de página en una sola pasada, el
+  PDF tardaba 7,9 s con esos mismos 150 controles.
+- En el CI de Linux los tests de texto del PDF necesitan fuentes (`fonts-dejavu-core`
+  en el workflow); sin ellas se omiten. No se pudo ejecutar el CI de Linux: esa
+  parte no está verificada.
 - La evidencia puede contener datos del equipo auditado: el informe es sensible y
   se conserva la confirmación de guardado.
 

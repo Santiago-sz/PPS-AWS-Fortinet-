@@ -70,6 +70,26 @@ se siguió AGENTS.md.
 4. En Word, abrir el archivo y, si hace falta, actualizar el índice (clic derecho,
    «Actualizar campo») para ver los números de página.
 
+## Correcciones tras la revisión independiente (2026-12-07)
+
+Con test primero (18 fallidos antes de corregir), en commits `1f76f16`, `7422094` y
+`184ab7c`: caracteres de control que detenían el Word; fugas del id de cuenta en
+claves JSON (`"AccountId"`), nombres de bucket `prefijo-…-<cuenta>`, ARN de S3 y URL
+prefirmadas, sin tocar series, hashes, marcas de tiempo ni UUID; `.capitalize()` que
+alteraba nombres de campo; títulos con espacios repetidos que anulaban los números
+del índice; `endpoints_used` como cadena; formato según la extensión escrita;
+bibliografía con el mismo nombre en carpetas distintas; pasada de saltos de página
+cuadrática; mensajes distintos para fallo de composición y de guardado.
+
+Tiempos medidos tras la corrección, 150 controles con remediación, en el equipo de
+desarrollo: PDF 0,9 s y Word 1,0 s (antes 7,9 s el PDF). La corrección del handoff
+anterior: «cerca de un segundo con 12 controles» no estaba medido. Sigue en el hilo
+de la interfaz, con cursor de espera.
+
+Word muestra «¿actualizar los campos?» al abrir porque el índice está marcado como
+pendiente (`w:dirty`). CI de Linux: se agregaron fuentes al workflow; **no verificado**
+(no hay Linux acá).
+
 ## Pendientes y próximo paso
 
 - Abrir el DOCX de muestra en Word y revisar el aspecto y el índice.
