@@ -14,6 +14,7 @@ from pathlib import Path
 from PySide6.QtCore import QMarginsF, QRectF, QSizeF, Qt, QUrl
 from PySide6.QtGui import (
     QFont,
+    QFontDatabase,
     QGuiApplication,
     QImage,
     QPageLayout,
@@ -23,6 +24,7 @@ from PySide6.QtGui import (
     QTextCursor,
     QTextDocument,
     QTextFormat,
+    QTextFrame,
     QTextOption,
 )
 
@@ -370,45 +372,83 @@ def _page_of(layout, top, page_h):
     return int(math.floor((top + 1) / page_h)) + 1
 
 
+def _top_level_items(doc):
+    """Bloques y tablas del primer nivel, en orden: `(posición, es_tabla, objeto)`."""
+    items = []
+    for frame in doc.rootFrame().childFrames():
+        items.append((frame.firstPosition(), True, frame))
+    block = doc.begin()
+    while block.isValid():
+        cursor = QTextCursor(block)
+        if cursor.currentTable() is None:
+            items.append((block.position(), False, block))
+        block = block.next()
+    return sorted(items, key=lambda item: (item[0], not item[1]))
+
+
 def _keep_tables_together(doc, page_h):
     """Evita que una tabla que cabe en una página quede partida entre dos.
 
-    Fuerza un salto antes de la tabla (o del título inmediato que la precede).
-    Se repite desde cero tras cada cambio porque modifica todo lo que sigue.
+    Con un solo diseño del documento se simula en orden cuánto se corre todo lo que
+    sigue a cada salto que hace falta, y recién entonces se aplican los saltos (antes
+    del título que precede a la tabla, si lo hay). Reemplaza a un bucle que
+    recomponía el documento entero después de cada salto: ese costo crecía con el
+    cuadrado de la cantidad de controles. La simulación solo decide dónde cortar; los
+    números de página del índice salen siempre del diseño final real.
     """
     layout = doc.documentLayout()
-    for _ in range(400):
-        changed = False
-        for frame in doc.rootFrame().childFrames():
+    shift = 0.0  # lo que se corrió el contenido por los saltos agregados hasta acá
+    prev_bottom = 0.0
+    previous = None
+    breaks = []
+    for _position, is_table, item in _top_level_items(doc):
+        if is_table:
+            rect = layout.frameBoundingRect(item)
+            top, bottom = rect.top(), rect.bottom()
+            anchor = top
+            target = item
+            if previous is not None and previous.blockFormat().headingLevel() > 0:
+                anchor = layout.blockBoundingRect(previous).top()
+                target = previous
+            moved = anchor + shift
+            start = _page_of(layout, top + shift, page_h)
+            end = _page_of(layout, bottom + shift - 1, page_h)
+            if start != end and rect.height() < page_h * 0.92:
+                # Corre desde el título (o la tabla) hasta el inicio de la página siguiente.
+                shift += (math.floor((top + shift + 1) / page_h) + 1) * page_h - (top + shift)
+                shift += top - anchor if target is not item else 0
+                breaks.append(target)
+            del moved
+            prev_bottom = max(prev_bottom, bottom)
+            previous = None
+            continue
+        block = item
+        rect = layout.blockBoundingRect(block)
+        forced = (
+            block.blockFormat().pageBreakPolicy() & QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore
+        )
+        if forced:
+            end = prev_bottom + shift
+            shift = max(0.0, math.ceil(end / page_h) * page_h - rect.top())
+        prev_bottom = max(prev_bottom, rect.bottom())
+        previous = block
+    # Todos los saltos dentro de una sola edición: cada cambio suelto recompone el documento.
+    edit = QTextCursor(doc)
+    edit.beginEditBlock()
+    for target in breaks:
+        if isinstance(target, QTextFrame):
             cursor = QTextCursor(doc)
-            cursor.setPosition(frame.firstPosition())
+            cursor.setPosition(target.firstPosition())
             table = cursor.currentTable()
-            if table is None:
-                continue
-            rect = layout.frameBoundingRect(frame)
-            start = _page_of(layout, rect.top(), page_h)
-            end = _page_of(layout, rect.bottom() - 1, page_h)
-            if start == end or rect.height() >= page_h * 0.92:
-                continue
             fmt = table.format()
-            if fmt.pageBreakPolicy() & QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore:
-                continue
-            before = QTextCursor(doc)
-            before.setPosition(max(frame.firstPosition() - 1, 0))
-            block = before.block()
-            if block.isValid() and block.blockFormat().headingLevel() > 0:
-                bfmt = block.blockFormat()
-                if bfmt.pageBreakPolicy() & QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore:
-                    continue
-                bfmt.setPageBreakPolicy(QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore)
-                before.setBlockFormat(bfmt)
-            else:
-                fmt.setPageBreakPolicy(QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore)
-                table.setFormat(fmt)
-            changed = True
-            break
-        if not changed:
-            return
+            fmt.setPageBreakPolicy(QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore)
+            table.setFormat(fmt)
+        else:
+            cursor = QTextCursor(target)
+            fmt = target.blockFormat()
+            fmt.setPageBreakPolicy(QTextFormat.PageBreakFlag.PageBreak_AlwaysBefore)
+            cursor.setBlockFormat(fmt)
+    edit.endEditBlock()
 
 
 def _heading_pages(doc, page_h):
@@ -482,6 +522,8 @@ def write_pdf(model, path):
     """Escribe el informe en `path`. Lanza ante cualquier error."""
     if QGuiApplication.instance() is None:
         raise RuntimeError("Qt no está inicializado")
+    if not QFontDatabase.families():
+        raise RuntimeError("Qt no encontró ninguna fuente instalada")
     writer = QPdfWriter(str(Path(path)))
     writer.setResolution(DPI)
     writer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))

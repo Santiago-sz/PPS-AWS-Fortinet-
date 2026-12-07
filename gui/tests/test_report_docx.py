@@ -83,3 +83,18 @@ def test_no_account_id_or_s3_uri_leaks(tmp_path):
     with zipfile.ZipFile(path) as archive:
         blob = b"".join(archive.read(n) for n in archive.namelist() if n.endswith(".xml")).decode()
     assert ACCOUNT_ID not in blob and "s3://" not in blob and FULL_S3_URI not in blob
+
+
+def test_redaction_in_every_field(tmp_path):
+    import zipfile
+
+    from report_fixtures import KEPT, LEAK_NEEDLES, kept_result, leaky_result
+
+    def blob_of(result):
+        with zipfile.ZipFile(produce(tmp_path, result)) as archive:
+            names = [n for n in archive.namelist() if n.endswith(".xml")]
+            return b"".join(archive.read(n) for n in names).decode()
+
+    assert not [n for n in LEAK_NEEDLES if n in blob_of(leaky_result())]
+    kept = blob_of(kept_result())
+    assert all(item in kept for item in KEPT)

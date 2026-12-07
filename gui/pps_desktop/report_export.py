@@ -21,29 +21,43 @@ class ReportExportError(Exception):
 
 
 def export_report(result, fmt, path, generated_at=None, version=None):
+    """Genera el informe en `path`. Distingue el fallo al componerlo del fallo al guardarlo."""
     if fmt not in FORMATS:
         raise ReportExportError(f"Formato de informe no soportado: {fmt}")
     target = Path(path)
     temp = None
     try:
-        model = build_report_model(result, generated_at=generated_at, version=version)
-        handle, name = tempfile.mkstemp(
-            prefix=".informe-", suffix="." + fmt, dir=str(target.parent)
-        )
-        os.close(handle)
-        temp = Path(name)
-        (write_docx if fmt == "docx" else write_pdf)(model, temp)
-        if not temp.is_file() or temp.stat().st_size == 0:
-            raise ReportExportError("el generador no produjo contenido")
-        os.replace(temp, target)
-        temp = None
-    except ReportExportError as exc:
-        raise ReportExportError(f"No se pudo generar el informe: {exc}") from exc
-    except Exception as exc:
-        raise ReportExportError(
-            f"No se pudo generar el informe ({type(exc).__name__}). "
-            "No se escribió ningún archivo nuevo; verificá el destino y volvé a intentarlo."
-        ) from exc
+        try:
+            handle, name = tempfile.mkstemp(
+                prefix=".informe-", suffix="." + fmt, dir=str(target.parent)
+            )
+            os.close(handle)
+            temp = Path(name)
+        except OSError as exc:
+            raise ReportExportError(_destination_message(exc)) from exc
+        try:
+            model = build_report_model(result, generated_at=generated_at, version=version)
+            (write_docx if fmt == "docx" else write_pdf)(model, temp)
+            if not temp.is_file() or temp.stat().st_size == 0:
+                raise RuntimeError("el generador no produjo contenido")
+        except Exception as exc:
+            raise ReportExportError(
+                f"No se pudo generar el informe ({type(exc).__name__}). "
+                "No se escribió ningún archivo; los datos de la auditoría no se modificaron."
+            ) from exc
+        try:
+            os.replace(temp, target)
+            temp = None
+        except OSError as exc:
+            raise ReportExportError(_destination_message(exc)) from exc
     finally:
         if temp is not None:
             temp.unlink(missing_ok=True)
+
+
+def _destination_message(exc):
+    return (
+        "No se pudo guardar el archivo en el destino elegido "
+        f"({type(exc).__name__}). Verificá que la carpeta exista, que tengas permiso de "
+        "escritura y que el archivo no esté abierto en otro programa."
+    )

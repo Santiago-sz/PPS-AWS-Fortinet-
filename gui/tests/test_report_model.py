@@ -150,3 +150,91 @@ def test_toc_entries_follow_the_document_order():
     assert (2, "Acceso e identidad") in entries
     empty = toc_entries(build(minimal_result()))
     assert (2, "Documentos normativos") not in empty and empty[-1] == (2, "Documento auditado")
+
+
+def _result_with(finding, check=None, report=None):
+    from pps_desktop.domain import normalize
+
+    check = {"check_id": "X-1", "title": "T", "category": "Cat", **(check or {})}
+    finding = {"check_id": "X-1", "status": "fail", **finding}
+    manifest = {"run_id": "r", "checks": [check]}
+    return normalize(manifest, {"run_id": "r", "status": "completed", "findings": [finding]})
+
+
+XML_ILLEGAL = "\x00\x01\x08\x0b\x0c\x0e\x1f"
+
+
+def test_control_characters_are_stripped_from_every_text_field():
+    dirty = "salida \x1b[0m fin \x00"
+    result = _result_with(
+        {
+            "evidence": dirty,
+            "remediation": {"summary": dirty, "steps": [dirty], "fortigate_cli": dirty},
+            "clause_ref": {"heading_path": [dirty], "page": 1, "quote": dirty},
+            "traceable": True,
+            "endpoints_used": [dirty],
+        },
+        check={"title": dirty, "intent": dirty, "category": dirty},
+    )
+    result["notes"] = [dirty]
+    result["failure_reason"] = dirty
+    text = repr(build(result)).replace("\\n", "\n")
+    assert not [c for c in text if c in XML_ILLEGAL + "\x1b"]
+    assert "salida [0m fin" in text
+    block = build(result).groups[0].findings[0]
+    assert "\x00" not in block.remediation.cli and "\x00" not in block.remediation.steps[0]
+    assert block.remediation.summary.startswith("salida")
+
+
+def test_audit_data_keeps_its_case():
+    result = _result_with(
+        {
+            "status": "indeterminate",
+            "data_gaps": [
+                {
+                    "endpoint": "/api/v2/cmdb/System/admin",
+                    "kind": "missing_field",
+                    "field": "adminTimeout",
+                }
+            ],
+        }
+    )
+    gap = build(result).indeterminate[0].gaps[0]
+    assert "adminTimeout" in gap and "/api/v2/cmdb/System/admin" in gap
+    assert gap[0].isupper()
+
+
+def test_group_and_title_whitespace_is_normalised_once_in_the_model():
+    result = _result_with(
+        {}, check={"category": "Acceso  e identidad ", "title": " Dos   espacios "}
+    )
+    model = build(result)
+    assert model.groups[0].name == "Acceso e identidad"
+    assert model.groups[0].findings[0].title == "Dos espacios"
+    from pps_desktop.report_model import toc_entries
+
+    assert (2, "Acceso e identidad") in toc_entries(model)
+
+
+def test_string_endpoint_is_one_endpoint():
+    block = build(_result_with({"endpoints_used": "admins"})).groups[0].findings[0]
+    assert block.endpoints == ["admins"]
+
+
+def test_bibliography_disambiguates_same_file_name_in_different_folders():
+    from pps_desktop.domain import normalize
+
+    manifest = {"run_id": "r", "checks": [{"check_id": "1"}, {"check_id": "2"}]}
+    refs = lambda key: [{"source": key, "score": 0.5}]  # noqa: E731
+    report = {
+        "run_id": "r",
+        "findings": [
+            {"check_id": "1", "status": "pass", "references": refs("nist/A.pdf")},
+            {"check_id": "2", "status": "pass", "references": refs("otros/A.pdf")},
+        ],
+    }
+    bib = build(normalize(manifest, report)).bibliography
+    files = sorted(r.file for r in bib.normative)
+    assert files == ["nist/A.pdf", "otros/A.pdf"]
+    only = build(_result_with({"references": refs("nist/B.pdf")})).bibliography
+    assert [r.file for r in only.normative] == ["B.pdf"]

@@ -8,6 +8,8 @@ se muestra como «No disponible» y nunca se inventa.
 """
 
 from dataclasses import dataclass, field
+import json
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -150,15 +152,39 @@ def reference_kind(source):
     return "technical" if key.startswith(TECHNICAL_PREFIXES) else "normative"
 
 
-def _text(value, default=NOT_AVAILABLE):
-    """Texto redactado; vacío o ausente se informa como no disponible."""
-    if value is None or (isinstance(value, str) and not value.strip()):
-        return default
-    if isinstance(value, (dict, list)):
-        import json
+# Caracteres que XML 1.0 no admite (python-docx los rechaza y Qt los dibuja como recuadros).
+XML_ILLEGAL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
+
+def _clean(value):
+    """Quita los caracteres de control inválidos; el resto del dato queda intacto."""
+    return XML_ILLEGAL.sub("", value) if isinstance(value, str) else value
+
+
+def _text(value, default=NOT_AVAILABLE):
+    """Texto limpio y redactado; vacío o ausente se informa como no disponible."""
+    if isinstance(value, (dict, list)):
         value = json.dumps(value, ensure_ascii=False, indent=2)
-    return redact(str(value))
+    if value is not None:
+        value = _clean(str(value))
+    if value is None or not value.strip():
+        return default
+    return redact(value)
+
+
+def _line(value, default=NOT_AVAILABLE):
+    """Como `_text`, para un texto de una línea: los espacios repetidos se reducen a uno.
+
+    Qt reduce los espacios de los títulos al componer; normalizar acá mantiene el
+    índice igual al título que realmente se imprime.
+    """
+    shown = _text(value, None)
+    return default if shown is None else re.sub(r"\s+", " ", shown).strip() or default
+
+
+def _upper_first(text):
+    """Mayúscula inicial sin tocar el resto: los datos de la auditoría no se alteran."""
+    return text[:1].upper() + text[1:]
 
 
 def _percent(value):
@@ -179,13 +205,20 @@ def _date(value):
     return format_moment(datetime.fromisoformat(str(value).replace("Z", "+00:00")))
 
 
+def _as_list(value):
+    """Lista de valores: una cadena suelta es un solo elemento, no una lista de letras."""
+    if value is None:
+        return []
+    return [value] if isinstance(value, (str, bytes)) or not isinstance(value, list) else value
+
+
 def _clause(row):
     clause = row.get("clause_ref")
     if not isinstance(clause, dict):
         return None
     heading = clause.get("heading_path")
     path = " / ".join(map(str, heading)) if isinstance(heading, list) else heading
-    return Clause(_text(path), _text(clause.get("page")), _text(clause.get("quote")))
+    return Clause(_line(path), _line(clause.get("page")), _text(clause.get("quote")))
 
 
 def _remediation(row):
@@ -193,7 +226,9 @@ def _remediation(row):
     if not proposal or row["status"] not in ACTIONABLE:
         return None
     return Remediation(
-        proposal.get("summary"), list(proposal.get("steps") or []), proposal.get("fortigate_cli")
+        _text(proposal.get("summary"), None),
+        [_text(step, "") for step in proposal.get("steps") or []],
+        _text(proposal.get("fortigate_cli"), None),
     )
 
 
@@ -201,9 +236,11 @@ def _gap_text(gap):
     if not isinstance(gap, dict):
         return _text(gap)
     template = GAP_LABELS.get(gap.get("kind"), "dato no disponible en `{endpoint}`")
-    return template.format(
-        endpoint=_text(gap.get("endpoint"), "?"), field=_text(gap.get("field"), "?")
-    ).capitalize()
+    return _upper_first(
+        template.format(
+            endpoint=_line(gap.get("endpoint"), "?"), field=_line(gap.get("field"), "?")
+        )
+    )
 
 
 def _summary(result):
@@ -246,9 +283,18 @@ def _bibliography(result, rows):
             if row["check_id"] not in controls:
                 controls.append(row["check_id"])
 
+    names = {}
+    for kind in cited.values():
+        for key in kind:
+            names.setdefault(key.rsplit("/", 1)[-1], set()).add(key)
+
     def entries(kind):
+        # Con dos claves distintas y el mismo nombre de archivo se muestra la clave completa.
         return [
-            Reference(_text(key.rsplit("/", 1)[-1]), controls)
+            Reference(
+                _line(key if len(names[key.rsplit("/", 1)[-1]]) > 1 else key.rsplit("/", 1)[-1]),
+                controls,
+            )
             for key, controls in cited[kind].items()
         ]
 
@@ -264,21 +310,21 @@ def build_report_model(result, generated_at=None, version=None, logo_path=LOGO_P
     groups = {}
     for row in rows:
         block = FindingBlock(
-            check_id=row["check_id"],
-            title=_text(row.get("title")),
+            check_id=_line(row["check_id"]),
+            title=_line(row.get("title")),
             status=row["status"],
             status_label=STATUSES.get(row["status"], str(row["status"])),
             intent=_text(row.get("intent")),
             evidence=_text(row.get("evidence")),
             clause=_clause(row),
-            endpoints=[_text(e) for e in row.get("endpoints_used") or []],
+            endpoints=[_line(e) for e in _as_list(row.get("endpoints_used"))],
             remediation=_remediation(row),
         )
-        groups.setdefault(_text(row.get("section"), "Sin sección"), []).append(block)
+        groups.setdefault(_line(row.get("section"), "Sin sección"), []).append(block)
     indeterminate = [
         IndeterminateItem(
-            check_id=row["check_id"],
-            title=_text(row.get("title")),
+            check_id=_line(row["check_id"]),
+            title=_line(row.get("title")),
             reason=_text(row.get("status_reason"), "El motivo no fue informado."),
             reported_status_label=STATUSES.get(row.get("reported_status"), NOT_AVAILABLE)
             if row.get("reported_status")
