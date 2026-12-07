@@ -25,6 +25,7 @@ SECTION_SUMMARY = "Resumen ejecutivo"
 SECTION_FINDINGS = "Hallazgos"
 SECTION_INDETERMINATE = "Controles indeterminados"
 SECTION_BIBLIOGRAPHY = "Bibliografía"
+STATUS_TEXT_COLORS = {"not_evaluated": "#5B6B7F"}  # el gris de la barra es ilegible como texto
 SECTIONS = [SECTION_SUMMARY, SECTION_FINDINGS, SECTION_INDETERMINATE, SECTION_BIBLIOGRAPHY]
 NORMATIVE_TITLE = "Documentos normativos"
 TECHNICAL_TITLE = "Referencias técnicas (no normativas)"
@@ -164,9 +165,18 @@ def _percent(value):
     return NOT_AVAILABLE if value is None else f"{value:.0f} %"
 
 
+def format_moment(moment):
+    """«dd/mm/aaaa hh:mm (UTC±hh:mm)» en la hora local del equipo."""
+    local = moment.astimezone()
+    offset = local.strftime("%z")
+    return local.strftime("%d/%m/%Y %H:%M") + f" (UTC{offset[:3]}:{offset[3:]})"
+
+
 def _date(value):
     shown = local_time(value)
-    return shown if value and shown[:1].isdigit() else NOT_AVAILABLE
+    if not (value and shown[:1].isdigit()):
+        return NOT_AVAILABLE
+    return format_moment(datetime.fromisoformat(str(value).replace("Z", "+00:00")))
 
 
 def _clause(row):
@@ -283,7 +293,7 @@ def build_report_model(result, generated_at=None, version=None, logo_path=LOGO_P
         Field("Política auditada", _text(result.get("policy_name"))),
         Field("Dispositivo", _text(device.get("name") if isinstance(device, dict) else None)),
         Field("Fecha de la auditoría", _date(result.get("timestamp"))),
-        Field("Informe generado", generated_at.astimezone().strftime("%d/%m/%Y %H:%M %Z")),
+        Field("Informe generado", format_moment(generated_at)),
         Field("Versión de PostureGuard", version or __version__),
         Field("ID de auditoría", _text(result.get("audit_id") or result.get("run_id"))),
         Field(
@@ -302,3 +312,21 @@ def build_report_model(result, generated_at=None, version=None, logo_path=LOGO_P
         disclaimer=REMEDIATION_DISCLAIMER,
         version=version or __version__,
     )
+
+
+SUBSECTION_AUDITED = "Documento auditado"
+SUBSECTION_NOTES = "Notas del reporte"
+
+
+def toc_entries(model):
+    """Entradas del índice como `(nivel, título)`, en el orden del documento.
+
+    Es la única fuente del índice: Word recompone el suyo a partir de los
+    estilos de título y el PDF lo imprime desde esta lista.
+    """
+    entries = [(1, SECTION_SUMMARY), (2, SUBSECTION_NOTES), (1, SECTION_FINDINGS)]
+    entries += [(2, group.name) for group in model.groups]
+    entries += [(1, SECTION_INDETERMINATE), (1, SECTION_BIBLIOGRAPHY), (2, SUBSECTION_AUDITED)]
+    if not model.bibliography.empty:
+        entries += [(2, NORMATIVE_TITLE), (2, TECHNICAL_TITLE)]
+    return entries

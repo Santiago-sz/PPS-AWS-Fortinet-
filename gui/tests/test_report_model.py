@@ -137,3 +137,16 @@ def test_reference_kind_rule_matches_the_audit_engine_contract():
     assert report_model.TECHNICAL_PREFIXES == module.TECHNICAL_PREFIXES
     for source in ("propio/a.md", "/Fortinet/x.pdf", "nist/y.pdf", "", None, "otro/propio/z"):
         assert report_model.reference_kind(source) == module.classify(source)
+
+
+def test_toc_entries_follow_the_document_order():
+    from pps_desktop.report_model import toc_entries
+
+    entries = toc_entries(build(rich_result()))
+    assert entries[0] == (1, "Resumen ejecutivo") and entries[-1] == (
+        2,
+        "Referencias técnicas (no normativas)",
+    )
+    assert (2, "Acceso e identidad") in entries
+    empty = toc_entries(build(minimal_result()))
+    assert (2, "Documentos normativos") not in empty and empty[-1] == (2, "Documento auditado")
