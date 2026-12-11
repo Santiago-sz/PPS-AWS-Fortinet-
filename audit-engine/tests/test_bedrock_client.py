@@ -489,3 +489,103 @@ class TestConverseWithGuardrail:
         client = mocker.MagicMock()
         client.converse.return_value = bedrock_converse_response("ok", stop_reason="end_turn")
         assert converse("S", "U", max_tokens=1, model_id="m", client=client).text == "ok"
+
+
+class TestGuardrailIdentifierShape:
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "arn:aws:bedrock:us-east-1:123456789012:guardrail/abc123",
+            "guardrail/abc123",
+            "abc:123",
+        ],
+    )
+    def test_arn_or_path_like_id_fails_closed(self, monkeypatch, value):
+        """El trace usa el id simple como clave: un ARN perderia la telemetria."""
+        monkeypatch.setenv("BEDROCK_GUARDRAIL_ID", value)
+        monkeypatch.setenv("BEDROCK_GUARDRAIL_VERSION", "1")
+        with pytest.raises(bedrock_client.GuardrailConfigurationError):
+            bedrock_client.resolve_guardrail()
+
+
+MALFORMED_TRACES = {
+    "trace_is_list": [1],
+    "guardrail_is_list": {"guardrail": [1]},
+    "input_assessment_is_list": {"guardrail": {"inputAssessment": [1]}},
+    "assessment_is_list": {"guardrail": {"inputAssessment": {GUARDRAIL_ID: [1]}}},
+    "content_policy_is_list": {
+        "guardrail": {"inputAssessment": {GUARDRAIL_ID: {"contentPolicy": [1]}}}
+    },
+    "filters_not_list": {
+        "guardrail": {"inputAssessment": {GUARDRAIL_ID: {"contentPolicy": {"filters": "x"}}}}
+    },
+    "filter_items_not_dicts": {
+        "guardrail": {"inputAssessment": {GUARDRAIL_ID: {"contentPolicy": {"filters": [1, None]}}}}
+    },
+    "metrics_is_list": {
+        "guardrail": {"inputAssessment": {GUARDRAIL_ID: {"invocationMetrics": [1]}}}
+    },
+    "usage_is_list": {
+        "guardrail": {"inputAssessment": {GUARDRAIL_ID: {"invocationMetrics": {"usage": [1, 2]}}}}
+    },
+    "coverage_is_string": {
+        "guardrail": {
+            "inputAssessment": {GUARDRAIL_ID: {"invocationMetrics": {"guardrailCoverage": "mucho"}}}
+        }
+    },
+}
+
+
+class TestMalformedGuardrailTrace:
+    @pytest.mark.parametrize("trace", list(MALFORMED_TRACES.values()), ids=list(MALFORMED_TRACES))
+    def test_intervention_with_a_malformed_trace_still_raises_the_dedicated_error(
+        self, mocker, monkeypatch, capsys, trace
+    ):
+        _enable_guardrail(monkeypatch)
+        response = _intervened_response()
+        response["trace"] = trace
+        client = mocker.MagicMock()
+        client.converse.return_value = response
+
+        with pytest.raises(bedrock_client.GuardrailInterventionError) as exc:
+            converse("S", SEGMENTS, max_tokens=10, model_id="m", client=client, stage="map")
+
+        assert exc.value.filters == []
+        events = [
+            json.loads(ln)
+            for ln in capsys.readouterr().out.splitlines()
+            if ln.strip() and "guardrail_intervention" in ln and "_aws" not in ln
+        ]
+        assert len(events) == 1
+        assert events[0]["filters"] == []
+
+    @pytest.mark.parametrize("trace", list(MALFORMED_TRACES.values()), ids=list(MALFORMED_TRACES))
+    def test_normal_response_with_a_malformed_trace_returns_the_result(
+        self, mocker, monkeypatch, capsys, trace
+    ):
+        _enable_guardrail(monkeypatch)
+        response = bedrock_converse_response("ok")
+        response["trace"] = trace
+        client = mocker.MagicMock()
+        client.converse.return_value = response
+
+        result = converse("S", SEGMENTS, max_tokens=10, model_id="m", client=client)
+
+        assert result.text == "ok"
+        assert "guardrail_" not in capsys.readouterr().out
+
+    def test_non_dict_response_maps_to_a_bedrock_call_error(self, mocker, monkeypatch):
+        _enable_guardrail(monkeypatch)
+        client = mocker.MagicMock()
+        client.converse.return_value = ["no", "es", "un", "dict"]
+
+        with pytest.raises(BedrockCallError):
+            converse("S", SEGMENTS, max_tokens=10, model_id="m", client=client)
+
+    def test_attribute_error_in_the_response_shape_is_translated(self, mocker):
+        """Una respuesta con `output` en una forma inesperada no debe escapar
+        como AttributeError (los handlers solo capturan BedrockCallError)."""
+        client = mocker.MagicMock()
+        client.converse.return_value = {"output": {"message": {"content": [None, 3]}}}
+        with pytest.raises(BedrockCallError):
+            converse("S", "U", max_tokens=1, model_id="m", client=client)

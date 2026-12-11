@@ -132,6 +132,12 @@ def resolve_guardrail() -> GuardrailConfig | None:
     version = os.environ.get(GUARDRAIL_VERSION_ENV, "").strip()
     if not guardrail_id and not version:
         return None
+    if ":" in guardrail_id or "/" in guardrail_id:
+        # El trace usa el id simple como clave: con un ARN se perderia toda la
+        # telemetria sin ningun error.
+        raise GuardrailConfigurationError(
+            f"{GUARDRAIL_ID_ENV} must be the bare guardrail id, not an ARN"
+        )
     if not guardrail_id or not version:
         raise GuardrailConfigurationError(
             f"{GUARDRAIL_ID_ENV} and {GUARDRAIL_VERSION_ENV} must both be set or both be empty"
@@ -239,17 +245,25 @@ def _count(value) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
-def _summarize_assessment(response: dict, guardrail_id: str) -> dict:
+def _mapping(value) -> dict:
+    """`value` si es un dict; si no, un dict vacio. El trace lo produce un
+    servicio externo: una forma inesperada nunca debe levantar una excepcion."""
+    return value if isinstance(value, dict) else {}
+
+
+def _summarize_assessment(response, guardrail_id: str) -> dict:
     """Resumen sin texto del `inputAssessment` del trace del guardrail.
 
     Solo copia tipo, confianza, accion y deteccion de los filtros de contenido,
     las unidades de uso y la cobertura en caracteres. El trace puede traer
-    texto coincidente en otras politicas: nada de eso se lee.
+    texto coincidente en otras politicas: nada de eso se lee. Es defensivo en
+    cada nivel: un trace con otra forma produce un resumen vacio, nunca una
+    excepcion (podria enmascarar una intervencion real).
     """
-    trace = response.get("trace") or {}
-    assessments = ((trace.get("guardrail") or {}).get("inputAssessment")) or {}
-    assessment = assessments.get(guardrail_id) or {}
-    raw_filters = (assessment.get("contentPolicy") or {}).get("filters") or []
+    trace = _mapping(_mapping(response).get("trace"))
+    assessments = _mapping(_mapping(trace.get("guardrail")).get("inputAssessment"))
+    assessment = _mapping(assessments.get(guardrail_id))
+    raw_filters = _mapping(assessment.get("contentPolicy")).get("filters")
     filters = [
         {
             "type": _clip(f.get("type")),
@@ -257,13 +271,13 @@ def _summarize_assessment(response: dict, guardrail_id: str) -> dict:
             "action": _clip(f.get("action")),
             "detected": bool(f.get("detected")),
         }
-        for f in raw_filters
+        for f in (raw_filters if isinstance(raw_filters, list) else [])
         if isinstance(f, dict)
     ]
-    metrics = assessment.get("invocationMetrics") or {}
-    raw_usage = metrics.get("usage") or {}
+    metrics = _mapping(assessment.get("invocationMetrics"))
+    raw_usage = _mapping(metrics.get("usage"))
     usage = {_clip(k): v for k, v in raw_usage.items() if _count(v) is not None}
-    coverage = (metrics.get("guardrailCoverage") or {}).get("textCharacters") or {}
+    coverage = _mapping(_mapping(metrics.get("guardrailCoverage")).get("textCharacters"))
     return {
         "filters": filters,
         "usage": usage,
@@ -294,8 +308,12 @@ def _check_guardrail(
 ) -> None:
     """Interpreta el resultado del guardrail: levanta ante una intervencion y
     registra las detecciones sin bloqueo (filtro en modo detectar)."""
+    intervened = (
+        isinstance(response, dict)
+        and response.get("stopReason") == GUARDRAIL_INTERVENED_STOP_REASON
+    )
     summary = _summarize_assessment(response, guardrail.guardrail_id)
-    if response.get("stopReason") == GUARDRAIL_INTERVENED_STOP_REASON:
+    if intervened:
         _log_guardrail_event("guardrail_intervention", summary, guardrail, stage, attempt)
         observability.emit_metric("GuardrailInterventions", 1, dimensions={"Stage": stage})
         types = ", ".join(sorted({f["type"] for f in summary["filters"]})) or "unknown"
@@ -384,7 +402,7 @@ def converse(
     except BedrockCallError as e:
         _log_failed_call(stage, attempt, resolved_model_id, started, str(e))
         raise
-    except (KeyError, IndexError, TypeError, ValueError) as e:
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError) as e:
         logger.error("Respuesta de Bedrock con forma inesperada en fase %s: %r", stage, e)
         _log_failed_call(stage, attempt, resolved_model_id, started, f"unexpected shape: {e!r}")
         raise BedrockCallError(f"unexpected response shape: {e!r}") from e
