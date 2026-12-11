@@ -610,7 +610,10 @@ class TestKnowledgeBaseEnabled:
         prompts = []
 
         def fake_converse(system_prompt, user_prompt, *, max_tokens, stage, attempt=None):
-            prompts.append((stage, system_prompt, user_prompt))
+            # El prompt de usuario llega como segmentos (decision 16): se
+            # concatenan para comprobar el texto que recibiria el modelo.
+            rendered = "".join(segment.text for segment in user_prompt)
+            prompts.append((stage, system_prompt, rendered))
             text = json.dumps(map_response) if stage == "map" else VALID_SCRIPT
             return SimpleNamespace(text=text)
 
@@ -738,3 +741,32 @@ class TestFieldCatalogBlock:
         assert result["status"] == "awaiting_approval"
         assert put_manifest.call_args.args[2]["field_catalog"] == FIELD_CATALOG_BLOCK
         assert _generator_events(capsys)[0]["unknown_field_references"] == 1
+
+
+class TestGuardrailInterventionPath:
+    def test_intervention_ends_the_run_with_a_distinguishable_reason(
+        self, generator_env, mocker, capsys
+    ):
+        mock_lambda = _mock_lambda_only(mocker)
+        _mock_happy_collaborators(mocker)
+        mocker.patch(
+            "handler_generator.llm_client.generate_audit_script",
+            side_effect=llm_client.GuardrailBlockedError(
+                "guardrail intervened in stage map (filters: PROMPT_ATTACK)"
+            ),
+        )
+        put_report = mocker.patch("handler_generator.s3_io.put_report")
+        put_script = mocker.patch("handler_generator.s3_io.put_script")
+
+        result = handler_generator.lambda_handler(_s3_event(), _lambda_context())
+
+        assert result["status"] == "could_not_audit"
+        assert result["failure_reason"].startswith("GuardrailBlockedError:")
+        assert "PROMPT_ATTACK" in result["failure_reason"]
+        assert put_report.call_count == 2
+        put_script.assert_not_called()
+        mock_lambda.invoke.assert_not_called()
+
+        events = _generator_events(capsys)
+        assert events[0]["status"] == "could_not_audit"
+        assert events[0]["failure_reason"].startswith("GuardrailBlockedError:")

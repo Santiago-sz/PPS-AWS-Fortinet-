@@ -62,6 +62,16 @@ Cada intento rechazado por el validador se registra en el evento
 `generation_attempt_rejected` (regla, tipo de fallo, linea, columna y mensaje,
 truncados); nunca el cuerpo del script.
 
+Guardrail de Bedrock (opcional, decision 16): los prompts de usuario se arman
+como segmentos (`bedrock_client.PromptSegment`) y se marca como NO confiable el
+texto que viene de documentos externos: los fragmentos de la normativa en map,
+y en reduce la lista de controles derivada de ella y la documentacion de
+referencia. Las instrucciones, el catalogo de endpoints y las pistas de
+correccion son texto propio. Con el guardrail deshabilitado los segmentos se
+concatenan en el mismo texto de siempre (los hashes de los prompts no cambian).
+Una intervencion levanta `GuardrailBlockedError` y termina la corrida: no
+cuenta como intento de generacion, no se reintenta y no se entrega nada.
+
 Nota de compatibilidad: la excepcion de transporte conserva el nombre
 `ClaudeCallError` (los handlers la capturan por ese nombre); envuelve a
 `bedrock_client.BedrockCallError`.
@@ -69,6 +79,7 @@ Nota de compatibilidad: la excepcion de transporte conserva el nombre
 
 import json
 import logging
+from collections.abc import Sequence
 
 import bedrock_client
 import field_catalog
@@ -112,6 +123,15 @@ class ClaudeCallError(Exception):
     sigue), este modulo falla explicitamente -- el caller (generator
     orchestration) decide como reportarlo, nunca se sigue con un resultado
     parcial/silencioso. Envuelve `bedrock_client.BedrockCallError`.
+    """
+
+
+class GuardrailBlockedError(ClaudeCallError):
+    """El guardrail de Bedrock bloqueo el texto enviado al modelo.
+
+    Es un fallo explicito y distinguible (el handler lo informa por el nombre
+    de la clase). No es un rechazo del validador: nunca se reintenta ni se
+    entrega texto parcial.
     """
 
 
@@ -272,7 +292,7 @@ def current_model_id() -> str:
 
 def _call_model(
     system_prompt: str,
-    user_prompt: str,
+    user_prompt: "str | Sequence[bedrock_client.PromptSegment]",
     max_tokens: int,
     *,
     stage: str,
@@ -296,6 +316,8 @@ def _call_model(
             stage=stage,
             attempt=attempt,
         )
+    except bedrock_client.GuardrailInterventionError as e:
+        raise GuardrailBlockedError(str(e)) from e
     except bedrock_client.BedrockCallError as e:
         raise ClaudeCallError(str(e)) from e
     if fail_on_truncation and getattr(result, "stop_reason", None) == "max_tokens":
@@ -335,19 +357,37 @@ def group_chunks_for_map(
     return groups
 
 
-def _build_map_user_prompt(group: list[dict], endpoint_catalog: list[str]) -> str:
+def _build_map_prompt_segments(
+    group: list[dict], endpoint_catalog: list[str]
+) -> list[bedrock_client.PromptSegment]:
+    """Prompt de usuario de map en segmentos. El catalogo y los encabezados
+    fijos son texto propio; cada fragmento (su delimitador, con los headings
+    del documento, y su texto) es contenido no confiable."""
     catalog_str = ", ".join(endpoint_catalog)
-    parts = [f"CATALOGO DE ENDPOINTS DISPONIBLES: {catalog_str}", "", "FRAGMENTOS:"]
+    head = "\n".join([f"CATALOGO DE ENDPOINTS DISPONIBLES: {catalog_str}", "", "FRAGMENTOS:"])
+    segments = [bedrock_client.PromptSegment(head)]
 
     for chunk_obj in group:
         heading = " > ".join(chunk_obj["heading_path"]) or "(sin heading)"
         page = chunk_obj.get("page")
-        parts.append(
+        delimiter = (
             f"\n--- chunk_id={chunk_obj['chunk_id']} | heading_path={heading} | page={page} ---"
         )
-        parts.append(chunk_obj["text"])
+        segments.append(
+            bedrock_client.PromptSegment(
+                "\n" + delimiter + "\n" + chunk_obj["text"], untrusted=True
+            )
+        )
 
-    return "\n".join(parts)
+    return segments
+
+
+def _render(segments: Sequence[bedrock_client.PromptSegment]) -> str:
+    return "".join(segment.text for segment in segments)
+
+
+def _build_map_user_prompt(group: list[dict], endpoint_catalog: list[str]) -> str:
+    return _render(_build_map_prompt_segments(group, endpoint_catalog))
 
 
 def _assign_check_ids(raw_checks: list[dict]) -> list[dict]:
@@ -395,7 +435,7 @@ def _normalize_check(check: dict) -> dict:
 
 
 def _map_chunk_group(group: list[dict], endpoint_catalog: list[str]) -> list[dict]:
-    user_prompt = _build_map_user_prompt(group, endpoint_catalog)
+    user_prompt = _build_map_prompt_segments(group, endpoint_catalog)
     raw_text = _call_model(
         MAP_SYSTEM_PROMPT, user_prompt, MAP_MAX_TOKENS, stage="map", fail_on_truncation=True
     )
@@ -512,15 +552,20 @@ def _field_feedback_lines(feedback: dict) -> list[str]:
     return lines
 
 
-def _build_reduce_user_prompt(
+def _build_reduce_prompt_segments(
     checks: list[dict],
     endpoint_catalog: list[str],
     retry_feedback: dict | None,
     reference_section: str | None = None,
-) -> str:
-    """Prompt de usuario de reduce. `reference_section` (documentacion de
-    referencia ya delimitada) se agrega despues de los controles y antes del
-    feedback de reintento; sin ella el prompt no cambia."""
+) -> list[bedrock_client.PromptSegment]:
+    """Prompt de usuario de reduce en segmentos. `reference_section`
+    (documentacion de referencia ya delimitada) se agrega despues de los
+    controles y antes del feedback de reintento; sin ella el texto no cambia.
+
+    No confiable: la lista de controles (derivada de la normativa) y la
+    documentacion de referencia. Propios: catalogo, encabezados y feedback de
+    reintento (mensajes del validador y script anterior).
+    """
     catalog_str = ", ".join(endpoint_catalog)
     checks_view = [
         {
@@ -533,20 +578,28 @@ def _build_reduce_user_prompt(
         for c in checks
     ]
 
-    parts = [
-        f"CATALOGO DE ENDPOINTS DISPONIBLES: {catalog_str}",
-        "",
-        "CONTROLES A AUDITAR (JSON):",
-        json.dumps(checks_view, indent=2, ensure_ascii=False),
+    head = "\n".join(
+        [
+            f"CATALOGO DE ENDPOINTS DISPONIBLES: {catalog_str}",
+            "",
+            "CONTROLES A AUDITAR (JSON):",
+        ]
+    )
+    segments = [
+        bedrock_client.PromptSegment(head + "\n"),
+        bedrock_client.PromptSegment(
+            json.dumps(checks_view, indent=2, ensure_ascii=False), untrusted=True
+        ),
     ]
 
     if reference_section:
-        parts.extend(["", reference_section])
+        segments.append(bedrock_client.PromptSegment("\n\n" + reference_section, untrusted=True))
 
+    tail: list[str] = []
     if retry_feedback is not None and retry_feedback.get("kind") == FIELD_FEEDBACK_KIND:
-        parts.extend(_field_feedback_lines(retry_feedback))
+        tail.extend(_field_feedback_lines(retry_feedback))
     elif retry_feedback is not None:
-        parts.extend(
+        tail.extend(
             [
                 "",
                 f"EL SCRIPT ANTERIOR (intento {retry_feedback['attempt']}) FUE RECHAZADO.",
@@ -558,16 +611,29 @@ def _build_reduce_user_prompt(
             ]
         )
         if retry_feedback["snippet"]:
-            parts.append(f"snippet:\n{retry_feedback['snippet']}")
-        parts.extend(
+            tail.append(f"snippet:\n{retry_feedback['snippet']}")
+        tail.extend(
             [
                 "",
                 "SCRIPT ANTERIOR (corregi SOLO el problema senalado, no reescribas todo):",
                 retry_feedback.get("previous_script") or "",
             ]
         )
+    if tail:
+        segments.append(bedrock_client.PromptSegment("\n" + "\n".join(tail)))
 
-    return "\n".join(parts)
+    return segments
+
+
+def _build_reduce_user_prompt(
+    checks: list[dict],
+    endpoint_catalog: list[str],
+    retry_feedback: dict | None,
+    reference_section: str | None = None,
+) -> str:
+    return _render(
+        _build_reduce_prompt_segments(checks, endpoint_catalog, retry_feedback, reference_section)
+    )
 
 
 def _strip_code_fences(text: str) -> str:
@@ -598,10 +664,10 @@ def reduce_checks_to_script(
     """
     if references is None:
         system_prompt = REDUCE_SYSTEM_PROMPT + FIELD_CATALOG_SYSTEM_NOTE
-        user_prompt = _build_reduce_user_prompt(checks, endpoint_catalog, retry_feedback)
+        user_prompt = _build_reduce_prompt_segments(checks, endpoint_catalog, retry_feedback)
     else:
         system_prompt = REDUCE_SYSTEM_PROMPT + FIELD_CATALOG_SYSTEM_NOTE + REFERENCE_SYSTEM_NOTE
-        user_prompt = _build_reduce_user_prompt(
+        user_prompt = _build_reduce_prompt_segments(
             checks, endpoint_catalog, retry_feedback, references.prompt_section
         )
     raw_text = _call_model(
@@ -738,6 +804,10 @@ def generate_script_with_retries(
                 attempt=attempt,
                 references=references,
             )
+        except GuardrailBlockedError:
+            # Un bloqueo nunca se degrada a "entregar el mejor script": la
+            # corrida termina en fallo explicito.
+            raise
         except ClaudeCallError:
             if best is None:
                 raise

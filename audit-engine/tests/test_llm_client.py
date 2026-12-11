@@ -1072,3 +1072,230 @@ class TestRejectedAttemptLogging:
         _generate(mocker, [VALID_SCRIPT])
 
         assert _events(capsys, "generation_attempt_rejected") == []
+
+
+# ---------------------------------------------------------------------------
+# Guardrail opcional: marcado de texto no confiable y manejo de intervenciones
+# ---------------------------------------------------------------------------
+
+GUARD_ID = "gr1abcd2efgh"
+
+
+def _enable_guardrail(monkeypatch):
+    monkeypatch.setenv("BEDROCK_GUARDRAIL_ID", GUARD_ID)
+    monkeypatch.setenv("BEDROCK_GUARDRAIL_VERSION", "1")
+
+
+def _blocked_response() -> dict:
+    return {
+        "output": {"message": {"role": "assistant", "content": [{"text": "MENSAJE-BLOQUEADO"}]}},
+        "stopReason": "guardrail_intervened",
+        "usage": {"inputTokens": 5, "outputTokens": 0},
+        "trace": {
+            "guardrail": {
+                "inputAssessment": {
+                    GUARD_ID: {
+                        "contentPolicy": {
+                            "filters": [
+                                {
+                                    "type": "PROMPT_ATTACK",
+                                    "confidence": "HIGH",
+                                    "action": "BLOCKED",
+                                    "detected": True,
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+    }
+
+
+def _blocks(request: dict) -> list[tuple[bool, str]]:
+    """(no_confiable, texto) de cada bloque del mensaje de usuario."""
+    out = []
+    for block in request["messages"][0]["content"]:
+        if "guardContent" in block:
+            out.append((True, block["guardContent"]["text"]["text"]))
+        else:
+            out.append((False, block["text"]))
+    return out
+
+
+class TestPromptSegmentsKeepTheTextIdentical:
+    def test_map_segments_concatenate_to_the_same_prompt(self):
+        group = [
+            _make_chunk("chunk-0001", "Texto uno."),
+            _make_chunk("chunk-0002", "Texto dos.", heading_path=["A", "B"], page=None),
+        ]
+        segments = llm_client._build_map_prompt_segments(group, ENDPOINT_CATALOG)
+        expected = (
+            "CATALOGO DE ENDPOINTS DISPONIBLES: admins, dns, system_global\n"
+            "\n"
+            "FRAGMENTOS:\n"
+            "\n--- chunk_id=chunk-0001 | heading_path=Articulo 1 | page=1 ---\n"
+            "Texto uno.\n"
+            "\n--- chunk_id=chunk-0002 | heading_path=A > B | page=None ---\n"
+            "Texto dos."
+        )
+        assert "".join(s.text for s in segments) == expected
+        assert llm_client._build_map_user_prompt(group, ENDPOINT_CATALOG) == expected
+
+    def test_map_marks_only_the_document_chunks_as_untrusted(self):
+        group = [_make_chunk("chunk-0001", "Texto uno.")]
+        segments = llm_client._build_map_prompt_segments(group, ENDPOINT_CATALOG)
+        trusted = "".join(s.text for s in segments if not s.untrusted)
+        untrusted = "".join(s.text for s in segments if s.untrusted)
+        assert "CATALOGO DE ENDPOINTS" in trusted and "FRAGMENTOS:" in trusted
+        assert "Texto uno." in untrusted
+        assert "Texto uno." not in trusted
+        assert "CATALOGO" not in untrusted
+
+    def test_reduce_segments_concatenate_to_the_same_prompt_in_every_variant(self):
+        for feedback in (None, dict(GOLDEN_RETRY_FEEDBACK)):
+            for section in (None, REFERENCE_SECTION):
+                segments = llm_client._build_reduce_prompt_segments(
+                    GOLDEN_CHECKS, ENDPOINT_CATALOG, feedback, section
+                )
+                assert "".join(s.text for s in segments) == llm_client._build_reduce_user_prompt(
+                    GOLDEN_CHECKS, ENDPOINT_CATALOG, feedback, section
+                )
+
+    def test_reduce_marks_controls_and_references_but_not_feedback_or_catalog(self):
+        segments = llm_client._build_reduce_prompt_segments(
+            GOLDEN_CHECKS, ENDPOINT_CATALOG, dict(GOLDEN_RETRY_FEEDBACK), REFERENCE_SECTION
+        )
+        trusted = "".join(s.text for s in segments if not s.untrusted)
+        untrusted = "".join(s.text for s in segments if s.untrusted)
+
+        assert "Admin lockout" in untrusted
+        assert "texto-de-referencia-recuperado" in untrusted
+        assert "Admin lockout" not in trusted
+        assert "texto-de-referencia-recuperado" not in trusted
+        assert "CATALOGO DE ENDPOINTS DISPONIBLES" in trusted
+        assert "CONTROLES A AUDITAR (JSON):" in trusted
+        assert "FUE RECHAZADO" in trusted
+        assert "SCRIPT ANTERIOR" in trusted
+        assert "FUE RECHAZADO" not in untrusted
+
+
+class TestGuardrailRequests:
+    def test_disabled_requests_carry_a_single_plain_text_block(self, mocker):
+        _, captured = _mock_bedrock(
+            mocker,
+            [
+                bedrock_json_response(ONE_CHECK_MAP_RESPONSE),
+                bedrock_converse_response(VALID_SCRIPT),
+            ],
+        )
+        generate_audit_script([_make_chunk("chunk-0001", "texto")], ENDPOINT_CATALOG)
+
+        for request in captured:
+            assert "guardrailConfig" not in request
+            assert len(request["messages"][0]["content"]) == 1
+            assert list(request["messages"][0]["content"][0]) == ["text"]
+
+    def test_enabled_map_request_guards_the_chunk_text(self, mocker, monkeypatch):
+        _enable_guardrail(monkeypatch)
+        _, captured = _mock_bedrock(mocker, [bedrock_json_response({"checks": []})])
+        generate_audit_script([_make_chunk("chunk-0001", "TEXTO-NORMATIVA")], ENDPOINT_CATALOG)
+
+        request = captured[0]
+        assert request["guardrailConfig"]["guardrailIdentifier"] == GUARD_ID
+        blocks = _blocks(request)
+        assert any(guarded and "TEXTO-NORMATIVA" in text for guarded, text in blocks)
+        assert not any(not guarded and "TEXTO-NORMATIVA" in text for guarded, text in blocks)
+        assert "".join(t for _, t in blocks) == llm_client._build_map_user_prompt(
+            [_make_chunk("chunk-0001", "TEXTO-NORMATIVA")], ENDPOINT_CATALOG
+        )
+
+    def test_enabled_reduce_request_guards_controls_and_references(self, mocker, monkeypatch):
+        _enable_guardrail(monkeypatch)
+        _, captured = _mock_bedrock(
+            mocker,
+            [
+                bedrock_json_response(ONE_CHECK_MAP_RESPONSE),
+                bedrock_converse_response(VALID_SCRIPT),
+            ],
+        )
+        result = generate_audit_script(
+            [_make_chunk("chunk-0001", "texto")],
+            ENDPOINT_CATALOG,
+            reference_provider=lambda checks: _References(),
+        )
+
+        assert result["status"] == "ok"
+        blocks = _blocks(captured[1])
+        guarded = "".join(t for g, t in blocks if g)
+        plain = "".join(t for g, t in blocks if not g)
+        assert "texto-de-referencia-recuperado" in guarded
+        assert "chk-0001" in guarded
+        assert "CATALOGO DE ENDPOINTS DISPONIBLES" in plain
+        assert "".join(t for _, t in blocks) == llm_client._build_reduce_user_prompt(
+            result["checks"], ENDPOINT_CATALOG, None, REFERENCE_SECTION
+        )
+
+
+class TestGuardrailIntervention:
+    def test_blocked_error_is_a_claude_call_error_subclass(self):
+        assert issubclass(llm_client.GuardrailBlockedError, ClaudeCallError)
+
+    def test_map_intervention_raises_blocked_error_without_further_calls(self, mocker, monkeypatch):
+        _enable_guardrail(monkeypatch)
+        client, _ = _mock_bedrock(mocker, [_blocked_response()])
+
+        with pytest.raises(llm_client.GuardrailBlockedError) as exc:
+            generate_audit_script([_make_chunk("chunk-0001", "texto")], ENDPOINT_CATALOG)
+
+        assert client.converse.call_count == 1
+        assert "MENSAJE-BLOQUEADO" not in str(exc.value)
+        assert "PROMPT_ATTACK" in str(exc.value)
+
+    def test_reduce_intervention_is_not_a_generation_attempt_nor_retried(
+        self, mocker, monkeypatch, capsys
+    ):
+        _enable_guardrail(monkeypatch)
+        client, _ = _mock_bedrock(
+            mocker,
+            [
+                bedrock_json_response(ONE_CHECK_MAP_RESPONSE),
+                _blocked_response(),
+                bedrock_converse_response(VALID_SCRIPT),
+            ],
+        )
+
+        with pytest.raises(llm_client.GuardrailBlockedError):
+            generate_audit_script([_make_chunk("chunk-0001", "texto")], ENDPOINT_CATALOG)
+
+        assert client.converse.call_count == 2  # map + un unico reduce
+        out = capsys.readouterr().out
+        assert not _all_events(out, "generation_result")
+        assert not _all_events(out, "generation_attempt_rejected")
+        assert len(_all_events(out, "guardrail_intervention")) == 1
+
+    def test_intervention_after_a_valid_script_does_not_deliver_it(self, mocker, monkeypatch):
+        """Una correccion de campos bloqueada no se degrada a 'entregar el
+        mejor script': la corrida termina en fallo explicito."""
+        _enable_guardrail(monkeypatch)
+        _mock_bedrock(
+            mocker,
+            [
+                bedrock_json_response(ONE_CHECK_MAP_RESPONSE),
+                bedrock_converse_response(SCRIPT_ONE_UNKNOWN_FIELD),
+                _blocked_response(),
+            ],
+        )
+
+        with pytest.raises(llm_client.GuardrailBlockedError):
+            generate_audit_script([_make_chunk("chunk-0001", "texto")], ENDPOINT_CATALOG)
+
+    def test_partial_guardrail_configuration_fails_the_run(self, mocker, monkeypatch):
+        monkeypatch.setenv("BEDROCK_GUARDRAIL_ID", GUARD_ID)
+        client, _ = _mock_bedrock(mocker, [bedrock_json_response({"checks": []})])
+
+        with pytest.raises(ClaudeCallError) as exc:
+            generate_audit_script([_make_chunk("chunk-0001", "texto")], ENDPOINT_CATALOG)
+
+        assert not isinstance(exc.value, llm_client.GuardrailBlockedError)
+        client.converse.assert_not_called()
