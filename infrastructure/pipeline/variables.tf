@@ -295,6 +295,21 @@ variable "knowledge_base_id" {
   # impide que un "*" o un ARN completo amplíen ese permiso.
 }
 
+# -----------------------------------------------------------------------------
+# Guardrail de Bedrock (opcional, decisión 16): filtro de ataques de prompt
+# sobre el texto no confiable que el generador envía al modelo. Se define en
+# guardrail.tf.
+# -----------------------------------------------------------------------------
+
+variable "enable_bedrock_guardrail" {
+  description = "Crea un Guardrail de Amazon Bedrock con el filtro PROMPT_ATTACK y lo conecta a policy_generator (env BEDROCK_GUARDRAIL_ID / BEDROCK_GUARDRAIL_VERSION). false (default) = sin guardrail, sin permiso bedrock:ApplyGuardrail y requests idénticas a las actuales"
+  type        = bool
+  default     = false
+  # Con false el generador recibe ambas variables vacías y no cambia nada.
+  # Probar primero con documentos reales: el filtro puede producir falsos
+  # positivos sobre normativas que dicen "deshabilitar" o "ignorar".
+}
+
 variable "knowledge_base_max_results" {
   description = "Cantidad máxima de fragmentos que policy_generator pide por consulta a la Knowledge Base (env KNOWLEDGE_BASE_MAX_RESULTS)"
   type        = number

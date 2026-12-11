@@ -88,6 +88,16 @@ output "bedrock_model_id" {
   description = "Perfil de inferencia de Bedrock inyectado como BEDROCK_MODEL_ID en assessor y policy_generator"
 }
 
+output "bedrock_guardrail_id" {
+  value       = try(aws_bedrock_guardrail.prompt_attack[0].guardrail_id, null)
+  description = "Id del Guardrail de Bedrock inyectado como BEDROCK_GUARDRAIL_ID en policy_generator (null si var.enable_bedrock_guardrail=false)"
+}
+
+output "bedrock_guardrail_version" {
+  value       = try(aws_bedrock_guardrail_version.prompt_attack[0].version, null)
+  description = "Versión numerada del Guardrail inyectada como BEDROCK_GUARDRAIL_VERSION (null si var.enable_bedrock_guardrail=false)"
+}
+
 output "model_invocation_log_group" {
   value       = try(aws_cloudwatch_log_group.bedrock_invocations[0].name, null)
   description = "Log group con prompt+respuesta de cada invocación al modelo (null si var.enable_bedrock_invocation_logging=false)"

@@ -317,6 +317,50 @@ resource "aws_iam_role_policy" "generator_knowledge_base" {
 }
 
 
+# -----------------------------------------------------------------------------
+# GUARDRAIL  - permiso opcional de evaluación para policy_generator
+# Política inline SEPARADA y condicional: existe solo si
+# var.enable_bedrock_guardrail es true. Converse con guardrailConfig exige
+# bedrock:ApplyGuardrail sobre el guardrail; el recurso es el ARN exacto del
+# guardrail (guardrail.tf), sin comodines, más el ARN del perfil de guardrail
+# us.guardrail.v1:0 en cada región destino: el guardrail usa nivel Standard con
+# inferencia cross-region y sin esos recursos la llamada falla con acceso
+# denegado. El executor y el assessor legacy no reciben este permiso.
+# -----------------------------------------------------------------------------
+
+resource "aws_iam_role_policy" "generator_guardrail" {
+  count = var.enable_bedrock_guardrail ? 1 : 0
+
+  name = "${local.prefix}-generator-guardrail-policy"
+  role = aws_iam_role.generator.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "ApplyBedrockGuardrail"
+        Effect = "Allow"
+        Action = "bedrock:ApplyGuardrail"
+        Resource = concat(
+          [aws_bedrock_guardrail.prompt_attack[0].guardrail_arn],
+          [
+            for destination in local.guardrail_profile_destination_regions :
+            "arn:aws:bedrock:${destination}:${data.aws_caller_identity.current.account_id}:guardrail-profile/us.guardrail.v1:0"
+          ]
+        )
+      }
+    ]
+  })
+
+  lifecycle {
+    precondition {
+      condition     = contains(["us-east-1", "us-east-2", "us-west-2"], var.aws_region)
+      error_message = "El perfil us.guardrail.v1:0 y su lista de regiones destino están comprobados solo para us-east-1, us-east-2 y us-west-2; revisar guardrail.tf antes de usar otra región."
+    }
+  }
+}
+
+
 # =============================================================================
 # ROL  - AUDIT_EXECUTOR
 # =============================================================================

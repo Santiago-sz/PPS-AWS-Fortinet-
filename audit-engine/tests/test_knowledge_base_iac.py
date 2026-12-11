@@ -179,7 +179,7 @@ class TestGeneratorRetrievePermission:
             "bedrock:InvokeModelWithResponseStream",
         ]
 
-    def test_existing_resource_addresses_are_unchanged_and_only_one_is_added(self):
+    def test_existing_resource_addresses_are_unchanged_and_only_optional_ones_are_added(self):
         iam = _read(PIPELINE / "iam.tf")
 
         addresses = re.findall(r'(?m)^resource\s+"([a-z_]+)"\s+"([a-z_]+)"', iam)
@@ -189,6 +189,7 @@ class TestGeneratorRetrievePermission:
             ("aws_iam_role", "generator"),
             ("aws_iam_role_policy", "generator_permissions"),
             ("aws_iam_role_policy", "generator_knowledge_base"),
+            ("aws_iam_role_policy", "generator_guardrail"),
             ("aws_iam_role", "executor"),
             ("aws_iam_role_policy", "executor_permissions"),
             ("aws_iam_role_policy_attachment", "executor_vpc_access"),

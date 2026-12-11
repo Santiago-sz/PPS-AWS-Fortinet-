@@ -282,6 +282,8 @@ resource "aws_lambda_function" "policy_generator" {
       KNOWLEDGE_BASE_ID              = var.knowledge_base_id
       KNOWLEDGE_BASE_MAX_RESULTS     = var.knowledge_base_max_results
       KNOWLEDGE_BASE_FORTIOS_VERSION = var.knowledge_base_fortios_version
+      BEDROCK_GUARDRAIL_ID           = local.bedrock_guardrail_id
+      BEDROCK_GUARDRAIL_VERSION      = local.bedrock_guardrail_version
     }
     # S3_BUCKET es el bucket de reports/artifacts (prefijos artifacts/* y
     # reports/*), mismo nombre de variable que ya usa handler.py, para que
@@ -296,6 +298,9 @@ resource "aws_lambda_function" "policy_generator" {
     # queda deshabilitada y el rol no recibe bedrock:Retrieve (iam.tf).
     # KNOWLEDGE_BASE_FORTIOS_VERSION: filtro opcional por el metadato
     # fortios_version; vacío (default) = consulta sin filtro.
+    # BEDROCK_GUARDRAIL_ID / BEDROCK_GUARDRAIL_VERSION: Guardrail opcional
+    # (guardrail.tf). Ambas vacías (default) = deshabilitado; bedrock_client.py
+    # falla si solo una está definida. Solo policy_generator las recibe.
   }
 
   depends_on = [
