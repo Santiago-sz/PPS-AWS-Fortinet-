@@ -87,7 +87,7 @@ permiten revisar los resultados sin credenciales AWS.
 
 | Lambda | Env requeridas | Env opcionales | IAM (mínimo privilegio) |
 |---|---|---|---|
-| `policy_generator` (`handler_generator.lambda_handler`, 900 s, 1024 MB, layer `pps-doc-parsers`) | `S3_BUCKET`, `EXECUTOR_FUNCTION_NAME` | `BEDROCK_MODEL_ID`, `AUTO_EXECUTE`, `MAX_GENERATION_ATTEMPTS`, `POLICIES_BUCKET`, `LOG_LEVEL`, `KNOWLEDGE_BASE_ID` (vacío = recuperación deshabilitada: prompts, manifest y reporte idénticos), `KNOWLEDGE_BASE_MAX_RESULTS`, `KNOWLEDGE_BASE_FORTIOS_VERSION` (vacío = sin filtro; filtro `equals` sobre el metadato `fortios_version`) | `bedrock:InvokeModel*` (anthropic.* + inference-profile), `s3:GetObject/ListBucket` en policies, `s3:PutObject` en `reports/artifacts/*` y `reports/reports/*`, `lambda:InvokeFunction` executor, `sqs:SendMessage` su DLQ, logs; `bedrock:Retrieve` sobre el ARN exacto de la Knowledge Base solo si `knowledge_base_id` no está vacío (política aparte `generator_knowledge_base`) |
+| `policy_generator` (`handler_generator.lambda_handler`, 900 s, 1024 MB, layer `pps-doc-parsers`) | `S3_BUCKET`, `EXECUTOR_FUNCTION_NAME` | `BEDROCK_MODEL_ID`, `AUTO_EXECUTE`, `MAX_GENERATION_ATTEMPTS`, `POLICIES_BUCKET`, `LOG_LEVEL`, `KNOWLEDGE_BASE_ID` (vacío = recuperación deshabilitada: prompts, manifest y reporte idénticos), `KNOWLEDGE_BASE_MAX_RESULTS`, `KNOWLEDGE_BASE_FORTIOS_VERSION` (vacío = sin filtro; filtro `equals` sobre el metadato `fortios_version`), `BEDROCK_GUARDRAIL_ID` y `BEDROCK_GUARDRAIL_VERSION` (ambas vacías = sin guardrail y request idéntica; solo una definida o una versión no numérica = error) | `bedrock:InvokeModel*` (anthropic.* + inference-profile), `s3:GetObject/ListBucket` en policies, `s3:PutObject` en `reports/artifacts/*` y `reports/reports/*`, `lambda:InvokeFunction` executor, `sqs:SendMessage` su DLQ, logs; `bedrock:Retrieve` sobre el ARN exacto de la Knowledge Base solo si `knowledge_base_id` no está vacío (política aparte `generator_knowledge_base`); `bedrock:ApplyGuardrail` sobre el guardrail y el perfil `us.guardrail.v1:0` solo si `enable_bedrock_guardrail` (política aparte `generator_guardrail`) |
 | `audit_executor` (`handler_executor.lambda_handler`, 300 s, 512 MB, stdlib-only) | `FORTIGATE_HOST`, `FORTIGATE_SECRET_ARN`, `S3_BUCKET`, `SNS_TOPIC_ARN` | `FORTIGATE_VERIFY_SSL`, `SANDBOX_WALL_CLOCK_SECONDS`, `SANDBOX_MAX_FGT_CALLS`, `LOG_LEVEL` | `secretsmanager:GetSecretValue` (solo el secret FortiGate), `s3:GetObject` `artifacts/*`, `s3:PutObject` `reports/*`, `sns:Publish`, `sqs:SendMessage` su DLQ, logs; `AWSLambdaVPCAccessExecutionRole` solo si `executor_subnet_ids` no está vacío |
 | `assessor` legacy (`handler.lambda_handler`) | `FORTIGATE_HOST`, `FORTIGATE_SECRET_ARN`, `S3_BUCKET`, `SNS_TOPIC_ARN` | `BEDROCK_MODEL_ID`, `ENVIRONMENT`, `FORTIGATE_VERIFY_SSL`, `LOG_LEVEL` | secret FortiGate, Bedrock, `s3:PutObject` reports, `sns:Publish`, logs |
 
@@ -96,7 +96,7 @@ Observabilidad: eventos JSON por stdout (`llm_call`, `generation_result`,
 `generation_attempt_rejected` por intento que el validador rechaza,
 `field_catalog_check` por intento aceptado y `field_correction_abandoned`; con
 la Knowledge Base habilitada, `kb_retrieve` por consulta y `kb_references` con
-el resumen de la corrida) y métricas EMF en el namespace `PPS/AuditPipeline`.
+el resumen de la corrida; con el guardrail habilitado, `guardrail_intervention` por bloqueo y `guardrail_detection` por detección sin bloqueo, sin texto del prompt) y métricas EMF (incluida `GuardrailInterventions` con la dimensión `Stage`) en el namespace `PPS/AuditPipeline`.
 Ningún evento lleva el cuerpo de un script. Logging de
 invocaciones de Bedrock (`bedrock_logging.tf`) es **account-wide por región**.
 
@@ -162,13 +162,24 @@ compuerta ni trasladar al prompt la garantía de la decisión 12. Diseño y
 límites en
 [la decisión 13](docs/context/decisions/13-catalogo-de-campos-generador.md).
 
+Guardrail de Bedrock (opcional, generador): `bedrock_client.converse` acepta el
+prompt como cadena o como segmentos `PromptSegment`; con el guardrail habilitado
+el texto no confiable (fragmentos de la normativa en map; controles y
+documentación de referencia en reduce) viaja como `guardContent` y las
+instrucciones propias, no. Una intervención levanta `GuardrailBlockedError`: la
+corrida termina en `could_not_audit`, sin reintento ni script. No debilita al
+validador ni al sandbox, que siguen siendo la garantía. El recurso Terraform
+(`infrastructure/pipeline/guardrail.tf`) usa `ignore_changes = all` porque el
+provider 5.100.0 no declara el nivel Standard; se adopta con `terraform import`.
+Diseño y límites en [la decisión 16](docs/context/decisions/16-bedrock-guardrail.md).
+
 ## 5. Comandos
 
 Todo desde `audit-engine/` con el venv de la raíz (`../.venv`), detalle en
 `audit-engine/TESTING.md`:
 
 ```bash
-../.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider        # 755 passed, 1 skipped (Windows)
+../.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider        # 810 passed, 1 skipped (Windows)
 ../.venv/Scripts/python.exe -m ruff check generator/ executor/ contracts/ legacy/ tests/ evals/ scripts/
 ../.venv/Scripts/python.exe -m ruff format --check generator/ executor/ contracts/ legacy/ tests/ evals/ scripts/
 ../.venv/Scripts/python.exe scripts/build_layer.py                    # layers/pps-doc-parsers.zip
