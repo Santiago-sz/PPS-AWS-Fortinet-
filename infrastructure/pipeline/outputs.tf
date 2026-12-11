@@ -89,13 +89,13 @@ output "bedrock_model_id" {
 }
 
 output "bedrock_guardrail_id" {
-  value       = try(aws_bedrock_guardrail.prompt_attack[0].guardrail_id, null)
-  description = "Id del Guardrail de Bedrock inyectado como BEDROCK_GUARDRAIL_ID en policy_generator (null si var.enable_bedrock_guardrail=false)"
+  value       = var.bedrock_guardrail_id
+  description = "Id del Guardrail de Bedrock que usa policy_generator (BEDROCK_GUARDRAIL_ID); vacío si no hay guardrail"
 }
 
 output "bedrock_guardrail_version" {
-  value       = try(aws_bedrock_guardrail_version.prompt_attack[0].version, null)
-  description = "Versión numerada del Guardrail inyectada como BEDROCK_GUARDRAIL_VERSION (null si var.enable_bedrock_guardrail=false)"
+  value       = var.bedrock_guardrail_version
+  description = "Versión numerada del Guardrail que usa policy_generator (BEDROCK_GUARDRAIL_VERSION); vacío si no hay guardrail"
 }
 
 output "model_invocation_log_group" {

@@ -272,7 +272,7 @@ resource "aws_lambda_function" "policy_generator" {
   # silencio. El rol tiene sqs:SendMessage solo sobre esa cola (iam.tf).
 
   environment {
-    variables = {
+    variables = merge({
       BEDROCK_MODEL_ID               = var.bedrock_model_id
       AUTO_EXECUTE                   = tostring(var.auto_execute)
       POLICIES_BUCKET                = aws_s3_bucket.policies.bucket
@@ -282,9 +282,7 @@ resource "aws_lambda_function" "policy_generator" {
       KNOWLEDGE_BASE_ID              = var.knowledge_base_id
       KNOWLEDGE_BASE_MAX_RESULTS     = var.knowledge_base_max_results
       KNOWLEDGE_BASE_FORTIOS_VERSION = var.knowledge_base_fortios_version
-      BEDROCK_GUARDRAIL_ID           = local.bedrock_guardrail_id
-      BEDROCK_GUARDRAIL_VERSION      = local.bedrock_guardrail_version
-    }
+    }, local.bedrock_guardrail_environment)
     # S3_BUCKET es el bucket de reports/artifacts (prefijos artifacts/* y
     # reports/*), mismo nombre de variable que ya usa handler.py, para que
     # s3_io.py (Fase 6) trate policy_generator y audit_executor de forma
@@ -298,9 +296,17 @@ resource "aws_lambda_function" "policy_generator" {
     # queda deshabilitada y el rol no recibe bedrock:Retrieve (iam.tf).
     # KNOWLEDGE_BASE_FORTIOS_VERSION: filtro opcional por el metadato
     # fortios_version; vacío (default) = consulta sin filtro.
-    # BEDROCK_GUARDRAIL_ID / BEDROCK_GUARDRAIL_VERSION: Guardrail opcional
-    # (guardrail.tf). Ambas vacías (default) = deshabilitado; bedrock_client.py
-    # falla si solo una está definida. Solo policy_generator las recibe.
+    # BEDROCK_GUARDRAIL_ID / BEDROCK_GUARDRAIL_VERSION: Guardrail opcional,
+    # creado fuera de Terraform (decisión 16). Se agregan solo si
+    # bedrock_guardrail_id no está vacío (local.bedrock_guardrail_environment);
+    # sin él el entorno de la Lambda no cambia. Solo policy_generator las recibe.
+  }
+
+  lifecycle {
+    precondition {
+      condition     = (var.bedrock_guardrail_id == "") == (var.bedrock_guardrail_version == "")
+      error_message = "bedrock_guardrail_id y bedrock_guardrail_version se definen juntas o ninguna: bedrock_client.py falla si solo una está definida."
+    }
   }
 
   depends_on = [

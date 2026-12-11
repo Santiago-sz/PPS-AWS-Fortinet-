@@ -296,18 +296,40 @@ variable "knowledge_base_id" {
 }
 
 # -----------------------------------------------------------------------------
-# Guardrail de Bedrock (opcional, decisión 16): filtro de ataques de prompt
-# sobre el texto no confiable que el generador envía al modelo. Se define en
-# guardrail.tf.
+# El Guardrail de Bedrock (decisión 16) NO se crea con Terraform: se creó con la
+# CLI a partir de guardrail-definition.json y este módulo solo lo referencia, igual
+# que la Knowledge Base. El provider aws 5.100.0 fijado aquí no puede declarar el
+# nivel Standard, el perfil cross-region ni la acción de entrada.
 # -----------------------------------------------------------------------------
 
-variable "enable_bedrock_guardrail" {
-  description = "Crea un Guardrail de Amazon Bedrock con el filtro PROMPT_ATTACK y lo conecta a policy_generator (env BEDROCK_GUARDRAIL_ID / BEDROCK_GUARDRAIL_VERSION). false (default) = sin guardrail, sin permiso bedrock:ApplyGuardrail y requests idénticas a las actuales"
-  type        = bool
-  default     = false
-  # Con false el generador recibe ambas variables vacías y no cambia nada.
-  # Probar primero con documentos reales: el filtro puede producir falsos
-  # positivos sobre normativas que dicen "deshabilitar" o "ignorar".
+variable "bedrock_guardrail_id" {
+  description = "Id del Guardrail de Amazon Bedrock que aplica policy_generator al texto no confiable (env BEDROCK_GUARDRAIL_ID). Vacío (default) = sin guardrail, sin permiso bedrock:ApplyGuardrail y sin cambios en la Lambda"
+  type        = string
+  default     = ""
+  # Es el id que devuelve `aws bedrock create-guardrail` (no el ARN). Con el
+  # valor vacío el entorno de la Lambda no cambia y no se agrega ningún permiso
+  # (ver lambda.tf e iam.tf). Debe definirse junto con bedrock_guardrail_version.
+
+  validation {
+    condition     = can(regex("^[a-z0-9]{0,64}$", var.bedrock_guardrail_id))
+    error_message = "bedrock_guardrail_id debe estar vacío o ser el id simple del guardrail (minúsculas y dígitos), no un ARN ni una ruta."
+  }
+  # El id se interpola en el ARN del permiso: la validación impide que un "*",
+  # un ":" o un "/" amplíen ese permiso.
+}
+
+variable "bedrock_guardrail_version" {
+  description = "Versión NUMERADA del guardrail que fija policy_generator (env BEDROCK_GUARDRAIL_VERSION). Vacío (default) = sin guardrail. Nunca DRAFT: es editable y no reproducible"
+  type        = string
+  default     = ""
+  # Se publica con `aws bedrock create-guardrail-version`. Para cambiar el
+  # guardrail se edita DRAFT, se publica una versión nueva y se actualiza esta
+  # variable; editar DRAFT solo no cambia nada porque la Lambda fija el número.
+
+  validation {
+    condition     = can(regex("^([1-9][0-9]*)?$", var.bedrock_guardrail_version))
+    error_message = "bedrock_guardrail_version debe estar vacío o ser un entero positivo (versión numerada); DRAFT no se admite."
+  }
 }
 
 variable "knowledge_base_max_results" {

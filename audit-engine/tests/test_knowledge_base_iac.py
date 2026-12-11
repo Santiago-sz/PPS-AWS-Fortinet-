@@ -47,7 +47,7 @@ def _block(text: str, kind: str, *labels: str) -> str:
 
 def _environment_variables(lambda_tf: str, function: str) -> str:
     block = _block(lambda_tf, "resource", "aws_lambda_function", function)
-    match = re.search(r"variables\s*=\s*\{(.*?)\n\s*\}", block, re.DOTALL)
+    match = re.search(r"variables\s*=\s*(?:merge\(\s*)?\{(.*?)\n\s*\}", block, re.DOTALL)
     assert match, f"aws_lambda_function.{function} no declara environment.variables"
     return match.group(1)
 

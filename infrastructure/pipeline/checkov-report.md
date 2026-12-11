@@ -1,12 +1,13 @@
 # Reporte Checkov — Análisis estático de Terraform
 
 Corrida del 2026-12-11 (Checkov 3.2.379, rama `feature/bedrock-guardrail`, base
-`integration/lab-demo`): pipeline **119 passed / 29 failed / 0 skipped**
-(cambio de `guardrail.tf`, `generator_guardrail` e `iam.tf`; la corrida
-previa sobre esa base, sin el cambio, no se repitió y la última registrada
-abajo es 118 / 29 / 0). Los 29 fallidos son los mismos ya documentados, ninguno
-sobre los recursos nuevos (`aws_bedrock_guardrail*`, `generator_guardrail`);
-el aprobado adicional es de la política condicional nueva. Solo lectura.
+`integration/lab-demo`): pipeline **120 passed / 29 failed / 0 skipped** tras
+referenciar un Guardrail de Bedrock creado fuera de Terraform (decisión 16). El
+cambio solo agrega la política condicional `aws_iam_role_policy.generator_guardrail`
+(`bedrock:ApplyGuardrail` sobre el guardrail exacto y el perfil de guardrail);
+sus comprobaciones pasan y los 29 fallidos son los mismos ya documentados, sin
+hallazgos nuevos. La corrida previa sobre esa base sin el cambio no se repitió
+(la última registrada abajo es 118 / 29 / 0). Solo lectura.
 
 Corrida del 2026-11-17 (Checkov 3.2.379, base de Knowledge Base):
 pipeline **118 passed / 29 failed / 0 skipped** (antes del cambio, misma
