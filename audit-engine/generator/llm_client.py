@@ -66,9 +66,13 @@ Guardrail de Bedrock (opcional, decision 16): los prompts de usuario se arman
 como segmentos (`bedrock_client.PromptSegment`) y se marca como NO confiable el
 texto que viene de documentos externos: los fragmentos de la normativa en map,
 y en reduce la lista de controles derivada de ella y la documentacion de
-referencia. Las instrucciones, el catalogo de endpoints y las pistas de
-correccion son texto propio. Con el guardrail deshabilitado los segmentos se
-concatenan en el mismo texto de siempre (los hashes de los prompts no cambian).
+referencia. En los reintentos tambien se marca todo lo que el feedback copia de
+la salida del modelo (script anterior, fragmento y mensaje del validador,
+nombres de campo): deriva del documento y, con un `guardContent` presente, el
+guardrail no evalua nada fuera de esos bloques. Las instrucciones, el catalogo
+de endpoints y los encabezados son texto propio. Con el guardrail deshabilitado
+los segmentos se concatenan en el mismo texto de siempre (los hashes de los
+prompts no cambian).
 Una intervencion levanta `GuardrailBlockedError` y termina la corrida: no
 cuenta como intento de generacion, no se reintenta y no se entrega nada.
 
@@ -522,34 +526,66 @@ def build_field_feedback(attempt: int, previous_script: str, references: list[di
     }
 
 
-def _field_feedback_lines(feedback: dict) -> list[str]:
-    lines = [
-        "",
-        f"EL SCRIPT ANTERIOR (intento {feedback['attempt']}) ES VALIDO, pero lee campos que NO "
-        "figuran en el CATALOGO DE CAMPOS del endpoint del que vienen los datos:",
+def _field_feedback_segments(feedback: dict) -> list[bedrock_client.PromptSegment]:
+    """Pista de correccion de campos, como segmentos. Los encabezados y las
+    instrucciones son propios; los nombres de campo y el script anterior se
+    copian de la salida del modelo y por eso son no confiables. El texto
+    concatenado empieza con el salto de linea que separa esta seccion de la
+    anterior."""
+    own = bedrock_client.PromptSegment
+    segments = [
+        own(
+            f"\n\nEL SCRIPT ANTERIOR (intento {feedback['attempt']}) ES VALIDO, pero lee campos "
+            "que NO figuran en el CATALOGO DE CAMPOS del endpoint del que vienen los datos:"
+        )
     ]
     for reference in feedback["references"]:
         endpoints = ", ".join(reference["endpoints"])
-        lines.append(
-            f'  - "{reference["field"]}" (linea {reference["line"]}; datos de: {endpoints})'
-        )
+        segments.append(own('\n  - "'))
+        segments.append(own(str(reference["field"]), untrusted=True))
+        segments.append(own(f'" (linea {reference["line"]}; datos de: {endpoints})'))
     omitted = feedback["total"] - len(feedback["references"])
     if omitted > 0:
-        lines.append(f"  (y {omitted} mas)")
-    lines.extend(
-        [
-            "",
-            "Para cada uno: reemplazalo por un campo listado que exprese el mismo dato, en ese",
-            "endpoint o en otro del catalogo. Si ningun campo listado lo expresa, no leas ese",
-            'campo y registra ese control con report.finding(check_id, "indeterminate",',
-            "evidencia), indicando que dato falta y en que endpoint se busco. No inventes otro",
-            "nombre. No cambies nada mas: siguen valiendo TODAS las reglas del sandbox.",
-            "",
-            "SCRIPT ANTERIOR (corregi SOLO esas lecturas y devolve el script completo):",
-            feedback.get("previous_script") or "",
-        ]
+        segments.append(own(f"\n  (y {omitted} mas)"))
+    segments.append(
+        own(
+            "\n\n"
+            "Para cada uno: reemplazalo por un campo listado que exprese el mismo dato, en ese\n"
+            "endpoint o en otro del catalogo. Si ningun campo listado lo expresa, no leas ese\n"
+            'campo y registra ese control con report.finding(check_id, "indeterminate",\n'
+            "evidencia), indicando que dato falta y en que endpoint se busco. No inventes otro\n"
+            "nombre. No cambies nada mas: siguen valiendo TODAS las reglas del sandbox.\n"
+            "\n"
+            "SCRIPT ANTERIOR (corregi SOLO esas lecturas y devolve el script completo):\n"
+        )
     )
-    return lines
+    segments.append(own(feedback.get("previous_script") or "", untrusted=True))
+    return segments
+
+
+def _validator_feedback_segments(retry_feedback: dict) -> list[bedrock_client.PromptSegment]:
+    """Feedback del rechazo del validador, como segmentos. El mensaje del
+    validador, el fragmento (`snippet`) y el script anterior provienen de la
+    salida del modelo: son no confiables. El resto es texto propio."""
+    own = bedrock_client.PromptSegment
+    segments = [
+        own(
+            f"\n\nEL SCRIPT ANTERIOR (intento {retry_feedback['attempt']}) FUE RECHAZADO.\n"
+            f"failure_kind: {retry_feedback['failure_kind']}\n"
+            f"rule_id: {retry_feedback['rule_id']}\n"
+            "message: "
+        ),
+        own(str(retry_feedback["message"]), untrusted=True),
+        own(f"\nline: {retry_feedback['line']}\ncol: {retry_feedback['col']}"),
+    ]
+    if retry_feedback["snippet"]:
+        segments.append(own("\nsnippet:\n"))
+        segments.append(own(str(retry_feedback["snippet"]), untrusted=True))
+    segments.append(
+        own("\n\nSCRIPT ANTERIOR (corregi SOLO el problema senalado, no reescribas todo):\n")
+    )
+    segments.append(own(retry_feedback.get("previous_script") or "", untrusted=True))
+    return segments
 
 
 def _build_reduce_prompt_segments(
@@ -562,9 +598,10 @@ def _build_reduce_prompt_segments(
     (documentacion de referencia ya delimitada) se agrega despues de los
     controles y antes del feedback de reintento; sin ella el texto no cambia.
 
-    No confiable: la lista de controles (derivada de la normativa) y la
-    documentacion de referencia. Propios: catalogo, encabezados y feedback de
-    reintento (mensajes del validador y script anterior).
+    No confiable: la lista de controles (derivada de la normativa), la
+    documentacion de referencia y todo lo que el feedback de reintento copia de
+    la salida del modelo (script anterior, fragmento y mensaje del validador,
+    nombres de campo). Propios: catalogo, encabezados e instrucciones.
     """
     catalog_str = ", ".join(endpoint_catalog)
     checks_view = [
@@ -595,32 +632,10 @@ def _build_reduce_prompt_segments(
     if reference_section:
         segments.append(bedrock_client.PromptSegment("\n\n" + reference_section, untrusted=True))
 
-    tail: list[str] = []
     if retry_feedback is not None and retry_feedback.get("kind") == FIELD_FEEDBACK_KIND:
-        tail.extend(_field_feedback_lines(retry_feedback))
+        segments.extend(_field_feedback_segments(retry_feedback))
     elif retry_feedback is not None:
-        tail.extend(
-            [
-                "",
-                f"EL SCRIPT ANTERIOR (intento {retry_feedback['attempt']}) FUE RECHAZADO.",
-                f"failure_kind: {retry_feedback['failure_kind']}",
-                f"rule_id: {retry_feedback['rule_id']}",
-                f"message: {retry_feedback['message']}",
-                f"line: {retry_feedback['line']}",
-                f"col: {retry_feedback['col']}",
-            ]
-        )
-        if retry_feedback["snippet"]:
-            tail.append(f"snippet:\n{retry_feedback['snippet']}")
-        tail.extend(
-            [
-                "",
-                "SCRIPT ANTERIOR (corregi SOLO el problema senalado, no reescribas todo):",
-                retry_feedback.get("previous_script") or "",
-            ]
-        )
-    if tail:
-        segments.append(bedrock_client.PromptSegment("\n" + "\n".join(tail)))
+        segments.extend(_validator_feedback_segments(retry_feedback))
 
     return segments
 

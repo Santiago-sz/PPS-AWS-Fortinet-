@@ -1299,3 +1299,107 @@ class TestGuardrailIntervention:
 
         assert not isinstance(exc.value, llm_client.GuardrailBlockedError)
         client.converse.assert_not_called()
+
+
+# ---------------------------------------------------------------------------
+# Guardrail: el texto copiado del script en los reintentos tambien es no confiable
+# ---------------------------------------------------------------------------
+
+_MANY_FIELD_REFS = [
+    {"field": f"f{i}", "endpoints": ["admins", "dns"], "line": i + 1} for i in range(45)
+]
+
+# sha256 del prompt de reduce con feedback de reintento, calculados ANTES de
+# marcar como no confiable el texto copiado del script: el texto no cambia.
+RETRY_PROMPT_HASHES = {
+    ("field_many", False): "19620a9729e94adf1c07e9fb8523702cea773e3750ed0789b817e3a8372e0dda",
+    ("field_many", True): "008f2030fe4bde12faeacf3d6206e46fb8c4be72f96dc6ec7dc3a58dc489735a",
+    ("field_few", False): "e94c59ec298584d8979abc10bbc2ea110e2b6f82de4f0c4a55a52fd043a07116",
+    ("field_few", True): "fd370686d998ead8875cf95a4f8dc2c3fe56020ecbee70af27000ea20ac9f5ca",
+    ("retry_nosnippet", False): "e34d85f35ba3a90bf249300ce1c90fff53aa960dd5a6498d7a1300fa34717fdc",
+    ("retry_nosnippet", True): "8e8829bdc752ea9fa1923797eba78c177030294194bfe4d050038faf9250b52b",
+    ("retry_snippet", False): "b7e32e21d041cce9fa1fceebbd7f477b1eeeb13a8cfd65f4b1670d23ad30ca7c",
+    ("retry_snippet", True): "ccf0c0d57d8fdcde9ba584f63a1d96362ec117a3ecaabbd3919c8f879e0c3483",
+}
+
+
+def _retry_feedback_variants() -> dict:
+    return {
+        "field_many": llm_client.build_field_feedback(2, "previous = 1\nx=2\n", _MANY_FIELD_REFS),
+        "field_few": llm_client.build_field_feedback(1, "p\n", _MANY_FIELD_REFS[:2]),
+        "retry_nosnippet": {**GOLDEN_RETRY_FEEDBACK, "snippet": None},
+        "retry_snippet": dict(GOLDEN_RETRY_FEEDBACK),
+    }
+
+
+class TestRetryFeedbackCopiedFromTheScriptIsUntrusted:
+    def test_retry_prompts_keep_the_exact_text(self):
+        for (name, with_reference), expected in RETRY_PROMPT_HASHES.items():
+            feedback = _retry_feedback_variants()[name]
+            section = REFERENCE_SECTION if with_reference else None
+            prompt = llm_client._build_reduce_user_prompt(
+                GOLDEN_CHECKS, ENDPOINT_CATALOG, feedback, section
+            )
+            assert _sha256(prompt) == expected, (name, with_reference)
+
+    def test_validator_feedback_guards_message_snippet_and_previous_script(self):
+        feedback = {
+            **GOLDEN_RETRY_FEEDBACK,
+            "message": "MSG-DEL-VALIDADOR",
+            "snippet": "SNIPPET-DEL-SCRIPT",
+            "previous_script": "SCRIPT-ANTERIOR-DEL-MODELO\n",
+        }
+        segments = llm_client._build_reduce_prompt_segments(
+            GOLDEN_CHECKS, ENDPOINT_CATALOG, feedback, None
+        )
+        trusted = "".join(s.text for s in segments if not s.untrusted)
+        untrusted = "".join(s.text for s in segments if s.untrusted)
+
+        for copied in ("MSG-DEL-VALIDADOR", "SNIPPET-DEL-SCRIPT", "SCRIPT-ANTERIOR-DEL-MODELO"):
+            assert copied in untrusted, copied
+            assert copied not in trusted, copied
+        for own in (
+            "FUE RECHAZADO",
+            "failure_kind: allowlist",
+            "rule_id:",
+            "SCRIPT ANTERIOR (corregi",
+        ):
+            assert own in trusted, own
+            assert own not in untrusted, own
+
+    def test_field_feedback_guards_field_names_and_previous_script(self):
+        refs = [{"field": "CAMPO-DEL-SCRIPT", "endpoints": ["admins"], "line": 3}]
+        feedback = llm_client.build_field_feedback(1, "SCRIPT-ANTERIOR-DEL-MODELO\n", refs)
+        segments = llm_client._build_reduce_prompt_segments(
+            GOLDEN_CHECKS, ENDPOINT_CATALOG, feedback, None
+        )
+        trusted = "".join(s.text for s in segments if not s.untrusted)
+        untrusted = "".join(s.text for s in segments if s.untrusted)
+
+        for copied in ("CAMPO-DEL-SCRIPT", "SCRIPT-ANTERIOR-DEL-MODELO"):
+            assert copied in untrusted, copied
+            assert copied not in trusted, copied
+        assert "ES VALIDO, pero lee campos" in trusted
+        assert "Para cada uno:" in trusted
+        assert "SCRIPT ANTERIOR (corregi SOLO esas lecturas" in trusted
+
+    def test_enabled_retry_request_sends_the_previous_script_as_guard_content(
+        self, mocker, monkeypatch
+    ):
+        _enable_guardrail(monkeypatch)
+        _, captured = _mock_bedrock(
+            mocker,
+            [
+                bedrock_json_response(ONE_CHECK_MAP_RESPONSE),
+                bedrock_converse_response(INVALID_SCRIPT_BAD_IMPORT),
+                bedrock_converse_response(VALID_SCRIPT),
+            ],
+        )
+        generate_audit_script([_make_chunk("chunk-0001", "texto")], ENDPOINT_CATALOG)
+
+        blocks = _blocks(captured[2])
+        guarded = "".join(text for is_guarded, text in blocks if is_guarded)
+        plain = "".join(text for is_guarded, text in blocks if not is_guarded)
+        assert INVALID_SCRIPT_BAD_IMPORT.strip() in guarded
+        assert INVALID_SCRIPT_BAD_IMPORT.strip() not in plain
+        assert "FUE RECHAZADO" in plain
