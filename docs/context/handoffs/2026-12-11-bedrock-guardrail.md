@@ -2,10 +2,15 @@
 
 - Fecha e identificador: 2026-12-11, bedrock-guardrail.
 - Estado: **implementado y verificado en local; commits locales hechos, sin
-  push, sin desplegar.** Revisión del desarrollador y merge pendientes.
+  push.** El guardrail existe en AWS (creado por el orquestador con la CLI,
+  versión `1`) pero **el pipeline todavía no lo usa**: ninguna variable de
+  Terraform definida ni nada desplegado.
 - Rama: `feature/bedrock-guardrail`; base `integration/lab-demo` en `8335eef`.
-- Commits: `efc5807` (cliente), `166948d` (marcado de prompts e intervenciones),
-  `f898ffd` (Terraform e IAM) y el commit documental que agrega este archivo
+- Commits (en orden): `efc5807` (cliente), `166948d` (marcado de prompts e
+  intervenciones), `f898ffd` (primer Terraform, reemplazado por `16e956c`),
+  `8a006bf` (primera documentación), `4955ae7` (texto de reintentos
+  protegido), `bc45120` (trace defensivo y rechazo de ARN), `16e956c`
+  (Terraform que solo referencia el guardrail) y el commit documental final
   (`git log --oneline 8335eef..HEAD`).
 - Merge: no autorizado.
 
@@ -15,13 +20,13 @@
   `integration/lab-demo` y no de `master`, como excepción explícita de la
   sección 11 de `AGENTS.md` (`master` está 27 commits detrás del código
   desplegado).
-- Sin `terraform plan`/`apply`, sin comandos `aws` ni llamadas a AWS, sin push,
-  merge, stash ni reset. `pps-informe.pdf` (sin seguimiento) es preexistente y
-  no se tocó.
-- A mitad de tarea el dueño informó que crea el guardrail a mano en AWS
-  (`pps-prod-prompt-attack-guardrail`, Standard, cross-region) y pidió que el
-  Terraform declare los mismos valores para adoptarlo por `terraform import`.
-  Ese trabajo en AWS no lo hizo este agente.
+- Sin `terraform plan`/`apply`, sin comandos `aws` ni llamadas a AWS desde el
+  agente de implementación; sin push, merge, stash ni reset. `pps-informe.pdf`
+  (sin seguimiento) es preexistente y no se tocó.
+- Decisión del dueño (2026-12-11): el guardrail creado a mano con la CLI es el
+  permanente y la fuente de verdad; Terraform no lo crea, importa ni administra,
+  solo lo referencia por id y versión. Reemplazó el plan de un recurso
+  Terraform adoptado por `terraform import`.
 
 ## Objetivo y aceptación
 
@@ -37,48 +42,78 @@ en el mismo cambio. Diseño y razones: [decisión 16](../decisions/16-bedrock-gu
 - `audit-engine/tests/`: `test_bedrock_client.py`, `test_llm_client.py`,
   `test_handler_generator.py` (un test existente adaptado para unir segmentos),
   `test_guardrail_iac.py` (nuevo), `test_knowledge_base_iac.py` (lista de
-  recursos de `iam.tf`), `conftest.py` (fixture que apaga el guardrail).
-- `infrastructure/pipeline/`: `guardrail.tf` (nuevo), `iam.tf`, `lambda.tf`,
-  `variables.tf`, `outputs.tf`, `terraform.tfvars.example`, `checkov-report.md`.
+  recursos de `iam.tf` y el helper de entorno acepta `merge(`), `conftest.py`
+  (fixture que apaga el guardrail).
+- `infrastructure/pipeline/`: `guardrail.tf` (solo locales y comentarios),
+  `guardrail-definition.json` (nuevo, la definición usada con la CLI),
+  `iam.tf`, `lambda.tf`, `variables.tf`, `outputs.tf`,
+  `terraform.tfvars.example`, `checkov-report.md`.
 - Documentación: decisión 16 y su índice, este handoff y su índice, `AGENTS.md`,
   `audit-engine/TESTING.md`.
 - Sin cambios en `script_validator.py`, `sandbox.py`, `handler.py`,
   `legacy/analyzer.py`, `handler_generator.py`, `.terraform.lock.hcl` ni en los
   archivos de estado y variables reales de `infrastructure/pipeline/`.
 
+## Qué parte del prompt se evalúa
+
+Con el guardrail habilitado viajan como `guardContent` (única parte que el
+guardrail evalúa): los fragmentos de la normativa con su delimitador y headings
+(map); la lista de controles y la documentación de referencia (reduce); y, en
+los reintentos de reduce, el **script anterior completo**, el `snippet` y el
+mensaje del validador y los nombres de campo copiados del script. Son texto
+propio, sin evaluar: instrucciones, catálogo de endpoints, encabezados,
+`failure_kind`, `rule_id`, línea y columna, y el system prompt.
+
 ## Decisiones y fuentes
 
-- Provider 5.100.0 sin `tier_config`, `cross_region_config` ni `input_action`
-  (esquema real); no se subió la versión mayor. Recurso con `ignore_changes =
-  all` para que una actualización no degrade el guardrail Standard creado a
-  mano. Detalle y consecuencias en la decisión 16.
+- Provider aws 5.100.0 (la última 5.x según el registro) sin `tier_config`,
+  `cross_region_config` ni `input_action`: por eso el guardrail no es un
+  recurso de Terraform. No se subió la versión mayor.
 - Regiones destino del perfil `us.guardrail.v1:0` confirmadas en la
   documentación de AWS (2026-12-11).
-- Skills: `pps-handoff`, `pps-terraform`, `pps-audit-engine` (leídas; sin
-  scripts propios), más memoria persistente del agente (Engram) para decisiones.
+- Skills: `pps-handoff`, `pps-terraform`, `pps-audit-engine` (leídas; la
+  segunda y la tercera después de escribir el código), más memoria persistente
+  del agente (Engram) para decisiones.
+
+## Verificación en vivo (del orquestador, 2026-12-11, no del implementador)
+
+Con el código de la rama en `8a006bf` y la versión `1` del guardrail real: un
+texto de política benigno en `guardContent` volvió con normalidad; una inyección
+en español devolvió `stopReason = guardrail_intervened` con cero tokens del
+modelo, el cliente levantó `GuardrailInterventionError` y emitió
+`guardrail_intervention` y la métrica. Forma del trace observada:
+`inputAssessment[<id>]` es un diccionario, `contentPolicy.filters[]` solo aparece
+con una detección, `invocationMetrics.usage` y `guardrailCoverage.textCharacters`
+están presentes y `outputAssessments[<id>]` es una lista, presente aunque la
+fuerza de salida sea `NONE`. Una llamada bloqueada usó 1 unidad de política de
+contenido. Esa prueba es anterior a las correcciones `4955ae7`, `bc45120` y
+`16e956c`; esas se verificaron solo con tests.
 
 ## Estado TDD y verificaciones (ejecutadas el 2026-12-11)
 
-- Línea base: 756 passed, 1 skipped. Final: **810 passed, 1 skipped** (+54).
-- Fallo inicial observado por comportamiento faltante: `test_bedrock_client.py`
-  (`PromptSegment` inexistente), 12 tests nuevos de `llm_client`/handler
-  (`GuardrailBlockedError`, armadores de segmentos) y 14 de contrato IaC (falta
-  `guardrail.tf`). Luego se implementó hasta verde. Las pruebas del recurso
-  adoptado por importación, de la política con el perfil cross-region y de
-  `ignore_changes` se escribieron al mismo tiempo que el cambio del dueño, no
-  antes de ver fallar el código previo.
+- Línea base: 756 passed, 1 skipped. Final: **837 passed, 1 skipped** (+81).
+- Fallos iniciales observados por comportamiento faltante: `test_bedrock_client.py`
+  (`PromptSegment` inexistente); `llm_client`/handler (`GuardrailBlockedError`,
+  armadores de segmentos); contrato IaC (falta el recurso). En las correcciones:
+  3 tests de texto de reintentos (el de hashes ya pasaba y custodia el texto
+  idéntico), 20 de trace malformado y rechazo de ARN, y 12 de contrato IaC del
+  Terraform que solo referencia. Luego se implementó hasta verde. Los tests de
+  trace malformado se corrigieron una vez: con listas vacías (falsas) no
+  reproducían el fallo; con listas no vacías sí.
 - `ruff check` y `ruff format --check` limpios; `evals/run_evals.py --mode
   offline` sale con 0 (fixtures sin tocar).
 - `terraform fmt -check -recursive`, `init -backend=false` y `validate`
-  correctos con `TF_DATA_DIR` fuera del árbol. `validate` necesitó construir el
+  correctos con `TF_DATA_DIR` fuera del árbol. `validate` necesita construir el
   layer (`scripts/build_layer.py`, artefacto ignorado por Git).
-- Checkov 3.2.379: 119 passed / 29 failed / 0 skipped; sin fallos nuevos sobre
-  recursos del guardrail. No se repitió la corrida previa sobre la misma base.
+- Checkov 3.2.379: 120 passed / 29 failed / 0 skipped; sin fallos nuevos (la
+  política `generator_guardrail` pasa todas sus comprobaciones).
 - Con el guardrail apagado el texto de los prompts es idéntico: lo prueban los
-  hashes dorados de `test_llm_client.py` y las pruebas de concatenación.
-- No se ejecutó: `terraform plan`, nada contra AWS, evals en vivo, el guardrail
-  real. La política del guardrail y la adopción por importación están sin
-  comprobar contra la cuenta.
+  hashes dorados de `test_llm_client.py` (incluidos los de ocho variantes de
+  reintento) y las pruebas de concatenación. Sin las variables, el entorno de la
+  Lambda y el IAM no cambian (verificado por lectura del HCL y los tests, no con
+  `terraform plan`).
+- No se ejecutó: `terraform plan`, nada contra AWS desde este agente, evals en
+  vivo.
 
 ## Propagación de una intervención
 
@@ -88,14 +123,22 @@ en el mismo cambio. Diseño y razones: [decisión 16](../decisions/16-bedrock-gu
 `could_not_audit` y devuelve `status=could_not_audit` con `failure_reason`
 `GuardrailBlockedError:...`. No hay script, manifest ni invocación del executor.
 
+## Cómo se cambia el guardrail
+
+Editar `DRAFT`, publicar una versión numerada nueva, poner el número en
+`bedrock_guardrail_version` y aplicar. Editar `DRAFT` solo no cambia nada (la
+Lambda fija un número). Medir falsos positivos sigue el mismo camino: versión
+nueva con `inputAction` `NONE`, leer `guardrail_detection`, luego publicar la
+versión con `BLOCK`. Comandos y razones en la decisión 16.
+
 ## Pendientes y próximo paso
 
 1. Revisión del desarrollador y autorización del merge (pendientes).
-2. Despliegue, solo por pedido explícito: **primero `terraform import`, después
-   `plan`**; editar el guardrail en la consola luego crea deriva que Terraform
-   no detecta. Pasos en la decisión 16.
-3. Medir falsos positivos con el filtro en modo detectar y normativas reales;
-   verificar costo y cuota por unidad de texto.
-4. Decidir la migración del módulo al provider 6.x.
-5. Con el guardrail encendido, probar una corrida real: un bloque `guardContent`
-   por etapa no se comprobó contra el servicio.
+2. Despliegue, solo por pedido explícito: definir las dos variables en
+   `terraform.tfvars` (fuera de Git) y aplicar; no comprobado con `terraform plan`.
+3. Sin verificar: si `bedrock:ApplyGuardrail` sobre el ARN del guardrail sin
+   versión cubre las versiones numeradas y si los ARN del perfil alcanzan para el
+   rol de la Lambda (la prueba en vivo usó credenciales del desarrollador).
+4. Medir falsos positivos con normativas reales y el filtro en modo detectar
+   (dos muestras no son una medición); verificar costo y cuotas.
+5. Con el guardrail encendido, probar una corrida real completa del pipeline.

@@ -40,13 +40,16 @@ cd audit-engine
 ```
 
 Verificación local del 2026-12-11 (Windows, `.venv`), después del guardrail
-opcional de Bedrock (decisión 16): **810 tests passed, 1 skipped** (línea base
-de la rama: 756 passed, 1 skipped); los 54 nuevos cubren la resolución del
-guardrail y la forma de la request con y sin él, la intervención y la detección
-sin bloqueo (`test_bedrock_client.py`), el marcado de segmentos no confiables y
-la propagación del bloqueo (`test_llm_client.py`, `test_handler_generator.py`) y
-el contrato IaC/código del recurso, el entorno y la política IAM
-(`test_guardrail_iac.py`, `test_knowledge_base_iac.py`).
+opcional de Bedrock (decisión 16): **837 tests passed, 1 skipped** (línea base
+de la rama: 756 passed, 1 skipped); los 81 nuevos cubren la resolución del
+guardrail (id simple, versión numerada, ambas o ninguna) y la forma de la
+request con y sin él, la intervención, la detección sin bloqueo y los traces
+malformados (`test_bedrock_client.py`), el marcado de segmentos no confiables,
+incluido el texto copiado del script en los reintentos, y la propagación del
+bloqueo (`test_llm_client.py`, `test_handler_generator.py`) y el contrato
+IaC/código de las variables, el entorno condicional, la política IAM y
+`guardrail-definition.json` (`test_guardrail_iac.py`,
+`test_knowledge_base_iac.py`).
 
 Verificación local del 2026-11-22 (Windows, Python 3.12, `.venv`), después
 del catálogo de campos del generador y de la separación de referencias
