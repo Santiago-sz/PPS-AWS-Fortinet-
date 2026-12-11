@@ -10,6 +10,14 @@ import json
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _guardrail_disabled_by_default(monkeypatch):
+    """El Guardrail de Bedrock es opcional: cada test arranca con él deshabilitado
+    aunque el entorno del desarrollador defina las variables."""
+    monkeypatch.delenv("BEDROCK_GUARDRAIL_ID", raising=False)
+    monkeypatch.delenv("BEDROCK_GUARDRAIL_VERSION", raising=False)
+
+
 @pytest.fixture
 def required_env(monkeypatch):
     """Setea las variables de entorno requeridas por handler.py con valores dummy."""

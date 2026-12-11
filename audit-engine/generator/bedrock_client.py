@@ -19,6 +19,15 @@ Contrato:
     traduce a `BedrockCallError`; el caller decide como reportarlo.
   - Cada llamada emite un evento `llm_call` y tres metricas EMF via
     `observability` (tokens de entrada/salida y latencia).
+  - Guardrail opcional (decision 16): con `BEDROCK_GUARDRAIL_ID` y
+    `BEDROCK_GUARDRAIL_VERSION` ambos definidos, la request lleva
+    `guardrailConfig` y el texto no confiable del prompt viaja en bloques
+    `guardContent` (ver `PromptSegment`). Ambos vacios = deshabilitado y la
+    request es identica a la de siempre. Solo uno definido es un error de
+    configuracion: se falla, nunca se corre sin proteccion en silencio. Una
+    intervencion (`stopReason == "guardrail_intervened"`) levanta
+    `GuardrailInterventionError`; ningun texto del trace ni de la respuesta
+    bloqueada llega a eventos, mensajes de error ni al caller.
 
 El cliente boto3 se crea de forma perezosa y se cachea a nivel de modulo
 (`get_client`), con reintentos adaptativos del SDK para throttling.
@@ -26,7 +35,9 @@ El cliente boto3 se crea de forma perezosa y se cachea a nivel de modulo
 
 import logging
 import os
+import re
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import boto3
@@ -39,6 +50,14 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL_ID = "us.anthropic.claude-sonnet-4-6"
 MODEL_ID_ENV = "BEDROCK_MODEL_ID"
+GUARDRAIL_ID_ENV = "BEDROCK_GUARDRAIL_ID"
+GUARDRAIL_VERSION_ENV = "BEDROCK_GUARDRAIL_VERSION"
+GUARDRAIL_INTERVENED_STOP_REASON = "guardrail_intervened"
+
+# Version numerada del guardrail (nunca DRAFT: es mutable y no reproducible).
+_GUARDRAIL_VERSION_PATTERN = re.compile(r"^[0-9]+$")
+# Tope de largo de los textos del trace que se copian a eventos y errores.
+_MAX_TRACE_TEXT_CHARS = 40
 
 _CLIENT_CONFIG = Config(retries={"max_attempts": 5, "mode": "adaptive"}, read_timeout=120)
 
@@ -47,6 +66,42 @@ _client = None
 
 class BedrockCallError(Exception):
     """La llamada a Bedrock fallo o la respuesta no tiene la forma esperada."""
+
+
+class GuardrailConfigurationError(BedrockCallError):
+    """Configuracion incompleta o invalida del guardrail (falla cerrada)."""
+
+
+class GuardrailInterventionError(BedrockCallError):
+    """El guardrail bloqueo el prompt (`stopReason == "guardrail_intervened"`).
+
+    `filters` conserva solo tipo, confianza, accion y deteccion de cada filtro;
+    nunca texto del prompt, de la respuesta bloqueada ni del trace.
+    """
+
+    def __init__(self, message: str, *, filters: list[dict] | None = None) -> None:
+        super().__init__(message)
+        self.filters = filters or []
+
+
+@dataclass(frozen=True)
+class GuardrailConfig:
+    guardrail_id: str
+    version: str
+
+
+@dataclass(frozen=True)
+class PromptSegment:
+    """Tramo del prompt de usuario con su nivel de confianza.
+
+    `untrusted=True` marca texto que proviene de documentos externos (la
+    normativa subida, la documentacion de referencia): con el guardrail
+    habilitado viaja como `guardContent` y se evalua. El texto propio del
+    sistema (instrucciones, catalogos, pistas de correccion) queda sin marcar.
+    """
+
+    text: str
+    untrusted: bool = False
 
 
 @dataclass(frozen=True)
@@ -66,6 +121,28 @@ def resolve_model_id() -> str:
     return os.environ.get(MODEL_ID_ENV, "").strip() or DEFAULT_MODEL_ID
 
 
+def resolve_guardrail() -> GuardrailConfig | None:
+    """Guardrail efectivo, resuelto en el momento de la llamada.
+
+    Ambas variables vacias o ausentes = deshabilitado (`None`). Solo una
+    definida, o una version que no sea un numero, es un error de
+    configuracion: el pipeline no debe correr sin la proteccion que se pidio.
+    """
+    guardrail_id = os.environ.get(GUARDRAIL_ID_ENV, "").strip()
+    version = os.environ.get(GUARDRAIL_VERSION_ENV, "").strip()
+    if not guardrail_id and not version:
+        return None
+    if not guardrail_id or not version:
+        raise GuardrailConfigurationError(
+            f"{GUARDRAIL_ID_ENV} and {GUARDRAIL_VERSION_ENV} must both be set or both be empty"
+        )
+    if not _GUARDRAIL_VERSION_PATTERN.match(version):
+        raise GuardrailConfigurationError(
+            f"{GUARDRAIL_VERSION_ENV} must be a numbered guardrail version, not DRAFT"
+        )
+    return GuardrailConfig(guardrail_id=guardrail_id, version=version)
+
+
 def get_client():
     """Cliente `bedrock-runtime` cacheado a nivel de modulo (creacion perezosa)."""
     global _client
@@ -80,14 +157,154 @@ def reset_client() -> None:
     _client = None
 
 
-def build_request(system_prompt: str, user_prompt: str, *, max_tokens: int, model_id: str) -> dict:
-    """Arma el payload exacto de `Converse` -- separado para poder testearlo."""
-    return {
+def _render_plain(user_prompt: "str | Sequence[PromptSegment]") -> str:
+    if isinstance(user_prompt, str):
+        return user_prompt
+    return "".join(segment.text for segment in user_prompt)
+
+
+def _guarded_content(segments: Sequence[PromptSegment]) -> list[dict]:
+    """Bloques de contenido con el texto no confiable como `guardContent`.
+
+    Se conserva el orden y el texto exacto. Los segmentos adyacentes con la
+    misma confianza se unen; los vacios o solo con espacio en blanco se
+    absorben en el bloque vecino porque Converse rechaza bloques en blanco.
+    """
+    merged: list[list] = []  # [untrusted, text]
+    pending = ""
+    for segment in segments:
+        if not segment.text.strip():
+            if merged:
+                merged[-1][1] += segment.text
+            else:
+                pending += segment.text
+            continue
+        text = pending + segment.text
+        pending = ""
+        if merged and merged[-1][0] == segment.untrusted:
+            merged[-1][1] += text
+        else:
+            merged.append([segment.untrusted, text])
+    if pending:
+        merged.append([False, pending])
+    return [
+        {"guardContent": {"text": {"text": text}}} if untrusted else {"text": text}
+        for untrusted, text in merged
+    ]
+
+
+def build_request(
+    system_prompt: str,
+    user_prompt: "str | Sequence[PromptSegment]",
+    *,
+    max_tokens: int,
+    model_id: str,
+    guardrail: GuardrailConfig | None = None,
+) -> dict:
+    """Arma el payload exacto de `Converse` -- separado para poder testearlo.
+
+    Sin `guardrail` el prompt (cadena o segmentos concatenados) viaja en un
+    unico bloque de texto, byte a byte como siempre. Con `guardrail`, los
+    segmentos no confiables pasan a `guardContent` (el guardrail evalua solo
+    esos bloques) y se agrega `guardrailConfig` con el trace habilitado. Una
+    cadena simple con guardrail es un unico bloque de texto: el guardrail
+    evalua el mensaje completo.
+    """
+    if guardrail is None:
+        content = [{"text": _render_plain(user_prompt)}]
+    elif isinstance(user_prompt, str):
+        content = [{"text": user_prompt}]
+    else:
+        content = _guarded_content(user_prompt)
+    request = {
         "modelId": model_id,
         "system": [{"text": system_prompt}, {"cachePoint": {"type": "default"}}],
-        "messages": [{"role": "user", "content": [{"text": user_prompt}]}],
+        "messages": [{"role": "user", "content": content}],
         "inferenceConfig": {"maxTokens": max_tokens},
     }
+    if guardrail is not None:
+        request["guardrailConfig"] = {
+            "guardrailIdentifier": guardrail.guardrail_id,
+            "guardrailVersion": guardrail.version,
+            "trace": "enabled",
+        }
+    return request
+
+
+def _clip(value) -> str:
+    return str(value)[:_MAX_TRACE_TEXT_CHARS]
+
+
+def _count(value) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _summarize_assessment(response: dict, guardrail_id: str) -> dict:
+    """Resumen sin texto del `inputAssessment` del trace del guardrail.
+
+    Solo copia tipo, confianza, accion y deteccion de los filtros de contenido,
+    las unidades de uso y la cobertura en caracteres. El trace puede traer
+    texto coincidente en otras politicas: nada de eso se lee.
+    """
+    trace = response.get("trace") or {}
+    assessments = ((trace.get("guardrail") or {}).get("inputAssessment")) or {}
+    assessment = assessments.get(guardrail_id) or {}
+    raw_filters = (assessment.get("contentPolicy") or {}).get("filters") or []
+    filters = [
+        {
+            "type": _clip(f.get("type")),
+            "confidence": _clip(f.get("confidence")),
+            "action": _clip(f.get("action")),
+            "detected": bool(f.get("detected")),
+        }
+        for f in raw_filters
+        if isinstance(f, dict)
+    ]
+    metrics = assessment.get("invocationMetrics") or {}
+    raw_usage = metrics.get("usage") or {}
+    usage = {_clip(k): v for k, v in raw_usage.items() if _count(v) is not None}
+    coverage = (metrics.get("guardrailCoverage") or {}).get("textCharacters") or {}
+    return {
+        "filters": filters,
+        "usage": usage,
+        "guarded_characters": _count(coverage.get("guarded")),
+        "total_characters": _count(coverage.get("total")),
+    }
+
+
+def _log_guardrail_event(
+    event: str,
+    summary: dict,
+    guardrail: GuardrailConfig,
+    stage: str,
+    attempt: int | None,
+) -> None:
+    observability.log_event(
+        event,
+        stage=stage,
+        attempt=attempt,
+        guardrail_id=guardrail.guardrail_id,
+        guardrail_version=guardrail.version,
+        **summary,
+    )
+
+
+def _check_guardrail(
+    response: dict, guardrail: GuardrailConfig, stage: str, attempt: int | None
+) -> None:
+    """Interpreta el resultado del guardrail: levanta ante una intervencion y
+    registra las detecciones sin bloqueo (filtro en modo detectar)."""
+    summary = _summarize_assessment(response, guardrail.guardrail_id)
+    if response.get("stopReason") == GUARDRAIL_INTERVENED_STOP_REASON:
+        _log_guardrail_event("guardrail_intervention", summary, guardrail, stage, attempt)
+        observability.emit_metric("GuardrailInterventions", 1, dimensions={"Stage": stage})
+        types = ", ".join(sorted({f["type"] for f in summary["filters"]})) or "unknown"
+        raise GuardrailInterventionError(
+            f"guardrail intervened in stage {stage} (filters: {types})",
+            filters=summary["filters"],
+        )
+    if any(f["detected"] and f["action"] == "NONE" for f in summary["filters"]):
+        _log_guardrail_event("guardrail_detection", summary, guardrail, stage, attempt)
 
 
 def _extract_text(response: dict) -> str:
@@ -117,7 +334,7 @@ def _build_result(response: dict, *, model_id: str, measured_latency_ms: float) 
 
 def converse(
     system_prompt: str,
-    user_prompt: str,
+    user_prompt: "str | Sequence[PromptSegment]",
     *,
     max_tokens: int,
     model_id: str | None = None,
@@ -129,17 +346,25 @@ def converse(
 
     `stage`/`attempt` solo alimentan el evento de observabilidad (map |
     reduce | nist, numero de intento de la fase reduce); no cambian la
-    request. Levanta `BedrockCallError` ante cualquier fallo.
+    request (salvo el guardrail, si esta habilitado). Levanta `BedrockCallError`
+    ante cualquier fallo y `GuardrailInterventionError` si el guardrail bloquea.
     """
     resolved_model_id = model_id or resolve_model_id()
     bedrock = client or get_client()
-    request = build_request(
-        system_prompt, user_prompt, max_tokens=max_tokens, model_id=resolved_model_id
-    )
 
     started = time.perf_counter()
     try:
+        guardrail = resolve_guardrail()
+        request = build_request(
+            system_prompt,
+            user_prompt,
+            max_tokens=max_tokens,
+            model_id=resolved_model_id,
+            guardrail=guardrail,
+        )
         response = bedrock.converse(**request)
+        if guardrail is not None:
+            _check_guardrail(response, guardrail, stage, attempt)
         result = _build_result(
             response,
             model_id=resolved_model_id,

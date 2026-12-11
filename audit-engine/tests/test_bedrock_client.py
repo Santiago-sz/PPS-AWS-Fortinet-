@@ -207,3 +207,285 @@ class TestGetClient:
         assert args == ("bedrock-runtime",)
         assert kwargs["config"].retries == {"max_attempts": 5, "mode": "adaptive"}
         assert kwargs["config"].read_timeout == 120
+
+
+# ---------------------------------------------------------------------------
+# Guardrail opcional (decision 16)
+# ---------------------------------------------------------------------------
+
+GUARDRAIL_ID = "gr1abcd2efgh"
+GUARDRAIL_VERSION = "3"
+
+
+def _enable_guardrail(monkeypatch):
+    monkeypatch.setenv("BEDROCK_GUARDRAIL_ID", GUARDRAIL_ID)
+    monkeypatch.setenv("BEDROCK_GUARDRAIL_VERSION", GUARDRAIL_VERSION)
+
+
+def _intervened_response(*, action="BLOCKED", detected=True, stop_reason="guardrail_intervened"):
+    """Respuesta Converse con la forma documentada del trace del guardrail."""
+    return {
+        "output": {"message": {"role": "assistant", "content": [{"text": "TEXTO-BLOQUEADO"}]}},
+        "stopReason": stop_reason,
+        "usage": {"inputTokens": 10, "outputTokens": 0, "totalTokens": 10},
+        "metrics": {"latencyMs": 5},
+        "trace": {
+            "guardrail": {
+                "inputAssessment": {
+                    GUARDRAIL_ID: {
+                        "contentPolicy": {
+                            "filters": [
+                                {
+                                    "type": "PROMPT_ATTACK",
+                                    "confidence": "HIGH",
+                                    "filterStrength": "HIGH",
+                                    "action": action,
+                                    "detected": detected,
+                                    "matched": "TEXTO-DEL-TRACE",
+                                }
+                            ]
+                        },
+                        "invocationMetrics": {
+                            "guardrailProcessingLatency": 12,
+                            "usage": {"contentPolicyUnits": 2, "topicPolicyUnits": 0},
+                            "guardrailCoverage": {"textCharacters": {"guarded": 40, "total": 90}},
+                        },
+                    }
+                }
+            }
+        },
+    }
+
+
+class TestResolveGuardrail:
+    def test_both_unset_means_disabled(self):
+        assert bedrock_client.resolve_guardrail() is None
+
+    def test_blank_values_mean_disabled(self, monkeypatch):
+        monkeypatch.setenv("BEDROCK_GUARDRAIL_ID", "  ")
+        monkeypatch.setenv("BEDROCK_GUARDRAIL_VERSION", "")
+        assert bedrock_client.resolve_guardrail() is None
+
+    def test_both_set_returns_config(self, monkeypatch):
+        _enable_guardrail(monkeypatch)
+        config = bedrock_client.resolve_guardrail()
+        assert config.guardrail_id == GUARDRAIL_ID
+        assert config.version == GUARDRAIL_VERSION
+
+    @pytest.mark.parametrize(
+        "name,value",
+        [("BEDROCK_GUARDRAIL_ID", GUARDRAIL_ID), ("BEDROCK_GUARDRAIL_VERSION", "1")],
+    )
+    def test_only_one_set_fails_closed(self, monkeypatch, name, value):
+        monkeypatch.setenv(name, value)
+        with pytest.raises(bedrock_client.GuardrailConfigurationError):
+            bedrock_client.resolve_guardrail()
+
+    def test_configuration_error_is_a_bedrock_call_error(self):
+        assert issubclass(bedrock_client.GuardrailConfigurationError, BedrockCallError)
+
+    def test_draft_version_is_rejected(self, monkeypatch):
+        monkeypatch.setenv("BEDROCK_GUARDRAIL_ID", GUARDRAIL_ID)
+        monkeypatch.setenv("BEDROCK_GUARDRAIL_VERSION", "draft")
+        with pytest.raises(bedrock_client.GuardrailConfigurationError):
+            bedrock_client.resolve_guardrail()
+
+
+SEGMENTS = [
+    bedrock_client.PromptSegment("INSTR\n"),
+    bedrock_client.PromptSegment("NORMATIVA", untrusted=True),
+    bedrock_client.PromptSegment("\nCOLA"),
+]
+
+
+class TestBuildRequestSegments:
+    def test_disabled_segments_are_concatenated_byte_identical_to_plain_string(self):
+        from_segments = build_request("SYS", SEGMENTS, max_tokens=10, model_id="m")
+        from_string = build_request("SYS", "INSTR\nNORMATIVA\nCOLA", max_tokens=10, model_id="m")
+        assert from_segments == from_string
+        assert "guardrailConfig" not in from_segments
+
+    def test_plain_string_request_is_unchanged_when_disabled(self):
+        req = build_request("SYS", "USER", max_tokens=1, model_id="m")
+        assert set(req) == {"modelId", "system", "messages", "inferenceConfig"}
+
+    def test_enabled_marks_untrusted_segments_as_guard_content_in_order(self):
+        guardrail = bedrock_client.GuardrailConfig(GUARDRAIL_ID, GUARDRAIL_VERSION)
+        req = build_request("SYS", SEGMENTS, max_tokens=10, model_id="m", guardrail=guardrail)
+
+        assert req["messages"][0]["content"] == [
+            {"text": "INSTR\n"},
+            {"guardContent": {"text": {"text": "NORMATIVA"}}},
+            {"text": "\nCOLA"},
+        ]
+        assert req["guardrailConfig"] == {
+            "guardrailIdentifier": GUARDRAIL_ID,
+            "guardrailVersion": GUARDRAIL_VERSION,
+            "trace": "enabled",
+        }
+        # El system prompt no se toca: siempre es texto propio.
+        assert req["system"] == [{"text": "SYS"}, {"cachePoint": {"type": "default"}}]
+
+    def test_enabled_text_of_all_blocks_equals_the_plain_prompt(self):
+        guardrail = bedrock_client.GuardrailConfig(GUARDRAIL_ID, GUARDRAIL_VERSION)
+        req = build_request("SYS", SEGMENTS, max_tokens=10, model_id="m", guardrail=guardrail)
+        joined = "".join(
+            b["text"] if "text" in b else b["guardContent"]["text"]["text"]
+            for b in req["messages"][0]["content"]
+        )
+        assert joined == "INSTR\nNORMATIVA\nCOLA"
+
+    def test_enabled_merges_adjacent_segments_with_the_same_trust(self):
+        guardrail = bedrock_client.GuardrailConfig(GUARDRAIL_ID, GUARDRAIL_VERSION)
+        segments = [
+            bedrock_client.PromptSegment("A", untrusted=True),
+            bedrock_client.PromptSegment("B", untrusted=True),
+            bedrock_client.PromptSegment("C"),
+            bedrock_client.PromptSegment("D"),
+        ]
+        req = build_request("S", segments, max_tokens=1, model_id="m", guardrail=guardrail)
+        assert req["messages"][0]["content"] == [
+            {"guardContent": {"text": {"text": "AB"}}},
+            {"text": "CD"},
+        ]
+
+    def test_enabled_never_emits_blank_blocks(self):
+        """Converse rechaza bloques de texto en blanco: el espacio se absorbe."""
+        guardrail = bedrock_client.GuardrailConfig(GUARDRAIL_ID, GUARDRAIL_VERSION)
+        segments = [
+            bedrock_client.PromptSegment("A", untrusted=True),
+            bedrock_client.PromptSegment("\n\n"),
+            bedrock_client.PromptSegment("B", untrusted=True),
+            bedrock_client.PromptSegment(""),
+        ]
+        req = build_request("S", segments, max_tokens=1, model_id="m", guardrail=guardrail)
+        blocks = req["messages"][0]["content"]
+        assert all(
+            (b["text"] if "text" in b else b["guardContent"]["text"]["text"]).strip()
+            for b in blocks
+        )
+        joined = "".join(
+            b["text"] if "text" in b else b["guardContent"]["text"]["text"] for b in blocks
+        )
+        assert joined == "A\n\nB"
+
+    def test_enabled_plain_string_is_one_text_block_with_guardrail_config(self):
+        guardrail = bedrock_client.GuardrailConfig(GUARDRAIL_ID, GUARDRAIL_VERSION)
+        req = build_request("S", "USER", max_tokens=1, model_id="m", guardrail=guardrail)
+        assert req["messages"][0]["content"] == [{"text": "USER"}]
+        assert req["guardrailConfig"]["trace"] == "enabled"
+
+
+class TestConverseWithGuardrail:
+    def test_disabled_request_has_no_guardrail_config(self, mocker):
+        client = mocker.MagicMock()
+        client.converse.return_value = bedrock_converse_response("ok")
+        converse("S", SEGMENTS, max_tokens=10, model_id="m", client=client)
+        kwargs = client.converse.call_args.kwargs
+        assert "guardrailConfig" not in kwargs
+        assert kwargs["messages"][0]["content"] == [{"text": "INSTR\nNORMATIVA\nCOLA"}]
+
+    def test_enabled_sends_guard_content_and_config(self, mocker, monkeypatch):
+        _enable_guardrail(monkeypatch)
+        client = mocker.MagicMock()
+        client.converse.return_value = bedrock_converse_response("ok")
+        converse("S", SEGMENTS, max_tokens=10, model_id="m", client=client)
+        kwargs = client.converse.call_args.kwargs
+        assert kwargs["guardrailConfig"]["guardrailIdentifier"] == GUARDRAIL_ID
+        assert {"guardContent": {"text": {"text": "NORMATIVA"}}} in kwargs["messages"][0]["content"]
+
+    def test_partial_configuration_fails_before_calling_bedrock(self, mocker, monkeypatch):
+        monkeypatch.setenv("BEDROCK_GUARDRAIL_ID", GUARDRAIL_ID)
+        client = mocker.MagicMock()
+        with pytest.raises(bedrock_client.GuardrailConfigurationError):
+            converse("S", SEGMENTS, max_tokens=10, model_id="m", client=client)
+        client.converse.assert_not_called()
+
+    def test_intervention_raises_dedicated_error_without_blocked_text(
+        self, mocker, monkeypatch, capsys
+    ):
+        _enable_guardrail(monkeypatch)
+        client = mocker.MagicMock()
+        client.converse.return_value = _intervened_response()
+
+        with pytest.raises(bedrock_client.GuardrailInterventionError) as exc:
+            converse("S", SEGMENTS, max_tokens=10, model_id="m", client=client, stage="map")
+
+        assert isinstance(exc.value, BedrockCallError)
+        assert "PROMPT_ATTACK" in str(exc.value)
+        assert "TEXTO-BLOQUEADO" not in str(exc.value)
+
+        out = capsys.readouterr().out
+        assert "TEXTO-BLOQUEADO" not in out
+        assert "TEXTO-DEL-TRACE" not in out
+        assert "NORMATIVA" not in out
+
+    def test_intervention_emits_event_and_metric(self, mocker, monkeypatch, capsys):
+        _enable_guardrail(monkeypatch)
+        client = mocker.MagicMock()
+        client.converse.return_value = _intervened_response()
+
+        with pytest.raises(bedrock_client.GuardrailInterventionError):
+            converse(
+                "S", SEGMENTS, max_tokens=10, model_id="m", client=client, stage="reduce", attempt=2
+            )
+
+        lines = [json.loads(ln) for ln in capsys.readouterr().out.splitlines() if ln.strip()]
+        events = [ln for ln in lines if ln.get("event") == "guardrail_intervention"]
+        assert len(events) == 1
+        event = events[0]
+        assert event["stage"] == "reduce"
+        assert event["attempt"] == 2
+        assert event["guardrail_id"] == GUARDRAIL_ID
+        assert event["guardrail_version"] == GUARDRAIL_VERSION
+        assert event["filters"] == [
+            {"type": "PROMPT_ATTACK", "confidence": "HIGH", "action": "BLOCKED", "detected": True}
+        ]
+        assert event["usage"] == {"contentPolicyUnits": 2, "topicPolicyUnits": 0}
+        assert event["guarded_characters"] == 40
+        assert event["total_characters"] == 90
+
+        metrics = [ln for ln in lines if "_aws" in ln]
+        intervention = [m for m in metrics if "GuardrailInterventions" in m]
+        assert len(intervention) == 1
+        spec = intervention[0]["_aws"]["CloudWatchMetrics"][0]
+        assert spec["Dimensions"] == [["Stage"]]
+        assert intervention[0]["Stage"] == "reduce"
+        assert intervention[0]["GuardrailInterventions"] == 1
+        # No se emite la metrica de latencia/tokens de una llamada exitosa.
+        assert not any("LlmInputTokens" in m for m in metrics)
+
+    def test_detect_mode_emits_detection_event_and_returns_result(
+        self, mocker, monkeypatch, capsys
+    ):
+        _enable_guardrail(monkeypatch)
+        client = mocker.MagicMock()
+        response = _intervened_response(action="NONE", stop_reason="end_turn")
+        response["output"]["message"]["content"] = [{"text": "ok"}]
+        client.converse.return_value = response
+
+        result = converse("S", SEGMENTS, max_tokens=10, model_id="m", client=client, stage="map")
+
+        assert result.text == "ok"
+        lines = [json.loads(ln) for ln in capsys.readouterr().out.splitlines() if ln.strip()]
+        detections = [ln for ln in lines if ln.get("event") == "guardrail_detection"]
+        assert len(detections) == 1
+        assert detections[0]["filters"][0]["action"] == "NONE"
+        assert detections[0]["stage"] == "map"
+        assert not [ln for ln in lines if ln.get("event") == "guardrail_intervention"]
+        assert "TEXTO-DEL-TRACE" not in json.dumps(lines)
+
+    def test_enabled_without_detection_emits_no_guardrail_event(self, mocker, monkeypatch, capsys):
+        _enable_guardrail(monkeypatch)
+        client = mocker.MagicMock()
+        client.converse.return_value = bedrock_converse_response("ok")
+        converse("S", SEGMENTS, max_tokens=10, model_id="m", client=client)
+        out = capsys.readouterr().out
+        assert "guardrail_" not in out
+
+    def test_disabled_ignores_a_stray_intervened_stop_reason_shape(self, mocker):
+        """Sin guardrail configurado no hay trace que interpretar: el camino
+        deshabilitado es el de siempre."""
+        client = mocker.MagicMock()
+        client.converse.return_value = bedrock_converse_response("ok", stop_reason="end_turn")
+        assert converse("S", "U", max_tokens=1, model_id="m", client=client).text == "ok"
