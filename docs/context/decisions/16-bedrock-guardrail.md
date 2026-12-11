@@ -4,8 +4,10 @@
 - Estado: aceptada por el dueño del repositorio; código y Terraform
   implementados y verificados con tests y análisis estático en la rama
   `feature/bedrock-guardrail` (base `integration/lab-demo` en `8335eef`).
-  Revisión del desarrollador y merge pendientes. **El pipeline todavía no usa el
-  guardrail** (nada desplegado con las variables definidas).
+  Revisión del desarrollador y merge pendientes. **El guardrail está en uso
+  desde el 2026-12-11 por aplicación a nivel de cuenta** (sección «Aplicación a
+  nivel de cuenta»), no por el cableado por request de esta rama: el código de
+  la rama y el Terraform de referencia no están desplegados.
 - Numeración: se usa el 16 porque el 14 y el 15 ya existen en ramas de la
   interfaz gráfica que todavía no se integraron.
 - No sustituye ninguna decisión anterior. Complementa la decisión 10 (patrón de
@@ -81,7 +83,13 @@ adicional, opcional y sin cambiar el comportamiento actual cuando está apagada.
    filtro, unidades de uso y caracteres evaluados/totales. La lectura del trace
    es defensiva: una forma inesperada produce un resumen vacío, nunca una
    excepción que enmascare una intervención.
-8. **Terraform solo referencia** (`infrastructure/pipeline/`): variables
+8. **Mecanismo en uso: aplicación a nivel de cuenta.** El dueño rechazó un
+   despliegue con Terraform y pidió usar el guardrail creado en AWS, dejando
+   Terraform solo como documentación. El orquestador configuró el guardrail
+   como obligatorio para la cuenta y la región (ver «Aplicación a nivel de
+   cuenta»). El cableado por request de los puntos 3 a 7 y de este punto queda
+   como capa opcional posterior.
+9. **Terraform solo referencia** (`infrastructure/pipeline/`): variables
    `bedrock_guardrail_id` y `bedrock_guardrail_version` (vacías por defecto,
    validadas, que se definen juntas o ninguna por una `precondition` en
    `policy_generator`), variables de entorno en `policy_generator` **solo si el
@@ -89,7 +97,71 @@ adicional, opcional y sin cambiar el comportamiento actual cuando está apagada.
    `generator_guardrail` creada solo entonces, y salidas con el id y la versión
    efectivos.
 
+## Aplicación a nivel de cuenta (en uso desde el 2026-12-11)
+
+Todo lo de esta sección lo hizo y lo comprobó el orquestador, a pedido
+explícito del dueño, no el agente que implementó el código. No se escriben el
+id del guardrail, el id de la configuración ni el id de cuenta.
+
+1. **Qué se hizo.** `aws bedrock put-enforced-guardrail-configuration` con la
+   versión `1` del guardrail y `selectiveContentGuarding` en `SELECTIVE` para
+   `system` y `messages`, en `us-east-1`. Desde entonces **toda llamada Converse
+   o InvokeModel de la cuenta y la región pasa por el guardrail**, sin cambios en
+   la Lambda, el código ni Terraform. Está activo ahora.
+2. **El primer intento falló y se revirtió a los pocos minutos.** Con la
+   aplicación activa, una corrida real del generador terminó en
+   `could_not_audit` en la fase map con `AccessDeniedException ... not
+   authorized to perform: bedrock:ApplyGuardrail` para el rol del generador.
+   **Lección:** bajo un guardrail obligatorio, toda identidad que invoca un
+   modelo necesita `bedrock:ApplyGuardrail`. La documentación de AWS lo dice y
+   recomienda probarlo antes de activarlo; aquí se descubrió con una corrida
+   real, y por eso se probó con la aplicación apagada y luego encendida.
+3. **Solución sin tocar Terraform ni el rol.** Políticas basadas en recursos
+   (`aws bedrock put-resource-policy`, todas por el endpoint de la región de
+   origen) sobre el guardrail y sobre el perfil cross-region
+   `us.guardrail.v1:0` en `us-east-1`, `us-east-2` y `us-west-2`, que permiten
+   `bedrock:ApplyGuardrail` al rol del generador y al del assessor legacy. Se
+   aceptaron principales de tipo rol. Nota práctica: `--resource-policy` recibe
+   un JSON en línea; un archivo que termina en salto de línea se rechaza por el
+   patrón del parámetro.
+4. **Verificación con corridas reales del generador desplegado** y la política
+   sintética pequeña `politica-acceso-administrativo.docx`: con la aplicación
+   apagada, estado `invoked` (5 controles, 2 intentos de reduce); con la
+   aplicación encendida y las políticas de recursos, estado `invoked` (7
+   controles, 1 intento), todas las llamadas al modelo terminaron en
+   `end_turn`. Con las credenciales del desarrollador y sin `guardrailConfig` en
+   la request, una inyección en español devolvió `guardrail_intervened` con cero
+   tokens del modelo y un párrafo de política benigno se respondió con
+   normalidad. Sin `guardrailConfig` la respuesta no trae trace.
+5. **Consecuencias.**
+   - El código desplegado (base `integration/lab-demo`) no marca contenido: con
+     `SELECTIVE` se evalúa todo el mensaje de usuario, instrucciones
+     incluidas, y no el system prompt. Cuando se despliegue el código de esta
+     rama, sus bloques `guardContent` se respetan y rigen su falla explícita y
+     su telemetría.
+   - Si el código desplegado hoy recibe un bloqueo, **no reconoce
+     `guardrail_intervened`**: trata el mensaje bloqueado como salida del modelo y
+     la corrida falla como error de generación o de parseo, sin una razón clara.
+   - Todo rol o usuario nuevo que invoque Bedrock en la cuenta necesita
+     `bedrock:ApplyGuardrail` (política de identidad o una línea en las
+     políticas de recursos) o recibe `AccessDenied`.
+   - El cableado por request de esta rama (`bedrock_guardrail_id`,
+     `bedrock_guardrail_version`, política `generator_guardrail`) es
+     documentación y una capa opcional posterior; si ambos están activos, el
+     servicio aplica los dos.
+   - Cada una de las tres comprobaciones disparó al executor contra el
+     laboratorio apagado, porque `AUTO_EXECUTE` es `true`.
+6. **Cómo deshacerlo:** `aws bedrock delete-enforced-guardrail-configuration
+   --config-id <id>` (el id se obtiene con
+   `aws bedrock list-enforced-guardrails-configuration`).
+7. **Cómo cambiar el guardrail:** publicar una versión numerada nueva y apuntar
+   la configuración obligatoria a ella (la que no se edita es `DRAFT`).
+
 ## Qué se evalúa
+
+Con el código de esta rama desplegado. Con la aplicación a nivel de cuenta y el
+código anterior, que no marca contenido, se evalúa todo el mensaje de usuario y
+no el system prompt.
 
 | Parte del prompt | Etapa | Evaluada |
 |---|---|---|
@@ -150,8 +222,14 @@ Pasos en orden, para quien no estuvo en la sesión.
    política `generator_guardrail`, las salidas y
    `guardrail-definition.json`. Tests de contrato en
    `tests/test_guardrail_iac.py` y `tests/test_knowledge_base_iac.py`.
-9. **Documentación** (commit documental): esta decisión, el handoff, los
-   índices, `AGENTS.md`, `audit-engine/TESTING.md` y `checkov-report.md`.
+9. **Documentación** (`18a2df2`): esta decisión, el handoff, los índices,
+   `AGENTS.md`, `audit-engine/TESTING.md` y `checkov-report.md`.
+10. **Aplicación a nivel de cuenta** (orquestador, a pedido del dueño): el dueño
+    rechazó un despliegue con Terraform; se activó la configuración
+    obligatoria, falló por falta de `bedrock:ApplyGuardrail` en el rol, se
+    revirtió, se agregaron las políticas de recursos y se volvió a activar con
+    corridas reales de comprobación (sección «Aplicación a nivel de cuenta»).
+    Commit documental de esta actualización.
 
 ## Por qué
 
@@ -187,6 +265,18 @@ Pasos en orden, para quien no estuvo en la sesión.
 - **Versión numerada y no `DRAFT`.** `DRAFT` es editable: un cambio accidental
   alteraría el pipeline sin ningún despliegue. La Lambda fija un número.
 - **No garantiza cero inyección.** Ver «Límites».
+
+- **Por qué aplicación a nivel de cuenta y no un `terraform apply` ni un
+  despliegue manual de la rama.** Fue la decisión del dueño. Un `apply` mezcla
+  el cambio con el estado real del pipeline, que no se comprobó con `plan`, y un
+  despliegue manual del código de la rama pondría en producción código sin
+  integrar ni revisar. La configuración obligatoria no cambia la Lambda, el
+  código ni el estado de Terraform, así que no genera deriva contra el
+  pipeline, se activa y se deshace con un comando y protege cualquier camino que
+  invoque el modelo. Su costo: sin marcado de contenido se evalúa todo el
+  mensaje (instrucciones propias incluidas), no hay falla explícita ni
+  telemetría propia mientras corra el código anterior, y todo rol nuevo necesita
+  su permiso.
 
 ### Por qué cambió el plan: de recurso Terraform a guardrail externo
 
@@ -244,6 +334,10 @@ siga describiendo lo que existe.
 
 ## Verificación en vivo (hecha por el orquestador, 2026-12-11)
 
+Primera prueba, por request (antes de la aplicación a nivel de cuenta; las
+pruebas de la aplicación a nivel de cuenta están en su propia sección).
+
+
 No la hizo el agente que implementó el código. Con el código de la rama en
 `8a006bf` y contra la versión `1` del guardrail real:
 
@@ -280,22 +374,32 @@ Terraform) se verificaron con tests y no se repitió esa prueba en vivo.
 - El logging de invocaciones de Bedrock es de toda la cuenta y región
   (`bedrock_logging.tf`): si está habilitado, el texto del prompt queda en ese
   log independientemente de este cambio.
+- Con la aplicación a nivel de cuenta, el guardrail y sus permisos
+  (`put-resource-policy`, configuración obligatoria) viven en AWS y no pasan por
+  Terraform ni por revisión de código; los comandos del orquestador son el
+  registro. Cada rol nuevo que invoque Bedrock necesita `bedrock:ApplyGuardrail`.
 - El guardrail no está en Terraform: un cambio hecho en la consola o con la CLI
   no pasa por revisión de código. La versión numerada que usa la Lambda sí queda
   registrada en las variables.
 
 ## Pendientes y sin verificar
 
-- **Despliegue** con las variables definidas: requiere el pedido explícito del
-  dueño. Aplica en sitio el entorno del generador y agrega la política
-  `generator_guardrail`; no fue comprobado con `terraform plan`.
-- **Permisos IAM del rol de la Lambda**: la prueba en vivo usó las credenciales
-  del desarrollador, no el rol. Sin verificar que `bedrock:ApplyGuardrail` sobre
-  el ARN del guardrail (sin versión) cubra las versiones numeradas ni que los
-  ARN del perfil `us.guardrail.v1:0` alcancen para el rol.
-- **Falsos positivos** sobre documentos reales: dos muestras no son una
-  medición. Medir con el filtro en modo detectar antes de depender de `BLOCK`.
+- **Cableado por request** (variables de Terraform, política
+  `generator_guardrail`, código de esta rama): no está desplegado y no fue
+  comprobado con `terraform plan`. Requiere el pedido explícito del dueño.
+- **Código de esta rama contra el servicio real**: las correcciones de
+  reintentos, del trace defensivo y del rechazo de ARN se verificaron solo con
+  tests. La prueba en vivo del manejo de `guardContent` se hizo antes de ellas.
+- **Falsos positivos** sobre documentos reales: una política legítima que pasa y
+  dos muestras sintéticas no son una medición. Medir con el filtro en modo
+  detectar antes de depender de `BLOCK`.
+- **Código desplegado ante un bloqueo**: no reconoce `guardrail_intervened`
+  (falla sin razón clara) hasta que se despliegue esta rama.
 - **Costo y cuotas** por unidad de texto: no verificados.
+- **Respondido** para la ruta de aplicación a nivel de cuenta: el rol del
+  generador y el del assessor legacy funcionan con las políticas de recursos
+  (corrida real `invoked`). Sigue sin verificarse el permiso del rol para el
+  cableado por request (`generator_guardrail`).
 - Las evals en vivo con el guardrail encendido no se ejecutaron; con él apagado
   los prompts no cambian y no hace falta regrabarlas.
 

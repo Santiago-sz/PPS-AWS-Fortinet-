@@ -176,7 +176,11 @@ cross-region) se creó con la CLI y **no es un recurso de Terraform** (el provid
 5.100.0 no puede declararlo): `infrastructure/pipeline/` solo recibe
 `bedrock_guardrail_id` y `bedrock_guardrail_version` (numerada, nunca `DRAFT`;
 definidas juntas o ninguna) y la definición usada está en
-`infrastructure/pipeline/guardrail-definition.json`. Diseño, límites y cómo
+`infrastructure/pipeline/guardrail-definition.json`. Desde el 2026-12-11 el
+guardrail está aplicado además como configuración obligatoria de la cuenta y la
+región (hecho por el orquestador, fuera de Terraform): toda llamada al modelo lo
+atraviesa y todo rol que invoque Bedrock necesita `bedrock:ApplyGuardrail`
+(política de identidad o políticas de recursos). Diseño, límites y cómo
 cambiarlo en [la decisión 16](docs/context/decisions/16-bedrock-guardrail.md).
 
 ## 5. Comandos
