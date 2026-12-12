@@ -1,5 +1,145 @@
 # Organización del informe académico
 
+## Hito — 27 de noviembre de 2026: revisión de OBS-03
+
+- Pedido: revisar el punto rojo de inconsistencias, continuando el informe.
+- Google Docs releído en t.0; P-008 v1 registra catorce grupos de contradicciones
+  IV–VII y cruces con tablas de funciones/PERT/riesgos/contingencias, indicadores,
+  marketing y encuesta inicial. Incluye primera redacción narrativa de IV.IV y
+  matriz objetivo–funcionalidad–evidencia–estado. No contiene reemplazos completos
+  de V–VII ni figura nueva; OBS-03 abierta y carga no autorizada por este pedido.
+- Consultas pendientes: mes aproximado de conversación con Lapertosa, qué partes
+  de IAM/Security Hub/FortiCNAPP/remediación llegaron a probarse, y vigencia de
+  Gantt/PERT. No convertir estimaciones iniciales en fechas reales.
+- Se conserva P-005 IV.I–III ya aplicada y P-007 XII. La corrección de cifras
+  financieras se coordina con OBS-07/08; testing con OBS-04. Inspección textual
+  de celdas, sin examen visual de figuras ni nuevas afirmaciones de competidores.
+- Rama feature/informe-academico, HEAD bc90b72; índice inicialmente vacío.
+  Cambios preexistentes en .gitignore, handoffs/índices, P-003/004/005/007,
+  README/registro y revisiones conservados. Propios: P-008 y adiciones a índice,
+  registro y este handoff. Skills: google-drive:google-docs, pages:write-page,
+  pps-handoff y pps-review. Excepción documental TDD; sin suites del producto.
+- Sin edición remota, push ni merge. Próximo paso: recibir precisiones del
+  autor, revisar el diagnóstico y desarrollar los bloques completos por capítulo.
+- Verificaciones ejecutadas: requisitos y estructura de P-008, once enlaces
+  locales válidos, UTF-8 y formato correctos; diff sin errores de espacios.
+
+## Hito — 27 de noviembre de 2026: P-007 v3 cargada y verificada
+
+- Autorización vigente: «Ahora implementa esto en el informe de google docs».
+  P-007 v3 aplicada en t.0 después de XI y antes de la conclusión. Se insertó
+  solo el texto del capítulo: 56 párrafos, coincidencia exacta comprobada.
+- Escritura protegida con requiredRevisionId. Revisión final:
+  AHj4eMRHFuPbPtZ12OPsng1kR-G2ad3ANemtHDdvyQ2WseeVUP8saLZeqGyDFsegw7lwoi2uYvGBQiTodU8WJHnP9j3QGoT8vXh3gihrCso.
+  Los 823 elementos exteriores conservan contenido y estilos, normalizados sus
+  índices. PDF de 161 páginas: XII en 117–127, impresas 116–126. Inspección
+  visual de PDF 117,124,127,128 y extracción de texto de las once páginas XII.
+- TDD documental: contenido y formato verificados, sin pruebas del producto.
+  Primera descarga PDF bloqueada por red; reintento escalado aprobado y correcto.
+  Temporales fuera del repositorio. Skills: google-drive:google-docs,
+  pps-handoff y pps-review.
+- Mismos rama y HEAD bc90b72; cambios preexistentes conservados. Propios: estados
+  de P-007 e índices, entradas de registro y este handoff. Sin push ni merge.
+- OBS-01 subsanada en contenido; índice general pendiente al completar estructura.
+  Próximo paso: preparar XIII (OBS-02) y corregir coherencia IV–VII (OBS-03).
+
+## Hito — 27 de noviembre de 2026: P-007 v3, consultas resueltas
+
+- El autor precisó harness engineering para desarrollar el repositorio, confirmó
+  corridas realizadas en el laboratorio AWS y explicó que reunir información
+  de calidad y validada para la Knowledge Base requería demasiado tiempo para
+  sostener la incorporación prevista de Security Fabric; se descartó del alcance.
+- P-007 v3 incorpora las tres precisiones y conserva la extensión de la propuesta.
+  No asigna resultados, fechas ni componentes concretos a las corridas de AWS.
+  Próximo paso: revisión editorial de v3; para ampliar evidencia de pruebas,
+  obtener registros y condiciones. OBS-01 pendiente de aprobación y carga.
+- Rama feature/informe-academico, HEAD bc90b72; cambios iniciales conservados.
+  Propios: actualización de P-007, índice de propuestas, registro y este handoff.
+- Skills: pages:write-page, pps-handoff y pps-review. Excepción documental TDD;
+  controles de contenido, enlaces y diff; sin suites de código ni acciones AWS.
+  Sin edición remota, push o merge; aprobación editorial pendiente.
+
+## Hito — 27 de noviembre de 2026: P-007 v2 con experiencias confirmadas
+
+- El autor respondió las seis preguntas y pidió conservar el detalle; autorizó
+  completar el análisis de la primera prueba con la información disponible.
+- P-007 v2 incorpora investigación por etapas, tareas individuales y conjuntas,
+  coordinación semanal, desfase de Trello e informe, cambio de alcance y RAG,
+  aprendizaje de harness, permisos y conectividad. Se utiliza el relato del
+  autor para experiencias y E-002/anexo G para las observaciones de la corrida.
+- Se solicitaron precisiones sobre «harness» y nuevas pruebas en AWS. Sigue
+  sin detalle la limitación concreta de carga de la Knowledge Base. El cambio
+  de entorno comunicado no se presenta como una corrida verificada ni una
+  corrección de los hallazgos. No se confunde laboratorio con sandbox de scripts.
+- Misma rama y HEAD de inicio que el hito previo. Todos los cambios de ese
+  hito eran preexistentes en este turno; propios: ampliación de P-007 y entradas
+  en índice de propuestas, registro y este handoff. Índice Git inicial vacío.
+- Skills: pages:write-page, pps-handoff y pps-review. Excepción documental TDD;
+  validación de contenido, enlaces, codificación y diff; sin tests del producto.
+- P-007 v2 presentada para revisión; sin aprobación editorial, carga remota,
+  push ni merge. Próximo paso: precisar las respuestas y revisar el texto antes
+  de su carga. OBS-01 permanece abierta, igual que OBS-02 y OBS-03.
+- Comprobaciones ejecutadas: 2.522 palabras en el texto, seis enlaces válidos,
+  requisitos, nombres, UTF-8 y formato correctos; git diff --check de las rutas
+  afectadas sin errores. Sin comprobación visual remota ni commit en este turno.
+
+## Hito — 27 de noviembre de 2026: correcciones prioritarias ROJO
+
+- Pedido: continuar el informe a partir de la revisión PIF, primero los rojos.
+- Orden de trabajo: OBS-01 (XII), OBS-02 (XIII), OBS-03 (alcance IV–VII).
+  P-007 v1 preparada y presentada para revisar XII; las otras dos continúan
+  pendientes. No se declara cerrada ninguna observación.
+- Lectura actual del Google Docs, pestaña t.0: XII/XIII siguen ausentes y
+  persiste la promesa de acciones correctivas automáticas. Fuentes de XII:
+  anexo G, E-002, validación local histórica y contrato/decisiones del proyecto.
+- Pendiente respuesta del autor sobre aprendizajes de organización del equipo;
+  no se inventaron experiencias personales ni responsabilidades individuales.
+- Rama feature/informe-academico; HEAD inicial bc90b723c61f2a1cc42460aaa9c1ab63181237ac;
+  base común con master 3d355bbfe6b67cd9c3fdc37191a42014751aa6a9.
+  Índice inicial vacío. Preexistentes: .gitignore, este handoff y su índice,
+  README del informe, P-003/P-004/P-005, registro, revisiones y plan de tres
+  semanas. Propios: P-007 y adiciones en índice de propuestas, registro y handoff.
+- Skills: pps-handoff, google-drive:google-docs, pages:write-page y pps-review.
+  TDD documental: controles de contenido, enlaces y diff; sin suites de código.
+- Google Docs sin editar. Aprobación editorial y merge pendientes; sin push.
+  Próximo paso: revisar P-007 con el autor, incorporar sus precisiones y
+  preparar XIII con inventario comprobado y revisión de entrega identificada.
+
+## Hito — 26 de noviembre de 2026: reporte de revisión mediante skill PIF
+
+- Pedido: ejecutar la skill que genera el reporte sobre el informe vigente.
+- Estado: reporte y evidencia en [revisiones](../../../informe/revisiones/README.md).
+  Son 18 observaciones (3 ROJO, 15 AMARILLO), con matriz de respuesta.
+  Word local: `.harness/pif-2026-11-26/Reporte-revision-PostureGuard-2026-11-26.docx`.
+- Fuente: Google Docs leído nuevamente y PDF exportado de 149 páginas.
+  Modificación informada por Drive: 2026-11-25 22:43:56 UTC; hash y revisión
+  de fuente registrados en el reporte y la evidencia JSON.
+- Rama conservada: `feature/informe-academico`; HEAD `bc90b72`, base común
+  `3d355bb`. Cambios anteriores de `.gitignore`, README del informe, propuestas
+  P-003/P-004/P-005, registro, handoffs e índice preservados. Plan de tres semanas
+  sin seguimiento ya existente. Propios: `informe/revisiones/` y enlaces/entradas
+  añadidos en README, registro y este handoff.
+- Hallazgos centrales: XII/XIII ausentes y contradicción de alcance IV–VII
+  frente a auditoría FortiGate de lectura. 45 entradas bibliográficas, 40 obras
+  (cinco pares duplicados); 27 entradas verificadas, 10 con discrepancias y
+  8 parciales. Sin referencias clasificadas como fabricadas o no localizadas.
+- Skills utilizadas: corregir-pif-ucp, pps-review, pps-handoff, google-docs y
+  write-page (prosa local conforme al destino establecido en el repositorio).
+  No se ejecutó el flujo Maker–Checker completo del harness ni subagentes.
+- Verificación documental: extracción PDF, controles auxiliares de formato,
+  coherencia y citas, consulta web de referencias y GitHub, inspección de muestras
+  PDF y reglamento, recálculo financiero y coincidencia literal normalizada de
+  las citas. El detector automático omitió Referencias; se descartó ese falso
+  positivo y se hizo inventario manual. Primer intento de extracción afectado
+  por salida CP1252; repetido con `-X utf8`, correcto. No hay TDD de código.
+- Dependencias instaladas en `.venv-harness` para la revisión; fuentes y
+  resultados intermedios en `.harness`, ambos ignorados. Sin pruebas del producto,
+  operaciones AWS/FortiGate, edición del Google Docs, envío al docente ni push.
+- Pendientes: revisión del autor, priorizar propuestas y obtener autorización
+  específica antes de corregir el documento de entrega. El formato renderizado
+  del Word no se comprobó por falta de LibreOffice; estructura y contenido sí.
+  Reporte sin commit; revisión y merge pendientes, sin autorización vigente.
+
 ## Hito vigente — 25 de noviembre de 2026: carga parcial de P-006
 
 - Pedido y autorización: aplicar solo X, XI, conclusión y anexo; preservar
@@ -182,8 +322,12 @@ Se verificaron los títulos inmediatamente encima de las cuatro tablas del capí
 
 P-003 v4 incorpora en III.II los actores del sistema. La tabla 3.1 reúne cuatro roles humanos y las interacciones con Amazon Bedrock y FortiGate. La propuesta sigue pendiente de aprobación para su carga.
 
-2026-11-22 · Presentada [P-005 v1](../../../informe/propuestas/P-005-capitulo-iv.md) para el capítulo IV. Se contrastaron los cuatro requisitos y el escenario financiero. Quedan pendientes la modalidad de adopción, el respaldo de los supuestos y el tratamiento de la figura 8 y de las tablas existentes antes de la carga.
+2026-11-22 · Se aprobó y cargó P-003 v4 en el capítulo III de Google Docs. Se cotejaron las cuatro secciones, el subtítulo de actores y la tabla 3.1 con la copia de trabajo, incluido su encabezado y sus seis actores. Se comprobó el contenido que precede y sigue al capítulo.
+
+2026-11-22 · Presentada [P-005 v1](../../../informe/propuestas/P-010-capitulo-iv.md#antecedente-p-005) para el capítulo IV. Se contrastaron los cuatro requisitos y el escenario financiero. Quedan pendientes la modalidad de adopción, el respaldo de los supuestos y el tratamiento de la figura 8 y de las tablas existentes antes de la carga.
 
 2026-11-23 · P-005 v2 abarca IV.I a IV.III. El límite de una eventual carga es el inicio del título IV.IV. Se precisaron la propuesta de valor y las dependencias de proveedores. Pendientes la modalidad de adopción y la aprobación editorial.
 
 2026-11-23 · P-005 v3 precisa la actividad y sus destinatarios en IV.I. IV.III distingue oferta a terceros, sustitutos internos y dependencias de licencias y API. Pendiente de aprobación para la carga hasta el final de IV.III.
+
+2026-11-23 · P-005 v4 recupera los seis apartados de IV.III del Google Docs y actualiza el análisis al alcance FortiGate de solo lectura. F-005 documenta las fuentes primarias de FireMon y Fortinet. Control documental manual de alcance, enlaces locales, subtítulos y diff. Pendiente la revisión editorial antes de la carga.

@@ -1,6 +1,6 @@
 # P-004 · Resumen del informe
 
-Versión 1 · 22 de noviembre de 2026 · Presentada para revisión. Destino: los seis párrafos entre la portada y el índice, en la pestaña t.0 del [informe académico](https://docs.google.com/document/d/1Xe4F3dk1vfgj5ROYR11ACfVK3YQc-43Za8wE-QnbIDA/edit?tab=t.0).
+Versión 1 · 22 de noviembre de 2026 · Aprobada y cargada en Google Docs. Destino: los seis párrafos entre la portada y el índice, en la pestaña t.0 del [informe académico](https://docs.google.com/document/d/1Xe4F3dk1vfgj5ROYR11ACfVK3YQc-43Za8wE-QnbIDA/edit?tab=t.0).
 
 ## Estado de los requisitos
 
@@ -22,4 +22,4 @@ Se propone sustituir el resumen completo. El problema y el alcance proceden del 
 
 ## Aprobación y carga
 
-Pendiente de aprobación editorial para su carga en Google Docs.
+El 22 de noviembre de 2026 se aprobó y cargó P-004 v1. Se cotejaron los tres párrafos (278 palabras) con la propuesta y se verificó el salto de página que precede al índice.

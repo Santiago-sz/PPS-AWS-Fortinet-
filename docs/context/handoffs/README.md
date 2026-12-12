@@ -7,7 +7,8 @@ con la rama, el commit y los cambios pendientes de Git.
 
 | Tarea | Estado |
 |---|---|
-| [2026-11-21-informe-academico](2026-11-21-informe-academico.md) | Base documental integrada; continuación en `feature/informe-academico` |
+| [2026-11-25-plan-tres-semanas](2026-11-25-plan-tres-semanas.md) | Plan del 26/11 al 16/12. Aprobación docente pendiente y presentación tentativa el 23/12 |
+| [2026-11-21-informe-academico](2026-11-21-informe-academico.md) | P-007 v3 cargada; P-008 v1 diagnostica OBS-03 y propone IV.IV; consultas al autor pendientes; XIII e índice pendientes |
 | [2026-11-15-local-functional-validation](2026-11-15-local-functional-validation.md) | Flujo local aceptado e integrado en `master`; E2E real pendiente; rama terminada eliminada |
 | [2026-11-15-branch-cleanup-policy](2026-11-15-branch-cleanup-policy.md) | Regla de limpieza de ramas; merge pendiente |
 | [2026-11-15-functional-test-readiness](2026-11-15-functional-test-readiness.md) | Tres correcciones verificadas; revisión y merge pendientes |

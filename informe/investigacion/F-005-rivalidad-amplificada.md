@@ -1,6 +1,6 @@
 # F-005 · Alternativas para la auditoría de políticas de firewall
 
-Capítulo IV, apartado IV.III de [P-005](../propuestas/P-005-capitulo-iv.md). Fuentes consultadas el 23 de noviembre de 2026. Estado editorial: propuesta en revisión.
+Capítulo IV, apartado IV.III de [P-005](../propuestas/P-010-capitulo-iv.md#antecedente-p-005). Fuentes consultadas el 23 de noviembre de 2026. Estado editorial: propuesta en revisión.
 
 La pregunta que orienta esta ficha es qué alternativas documentadas pueden cubrir la revisión de reglas y la evaluación de controles que el borrador inicial asociaba al monitoreo de infraestructura cloud. Los hallazgos siguientes son paráfrasis.
 

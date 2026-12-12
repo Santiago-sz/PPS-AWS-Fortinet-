@@ -10,6 +10,33 @@ proporcionada por el autor. Esta síntesis no sustituye el reglamento.
 
 ## Requisitos por capítulo
 
+### Base de carga indicada por el autor el 10/12/2026
+
+Preparar y revisar una propuesta por capítulo. Antes de cargarla, contrastar sus apartados con este temario y con la ficha correspondiente. La siguiente síntesis registra la pauta proporcionada por el autor.
+
+| Sección | Contenido que debe incluirse |
+|---|---|
+| 24.1 · Resumen | Síntesis del proyecto. |
+| 24.2 · Índice | Índices de capítulos, anexos, tablas y figuras. |
+| 24.3.I · Definición del proyecto | Origen; misión, visión y objetivos; necesidad o problema; ODS asociadas y diferenciales; descripción breve y descripción detallada del sistema de información. |
+| 24.3.II · Relevamiento e investigación de mercado | Fuentes de datos; instrumentos, dinámicas y alcance; datos recabados; gráficos y variables de análisis; análisis de la información; conclusiones del relevamiento. |
+| 24.3.III · Entorno y dominio | Entorno, dominio, alcance del sistema y alcance del proyecto, límites. |
+| 24.3.IV · Modelo de negocios | Actividades, mercado general y tecnología; visión y misión; rivalidad amplificada con identificación de competidores actuales, potenciales y sustitutos, proveedores y clientes; mapeo de competencia. Consulta pendiente del autor: COCOMO. |
+| 24.3.V · Planificación | Iteraciones, sprints o etapas; entregables de cada etapa; organización del equipo; cronograma. Para la modalidad del ítem 23.2, describir el MVP a entregar. Para las modalidades 23.1 o 23.3, describir la implementación del sistema. |
+| 24.3.VI · Metodologías de gestión | Técnicas o prácticas de ingeniería de software, trazabilidad, gestión de configuración y pruebas del proyecto. |
+| 24.3.VII · Marketing | Producto y experiencia; dinámicas de intercambio por perfil de interesado o usuario; estrategias de publicidad y promoción e iniciativa de participación; canales. |
+| 24.3.VIII · Propiedad intelectual | Marca y activos a proteger, clases internacionales seleccionadas y resultados de búsquedas en la plataforma del INPI. |
+| 24.3.IX · Diseño de solución | Arquitectura del sistema, diseño de la solución, modelo de datos, infraestructura de comunicaciones y servidores, entornos de trabajo y solución. |
+| 24.3.X · Recursos | Recursos humanos, físicos y materiales, financieros, tecnológicos y otros recursos del proyecto. |
+| 24.3.XI · Oportunidades | Canvas del proyecto y oportunidades futuras de escalamiento, innovación y nuevos proyectos. |
+| 24.3.XII · Lecciones aprendidas | Aspectos positivos y aspectos a mejorar. |
+| 24.3.XIII · Entregables | Código fuente del proyecto y documentación. |
+| 24.4 · Conclusiones del proyecto | Conclusión general con inicio en página nueva. |
+| 24.5 · Bibliografía | Bibliografía del proyecto. |
+| 24.6 · Anexos | Información aclaratoria o suplementaria. Anexo I: datos relevados. Anexo II: documentos del entorno o dominio. Anexo III: otros anexos. Pueden incorporarse anexos adicionales cuando se necesiten, por ejemplo, folletería, tablas o nomogramas de publicaciones comerciales utilizados en cálculos. |
+
+### Fichas de requisitos
+
 Las trece fichas desarrollan el temario del art. 24.3 y la estructura del
 art. 22.4. Los requisitos reglamentarios tienen identificadores `R-XX-YY` para
 vincularlos posteriormente con secciones, evidencia y propuestas. Su definición
@@ -49,6 +76,14 @@ la versión vigente de Google Docs. Los hallazgos preliminares del
 [contexto](../contexto.md) no reemplazan esa revisión.
 
 ## Requisitos transversales y secciones complementarias
+
+Por indicación del autor, la conclusión debe comenzar en una página nueva, con un salto de página antes del título, igual que los demás capítulos.
+
+Colocar el número y el nombre de cada tabla debajo de su última fila, en cursiva de 10 puntos. Cuando la tabla requiera una nota aclaratoria, escribirla en el párrafo siguiente, en letra redonda de 10 puntos.
+
+Aplicar fondo gris claro (`#EEEEEE`) y texto en negrita a todas las celdas de la primera fila de cada tabla.
+
+Colocar el número y el nombre de cada figura debajo de la imagen, en cursiva de 10 puntos. Cuando corresponda una nota explicativa o de fuente, escribirla debajo del rótulo, en un párrafo aparte de 10 puntos sin cursiva.
 
 Estos puntos se comprueban además del contenido de los trece capítulos.
 
