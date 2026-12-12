@@ -331,3 +331,7 @@ P-003 v4 incorpora en III.II los actores del sistema. La tabla 3.1 reúne cuatro
 2026-11-23 · P-005 v3 precisa la actividad y sus destinatarios en IV.I. IV.III distingue oferta a terceros, sustitutos internos y dependencias de licencias y API. Pendiente de aprobación para la carga hasta el final de IV.III.
 
 2026-11-23 · P-005 v4 recupera los seis apartados de IV.III del Google Docs y actualiza el análisis al alcance FortiGate de solo lectura. F-005 documenta las fuentes primarias de FireMon y Fortinet. Control documental manual de alcance, enlaces locales, subtítulos y diff. Pendiente la revisión editorial antes de la carga.
+
+## Integración del 12 de diciembre de 2026
+
+Con autorización explícita del desarrollador, se publicó en master el merge 96bb560 de feature/informe-academico hasta b42bfa7. Se verificaron las exclusiones de ambas ramas, los enlaces del índice de handoffs, el JSON de evidencia y el diff preparado. Tras confirmar la integración en origin/master se eliminaron las ramas local y remota feature/informe-academico.
