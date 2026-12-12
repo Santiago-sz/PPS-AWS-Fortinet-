@@ -1,72 +1,27 @@
 from PySide6.QtCore import Qt, QRectF
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
     QFrame,
-    QLabel,
-    QVBoxLayout,
     QHBoxLayout,
+    QHeaderView,
+    QLabel,
     QPushButton,
+    QStyle,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
     QTableWidget,
     QTableWidgetItem,
-    QHeaderView,
-    QAbstractItemView,
+    QVBoxLayout,
     QWidget,
 )
 
-COLORS = {
-    "pass": "#147d68",
-    "fail": "#c3414b",
-    "indeterminate": "#b57916",
-    "not_applicable": "#6e7d91",
-    "not_evaluated": "#b6bfcd",
-    "anomaly": "#8b52b7",
-}
+from . import theme
+from .theme import COLORS
 
-STYLE = """
-QWidget { font-family: 'Segoe UI'; font-size: 13px; color: #22334b; }
-QMainWindow, QDialog { background: #f3f5f9; }
-QWidget#page { background: #f3f5f9; }
-QLabel { background: transparent; }
-QFrame#sidebar { background: #D8E2ED; border: none; }
-QFrame#sidebar QLabel { color: #17324D; }
-QListWidget#navigation { background: transparent; border: none; color: #17324D; outline: 0; }
-QListWidget#navigation::item { padding: 14px 12px; margin: 3px 0; border-radius: 7px; }
-QListWidget#navigation::item:hover { background: #DCE7EF; }
-QListWidget#navigation::item:selected { color: #17324D; background: #D2E8E3; border-left: 3px solid #00857D; }
-QFrame#card { background: white; border: 1px solid #e0e6ef; border-radius: 10px; }
-QLabel#eyebrow { font-size: 11px; font-weight: 700; color: #748399; }
-QLabel#title { font-size: 25px; font-weight: 700; color: #172b44; }
-QLabel#subtitle { color: #6d7d91; }
-QLabel#cardTitle { font-size: 15px; font-weight: 600; }
-QLabel#metric { font-size: 28px; font-weight: 700; }
-QLabel#warning { background: #fff4df; border: 1px solid #ecd3a0; color: #815812;
-                 padding: 12px; border-radius: 7px; }
-QLabel#notice { background: #eaf2fb; color: #315d86; padding: 10px; border-radius: 7px; }
-QPushButton { background: white; border: 1px solid #d4dce7; border-radius: 6px;
-              padding: 8px 13px; font-weight: 600; }
-QPushButton:hover { background: #edf3fa; border-color: #9aadc5; }
-QPushButton:pressed { background: #e0e9f3; }
-QPushButton#primary { background: #167965; color: white; border-color: #167965; }
-QPushButton#primary:hover { background: #116553; }
-QPushButton:disabled { background: #edf0f5; color: #98a3b2; border-color: #e1e5ec; }
-QPushButton:focus, QLineEdit:focus, QComboBox:focus, QTableWidget:focus,
-QListWidget:focus, QPlainTextEdit:focus { border: 2px solid #268bcd; }
-QLineEdit, QComboBox, QDateEdit, QSpinBox, QPlainTextEdit { background: white;
-    border: 1px solid #d5deea; padding: 7px; border-radius: 5px; min-height: 20px; }
-QComboBox::drop-down { border: none; width: 24px; }
-QTableWidget { background: white; alternate-background-color: #f8fafc;
-               border: none; gridline-color: #edf0f5; selection-background-color: #e0f0eb;
-               selection-color: #173b32; }
-QTableWidget::item { padding: 9px; border-bottom: 1px solid #edf0f5; }
-QHeaderView::section { background: #f7f9fc; padding: 10px 9px; border: none;
-                       border-bottom: 1px solid #e1e7f0; color: #728198; font-size: 11px; }
-QScrollArea { border: none; background: transparent; }
-QScrollBar:vertical { background: #eef1f6; width: 10px; }
-QScrollBar::handle:vertical { background: #bcc8d6; min-height: 30px; border-radius: 5px; }
-QProgressBar { border: none; background: #e8edf4; border-radius: 4px; height: 8px; }
-QProgressBar::chunk { background: #23957d; border-radius: 4px; }
-QToolTip { background: #20364f; color: white; padding: 6px; border: none; }
-"""
+# Dato del ítem que indica el tono de la etiqueta de estado (ver `theme.PILLS`).
+TONE_ROLE = Qt.ItemDataRole.UserRole + 1
 
 
 def label(text, name=None, wrap=False):
@@ -87,51 +42,195 @@ def button(text, callback, primary=False):
     return widget
 
 
+def set_action(widget, enabled, reason, hint=""):
+    """Habilita o deshabilita una acción y deja dicho por qué (o qué hace) en su ayuda.
+
+    Cuando la precondición se cumple, la ayuda pasa a describir la acción: así el texto
+    del motivo nunca queda pegado a un botón que ya funciona.
+    """
+    widget.setEnabled(enabled)
+    text = hint if enabled else reason
+    widget.setToolTip(text)
+    widget.setStatusTip(text)
+    widget.setAccessibleDescription(text)
+
+
+def set_tone(widget, tone):
+    """Fija la propiedad `tone` que usa la hoja de estilos y vuelve a aplicar el estilo."""
+    widget.setProperty("tone", tone)
+    widget.style().unpolish(widget)
+    widget.style().polish(widget)
+
+
 def card(title=None):
     frame = QFrame()
     frame.setObjectName("card")
     layout = QVBoxLayout(frame)
-    layout.setContentsMargins(20, 18, 20, 18)
-    layout.setSpacing(12)
+    layout.setContentsMargins(theme.SPACE_4 + 4, theme.SPACE_4, theme.SPACE_4 + 4, theme.SPACE_4)
+    layout.setSpacing(theme.SPACE_3)
     if title:
         layout.addWidget(label(title, "cardTitle"))
     return frame, layout
 
 
 def row(*widgets):
+    """Fila horizontal; un elemento puede ser `(widget, estiramiento)`."""
     container = QWidget()
     layout = QHBoxLayout(container)
     layout.setContentsMargins(0, 0, 0, 0)
-    layout.setSpacing(10)
-    for widget in widgets:
-        layout.addWidget(widget)
+    layout.setSpacing(theme.SPACE_3)
+    for item in widgets:
+        widget, stretch = item if isinstance(item, tuple) else (item, 0)
+        layout.addWidget(widget, stretch)
     return container
 
 
-def table(headers):
-    widget = QTableWidget(0, len(headers))
+class PillDelegate(QStyledItemDelegate):
+    """Dibuja el texto de la celda como etiqueta redondeada según su tono."""
+
+    def paint(self, painter, option, index):
+        tone = index.data(TONE_ROLE)
+        if not tone:
+            super().paint(painter, option, index)
+            return
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        text, opt.text = opt.text, ""
+        style = opt.widget.style() if opt.widget else QApplication.style()
+        style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt, painter, opt.widget)
+        foreground, background = theme.PILLS.get(tone, theme.PILLS["neutral"])
+        font = QFont(opt.font)
+        font.setBold(True)
+        metrics = QFontMetrics(font)
+        area = opt.rect.adjusted(theme.SPACE_3, 0, -theme.SPACE_2, 0)
+        padding = theme.SPACE_3
+        elided = metrics.elidedText(text, Qt.TextElideMode.ElideRight, area.width() - 2 * padding)
+        height = metrics.height() + theme.SPACE_2
+        pill = QRectF(
+            area.left(),
+            area.center().y() - height / 2 + 0.5,
+            metrics.horizontalAdvance(elided) + 2 * padding,
+            height,
+        )
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        border = QColor(foreground)
+        border.setAlpha(90)
+        painter.setPen(QPen(border, 1))
+        painter.setBrush(QColor(background))
+        painter.drawRoundedRect(pill, height / 2, height / 2)
+        painter.setPen(QColor(foreground))
+        painter.setFont(font)
+        painter.drawText(pill, Qt.AlignmentFlag.AlignCenter, elided)
+        painter.restore()
+
+
+def fluid(minimum=70, weight=1):
+    """Columna que reparte el ancho libre según su peso, sin bajar de `minimum` px."""
+    return ("fluid", minimum, weight)
+
+
+class StateTable(QTableWidget):
+    """Tabla que, sin filas, muestra un mensaje que dice qué hacer a continuación."""
+
+    def __init__(self, columns):
+        super().__init__(0, columns)
+        self._specs = []
+        self._empty_text = ""
+        self.empty_label = QLabel(self.viewport())
+        self.empty_label.setObjectName("empty")
+        self.empty_label.setWordWrap(True)
+        self.empty_label.setTextFormat(Qt.TextFormat.PlainText)
+        self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.empty_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.empty_label.hide()
+
+    def set_empty_text(self, text):
+        self._empty_text = text
+        self.empty_label.setText(text)
+        self.setAccessibleDescription(text if self.rowCount() == 0 else "")
+        self.refresh_empty()
+
+    def empty_text(self):
+        return self._empty_text
+
+    def refresh_empty(self):
+        self.empty_label.setGeometry(self.viewport().rect())
+        self.empty_label.setVisible(self.rowCount() == 0 and bool(self._empty_text))
+
+    def set_widths(self, specs):
+        """Ancho por columna: entero fijo o `fluid(...)`; las fluidas se recalculan al cambiar de tamaño."""
+        self._specs = list(specs)
+        for column, spec in enumerate(self._specs):
+            if isinstance(spec, int):
+                self.setColumnWidth(column, spec)
+        self.apply_widths()
+
+    def apply_widths(self):
+        fluids = [(c, s) for c, s in enumerate(self._specs) if not isinstance(s, int)]
+        if not fluids:
+            return
+        fixed = sum(s for s in self._specs if isinstance(s, int))
+        free = max(self.viewport().width() - fixed, 0)
+        weight = sum(spec[2] for _column, spec in fluids)
+        for column, spec in fluids:
+            self.setColumnWidth(column, max(spec[1], int(free * spec[2] / weight)))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.apply_widths()
+        self.refresh_empty()
+
+
+def table(headers, widths=None, pills=(), name="", empty="", min_height=190):
+    """Tabla de solo lectura. `widths`: por columna un entero (px) o `fluid(mínimo, peso)`."""
+    widget = StateTable(len(headers))
     widget.setHorizontalHeaderLabels(headers)
-    widget.setAlternatingRowColors(True)
+    widget.setAlternatingRowColors(False)
     widget.setShowGrid(False)
+    widget.setWordWrap(False)
+    widget.setTextElideMode(Qt.TextElideMode.ElideRight)
     widget.verticalHeader().hide()
-    widget.verticalHeader().setDefaultSectionSize(48)
+    widget.verticalHeader().setDefaultSectionSize(theme.ROW_HEIGHT)
     widget.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
     widget.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
     widget.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-    widget.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
-    widget.horizontalHeader().setStretchLastSection(True)
-    widget.setMinimumHeight(190)
+    widget.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+    header = widget.horizontalHeader()
+    header.setStretchLastSection(False)
+    header.setMinimumSectionSize(70)
+    header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+    header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
+    widget.set_widths(
+        [fluid() if spec == "stretch" else spec for spec in widths or ["stretch"] * len(headers)]
+    )
+    if pills:
+        delegate = PillDelegate(widget)
+        widget._delegate = delegate
+        for column in pills:
+            widget.setItemDelegateForColumn(column, delegate)
+    if name:
+        widget.setAccessibleName(name)
+    widget.setMinimumHeight(min_height)
+    widget.set_empty_text(empty)
     return widget
 
 
-def fill_table(widget, rows):
+def fill_table(widget, rows, tones=None):
+    """Llena la tabla. `tones`: {columna: función(valor) -> tono} para las etiquetas."""
+    tones = tones or {}
     widget.setSortingEnabled(False)
     widget.setRowCount(len(rows))
     for index, values in enumerate(rows):
         for col, value in enumerate(values):
             item = QTableWidgetItem(str(value))
             item.setData(Qt.ItemDataRole.UserRole, index)
+            item.setToolTip(str(value))
+            if col in tones:
+                item.setData(TONE_ROLE, tones[col](value))
             widget.setItem(index, col, item)
+    if hasattr(widget, "refresh_empty"):
+        widget.refresh_empty()
 
 
 class Donut(QWidget):
@@ -152,7 +251,7 @@ class Donut(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         size = min(self.width(), self.height()) - 30
         rect = QRectF((self.width() - size) / 2, (self.height() - size) / 2, size, size)
-        painter.setPen(QPen(QColor("#e9edf3"), 14))
+        painter.setPen(QPen(QColor(theme.BORDER), 14))
         painter.drawEllipse(rect)
         total = sum(self.counts.get(status, 0) for status in COLORS)
         angle = 90 * 16
@@ -161,10 +260,22 @@ class Donut(QWidget):
             painter.setPen(QPen(QColor(color), 14))
             painter.drawArc(rect, angle, -span)
             angle -= span
-        painter.setPen(QColor("#172b44"))
+        painter.setPen(QColor(theme.INK))
         font = painter.font()
         font.setPointSize(25)
         font.setBold(True)
         painter.setFont(font)
         painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, self.text)
         painter.end()
+
+
+def actions_row(*buttons, hint=""):
+    """Pie de un panel: ayuda a la izquierda y las acciones alineadas a la derecha."""
+    container = QWidget()
+    layout = QHBoxLayout(container)
+    layout.setContentsMargins(0, 0, 0, 0)
+    layout.setSpacing(theme.SPACE_3)
+    layout.addWidget(label(hint, "hint", True), 1)
+    for widget in buttons:
+        layout.addWidget(widget, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+    return container

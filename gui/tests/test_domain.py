@@ -2,12 +2,14 @@ import json
 
 import pytest
 
+from report_fixtures import KEPT, LEAKS, LEAK_NEEDLES
 from pps_desktop.domain import (
     RUN_STATUSES,
     normalize,
     normalize_remediation,
     inspect_policy,
     load_pair,
+    newest_first,
     redact,
 )
 
@@ -150,6 +152,37 @@ def test_remediation_normalized_redacted_and_counted():
     assert normalize_remediation("texto") is None
 
 
+def test_finding_degraded_by_missing_data_shows_reason_and_no_proposal():
+    manifest, report = pair()
+    proposal = {"summary": "Restringir administradores.", "steps": [], "fortigate_cli": None}
+    manifest["checks"][3]["remediation"] = proposal
+    manifest["checks"][2]["remediation"] = proposal
+    reason = "Datos no disponibles: el endpoint `admins` devolvió una respuesta vacía."
+    report["findings"][3].update(
+        {
+            "evidence": "total_admins=0",
+            "remediation": None,
+            "reported_status": "pass",
+            "data_gaps": [{"endpoint": "admins", "kind": "empty_not_possible"}],
+            "status_reason": reason,
+        }
+    )
+    result = normalize(manifest, report)
+    rows = {r["check_id"]: r for r in result["rows"]}
+    degraded = rows["4"]
+    assert degraded["status"] == "indeterminate"
+    assert degraded["status_reason"] == reason
+    assert degraded["reported_status"] == "pass"
+    # El resultado informado no cuenta como aprobado.
+    assert result["counts"]["pass"] == 2 and result["counts"]["indeterminate"] == 1
+    # Sin evidencia no se presenta la propuesta del manifest.
+    assert degraded["remediation"] is None
+    assert rows["3"]["remediation"] is not None
+    assert result["remediation_count"] == 1
+    # Un hallazgo sin lagunas no gana texto.
+    assert rows["1"]["status_reason"] is None and rows["1"]["reported_status"] is None
+
+
 def test_awaiting_approval_has_label_and_is_not_terminal():
     from pps_desktop.domain import TERMINAL
 
@@ -163,3 +196,96 @@ def test_redaction():
         "nested": {"password": "[OCULTO]"},
     }
     assert "abc" not in redact("token=abc Bearer abc")
+
+
+def test_newest_first_orders_by_date_and_keeps_undated_items_last():
+    items = [
+        {"id": "old", "started_at": "2026-11-22T00:18:01Z"},
+        {"id": "undated"},
+        {"id": "new", "started_at": "2026-11-25T00:30:11Z"},
+        {"id": "invalid", "started_at": "not-a-date"},
+        {"id": "middle", "started_at": "2026-11-23T02:07:33+00:00"},
+    ]
+    ordered = newest_first(items, "started_at")
+    assert [item["id"] for item in ordered] == ["new", "middle", "old", "undated", "invalid"]
+    assert [item["id"] for item in items][0] == "old"  # the input list is not modified
+
+
+def test_newest_first_puts_the_later_item_first_when_dates_tie():
+    items = [
+        {"id": "first", "started_at": "2026-11-23T03:05:57Z"},
+        {"id": "second", "started_at": "2026-11-23T03:05:57Z"},
+    ]
+    assert [item["id"] for item in newest_first(items, "started_at")] == ["second", "first"]
+
+
+def test_rows_carry_references_data_gaps_notes_and_policy_file():
+    manifest = {"run_id": "r", "policy_key": "policies/norma.pdf", "checks": [{"check_id": "1"}]}
+    report = {
+        "run_id": "r",
+        "policy_key": "policies/norma.pdf",
+        "status": "completed",
+        "notes": ["nota"],
+        "findings": [
+            {
+                "check_id": "1",
+                "status": "indeterminate",
+                "references": [{"source": "nist/a.pdf", "score": 0.5}],
+                "data_gaps": [{"endpoint": "admins", "kind": "unreadable"}],
+            }
+        ],
+    }
+    result = normalize(manifest, report)
+    row = result["rows"][0]
+    assert row["references"] == [{"source": "nist/a.pdf", "score": 0.5}]
+    assert row["data_gaps"] == [{"endpoint": "admins", "kind": "unreadable"}]
+    assert result["notes"] == ["nota"]
+    assert result["policy_file"] == "norma.pdf"
+
+
+def test_rows_without_references_or_notes_have_safe_defaults():
+    result = normalize(*pair())
+    assert result["rows"][0]["references"] == []
+    assert result["rows"][0]["data_gaps"] == []
+    assert result["notes"] == []
+    assert result["policy_file"] is None
+
+
+def test_redact_hides_account_ids_and_full_s3_uris():
+    text = "rol arn:aws:iam::123456789012:role/x, cuenta 123456789012, s3://bucket/reports/a.json"
+    cleaned = redact(text)
+    assert "123456789012" not in cleaned and "s3://" not in cleaned
+    assert redact("serie 202609281242 sin cambios") == "serie 202609281242 sin cambios"
+
+
+def test_full_s3_uri_in_reference_source_is_reduced_to_the_key():
+    manifest = {"run_id": "r", "checks": [{"check_id": "1"}]}
+    report = {
+        "run_id": "r",
+        "findings": [
+            {"check_id": "1", "status": "pass", "references": [{"source": "s3://b/nist/x.pdf"}]}
+        ],
+    }
+    assert normalize(manifest, report)["rows"][0]["references"][0]["source"] == "nist/x.pdf"
+
+
+@pytest.mark.parametrize("text", LEAKS)
+def test_redact_hides_every_known_account_or_bucket_form(text):
+    cleaned = redact(text)
+    assert not any(needle in cleaned for needle in LEAK_NEEDLES), cleaned
+    assert "[OCULTO]" in cleaned
+
+
+def test_redact_hides_account_id_in_dict_values():
+    assert redact({"AccountId": "123456789012"}) == {"AccountId": "[OCULTO]"}
+    assert redact({"account_id": 123456789012}) == {"account_id": "[OCULTO]"}
+
+
+@pytest.mark.parametrize("text", KEPT)
+def test_redact_keeps_serials_hashes_timestamps_and_audit_ids(text):
+    assert redact(text) == text
+
+
+def test_s3_uri_pattern_leaves_closing_punctuation_alone():
+    assert redact("ver (s3://b/k.json), luego") == "ver ([OCULTO]), luego"
+    assert redact("destino s3://b/k.json.") == "destino [OCULTO]."

@@ -22,6 +22,32 @@ Consultar los procedimientos completos en:
 - [Desktop](../../gui/README.md) y [contrato API](../../gui/API_CONTRACT.md).
 - [CI](../../.github/workflows/ci.yml): verificaciones automatizadas vigentes.
 
+## Dependencias reproducibles
+
+Cada componente Python tiene un `requirements-lock.txt` con las versiones
+exactas de todas sus dependencias, incluidas las transitivas y las de
+desarrollo: `audit-engine/`, `local-api/` y `gui/`. Están resueltos para
+Python 3.12 y son válidos en Windows y Linux. Para instalar un entorno
+idéntico:
+
+```bash
+python -m pip install -r audit-engine/requirements-lock.txt
+python -m pip install -r local-api/requirements-lock.txt && python -m pip install --no-deps -e local-api
+python -m pip install -r gui/requirements-lock.txt && python -m pip install --no-deps -e gui
+```
+
+Al cambiar un manifiesto (`requirements*.txt` o `pyproject.toml`), regenerar
+el archivo del componente con `uv` y commitearlo junto con el cambio:
+
+```bash
+cd audit-engine && uv pip compile requirements.txt requirements-dev.txt --universal --python-version 3.12 -o requirements-lock.txt
+cd local-api && uv pip compile pyproject.toml --extra dev --extra aws --universal --python-version 3.12 -o requirements-lock.txt
+cd gui && uv pip compile pyproject.toml --extra dev --universal --python-version 3.12 -o requirements-lock.txt
+```
+
+`boto3` no figura en el archivo de `audit-engine/`: en Lambda lo aporta el
+entorno de ejecución y la CI lo instala aparte.
+
 ## Ciclo de trabajo acordado: tests primero
 
 Para funcionalidad o corrección de errores: definir aceptación, escribir los

@@ -53,7 +53,7 @@ jobs:
       - name: pytest
         # En Linux el test del backstop SIGALRM del sandbox corre de verdad
         # (en Windows se salta). Conteo esperado, inferido de la corrida en
-        # Windows (572 passed, 1 skipped) y no observado: 573 passed, 0 skipped.
+        # Windows (620 passed, 1 skipped) y no observado: 621 passed, 0 skipped.
         run: python -m pytest -q -p no:cacheprovider
 
   api:
@@ -84,7 +84,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libegl1 libgl1 libxkbcommon0 libdbus-1-3 libxcb-cursor0
+            libegl1 libgl1 libxkbcommon0 libdbus-1-3 libxcb-cursor0             libfontconfig1 fonts-dejavu-core
+        # Las fuentes hacen falta para el texto de los PDF de los tests: sin ellas Qt
+        # (offscreen) dibuja recuadros y los tests de texto del PDF se omiten.
       - name: Install pps-desktop[dev]
         run: python -m pip install -e "gui[dev]"
       - name: ruff check

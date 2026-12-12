@@ -59,6 +59,36 @@ def local_time(value):
         return "Fecha inválida"
 
 
+def newest_first(items, field):
+    """Copia ordenada de la más reciente a la más antigua según `field`.
+
+    Los elementos sin fecha válida quedan al final. Ante fechas iguales, va
+    primero el que el servicio entregó después.
+    """
+
+    def moment(item):
+        try:
+            date = datetime.fromisoformat(str(item.get(field) or "").replace("Z", "+00:00"))
+            return date.timestamp() if date.tzinfo else None
+        except ValueError:
+            return None
+
+    dated = [(moment(item), index, item) for index, item in enumerate(items)]
+    known = sorted(
+        (entry for entry in dated if entry[0] is not None),
+        key=lambda entry: entry[:2],
+        reverse=True,
+    )
+    unknown = sorted((entry for entry in dated if entry[0] is None), key=lambda entry: entry[1])
+    return [entry[2] for entry in known + unknown]
+
+
+def _bucket_suffix(match):
+    """Oculta la cuenta al final de un nombre tipo bucket, no de un UUID ni de un hash."""
+    prefix = match.group(1)
+    return prefix + "[OCULTO]" if re.search(r"[g-z]", prefix) else match.group(0)
+
+
 def redact(value):
     """Defense in depth; the remote service must also sanitize evidence."""
     if isinstance(value, dict):
@@ -66,6 +96,10 @@ def redact(value):
             key: "[OCULTO]"
             if re.search(
                 r"password|passwd|secret|token|api.?key|authorization|private.?key", key, re.I
+            )
+            or (
+                re.fullmatch(r"(?i)account[_ -]?id", str(key))
+                and re.fullmatch(r"\s*\d{12}\s*", str(item))
             )
             else redact(item)
             for key, item in value.items()
@@ -81,6 +115,28 @@ def redact(value):
             value,
         )
         value = re.sub(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b", "[OCULTO]", value)
+        # URL de AWS (incluidas las prefirmadas) y parámetros de firma sueltos.
+        value = re.sub(
+            r"(?i)\bhttps?://[^\s\"'<>]*?amazonaws\.com(?:[^\s\"'<>]*[^\s\"'<>.,;:)\]}])?",
+            "[OCULTO]",
+            value,
+        )
+        value = re.sub(r"(?i)\b(X-Amz-[\w-]+=)[^&\s\"'<>]+", r"\1[OCULTO]", value)
+        # Un URI de S3 completo lleva el bucket; la puntuación final no forma parte.
+        value = re.sub(r"(?i)\bs3a?://[^\s\"'<>]*[^\s\"'<>.,;:)\]}]", "[OCULTO]", value)
+        # Id de cuenta AWS: en cualquier ARN, tras «account»/«cuenta» (también como clave
+        # JSON) y como sufijo de un nombre de bucket en minúsculas (`prefijo-…-<cuenta>`).
+        value = re.sub(
+            r"(?i)\barn:aws[\w-]*:[^\s\"'<>,;)]+",
+            lambda m: re.sub(r"(?<!\d)\d{12}(?!\d)", "[OCULTO]", m.group(0)),
+            value,
+        )
+        value = re.sub(
+            r"(?i)\b((?:account(?:[_ -]?id)?|cuenta(?: aws)?)[\"']?\s*[:=]?\s*[\"']?)\d{12}\b",
+            r"\1[OCULTO]",
+            value,
+        )
+        value = re.sub(r"(?<![\w.-])((?:[a-z0-9.]+-)+)\d{12}(?!\d)", _bucket_suffix, value)
     return value
 
 
@@ -99,6 +155,28 @@ def normalize_remediation(value):
     if not (result["summary"] or result["steps"] or result["fortigate_cli"]):
         return None
     return result
+
+
+def policy_file_name(*keys):
+    """Nombre de archivo del documento auditado, a partir de la clave de su objeto."""
+    for key in keys:
+        if isinstance(key, str) and key.strip().strip("/"):
+            return redact(key.strip().rstrip("/").rsplit("/", 1)[-1])
+    return None
+
+
+def clean_references(value):
+    """Referencias `{source, score}` con la clave del objeto, nunca un URI completo."""
+    if not isinstance(value, list):
+        return []
+    cleaned = []
+    for entry in value:
+        source = entry.get("source") if isinstance(entry, dict) else None
+        if not isinstance(source, str) or not source.strip():
+            continue
+        source = re.sub(r"(?i)^s3a?://[^/]+/", "", source.strip())
+        cleaned.append({"source": redact(source), "score": entry.get("score")})
+    return cleaned
 
 
 def section(check):
@@ -184,9 +262,22 @@ def normalize(manifest, report, context=None):
                 "finding_id": finding.get("id"),
                 "definitions": redact([c for c in checks if c["check_id"] == cid]),
                 "follow_up": finding.get("follow_up", {}),
-                "remediation": normalize_remediation(
-                    finding.get("remediation") or check.get("remediation")
-                ),
+                # Un hallazgo que el executor dejó en `indeterminate` por un dato
+                # ausente trae `data_gaps`: sin evidencia no se presenta la
+                # propuesta del manifest.
+                "remediation": None
+                if finding.get("data_gaps")
+                else normalize_remediation(finding.get("remediation") or check.get("remediation")),
+                "references": clean_references(finding.get("references")),
+                "data_gaps": redact(finding["data_gaps"])
+                if isinstance(finding.get("data_gaps"), list)
+                else [],
+                "status_reason": redact(str(finding["status_reason"]))
+                if finding.get("status_reason")
+                else None,
+                "reported_status": str(finding["reported_status"])
+                if finding.get("reported_status")
+                else None,
             }
         )
     unknown = [redact(f) for f in findings if f["check_id"] not in expected]
@@ -207,6 +298,10 @@ def normalize(manifest, report, context=None):
         "status": report.get("status", "unknown"),
         "timestamp": report.get("timestamp"),
         "policy_sha256": manifest.get("policy_sha256"),
+        "policy_file": policy_file_name(report.get("policy_key"), manifest.get("policy_key")),
+        "notes": [redact(str(n)) for n in report.get("notes", []) if n]
+        if isinstance(report.get("notes"), list)
+        else [],
         "counts": {
             **{key: counts[key] for key in STATUSES},
             "expected": total,
@@ -218,9 +313,7 @@ def normalize(manifest, report, context=None):
         "rows": rows,
         # Solo se cuentan propuestas de controles fallidos o indeterminados: es lo que
         # la interfaz muestra. Un control aprobado no requiere remediación.
-        "remediation_count": sum(
-            1 for r in rows if r["remediation"] and r["status"] in ACTIONABLE
-        ),
+        "remediation_count": sum(1 for r in rows if r["remediation"] and r["status"] in ACTIONABLE),
         "groups": dict(groups),
         "anomalies": anomalies,
         "unknown_findings": unknown,
