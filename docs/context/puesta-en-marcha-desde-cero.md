@@ -21,8 +21,8 @@ confiar en cada paso:
    el entorno virtual: [sección 3](#3-instalación-desde-cero-en-windows).
 2. Configurar el perfil de AWS y comprobar que los recursos existen, solo con
    lecturas: [sección 4](#4-acceso-a-aws).
-3. Correr los tests: [sección 5](#5-tests-y-linters). Resultado esperado: 755,
-   53 y 67 aprobados.
+3. Correr los tests: [sección 5](#5-tests-y-linters). Resultado esperado: 756,
+   53 y 192 aprobados.
 4. Hacer la demostración que no necesita FortiGate:
    [sección 6](#6-guion-de-demostración).
 5. Leer el estado y lo que sigue: [sección 9](#9-estado-actual-defectos-conocidos-y-próximos-pasos).
@@ -134,8 +134,8 @@ cd PPS-AWS-Fortinet-
 git status --short --branch
 ```
 
-Resultado esperado: `## master...origin/master` y ningún cambio pendiente. [NV]
-para un clon nuevo; la URL sale de los enlaces de CI registrados en
+Resultado esperado: `## master...origin/master` y ningún cambio pendiente. [V]
+para un clon nuevo de `v1.0.0` el 2026-12-11; la URL sale de los enlaces de CI registrados en
 [status.md](status.md).
 
 Un clon dentro de Google Drive u otra carpeta sincronizada corrompe `.git` y los
@@ -172,8 +172,12 @@ Resultado esperado: `1.43.123`.
 
 Estado de la verificación: la resolución de dependencias de los comandos
 tercero y cuarto se comprobó con `pip install --dry-run` en un entorno nuevo
-[V]; la instalación real desde cero no se ejecutó [NV]. Las versiones
-resultantes coinciden con las del entorno de la PC original (pytest 8.3.5,
+[V]. La instalación real desde cero se ejecutó el 2026-12-11 sobre un clon
+nuevo de `v1.0.0` (`61d3db8`) con un entorno virtual nuevo y Python 3.12.10
+[V]: los cinco comandos terminaron, el aviso de conflicto con `checkov` fue el
+esperado y la verificación devolvió `1.43.123`. Se hizo en la PC original, no
+en un equipo distinto; repetirla en otro equipo sigue pendiente [NV]. Las
+versiones resultantes coinciden con las del entorno de la PC original (pytest 8.3.5,
 ruff 0.11.2, moto 5.1.4, PySide6 6.11.2, checkov 3.2.379).
 
 ## 4. Acceso a AWS
@@ -247,8 +251,8 @@ en [el resumen del RAG](rag/README.md) y en
 
 ## 5. Tests y linters
 
-Nada de esta sección usa red, AWS ni un FortiGate. Los resultados son los del
-commit en que se escribió esta guía.
+Nada de esta sección usa red, AWS ni un FortiGate. Los resultados son los de
+`v1.0.0` (`61d3db8`), ejecutados el 2026-12-11.
 
 ```powershell
 cd audit-engine
@@ -269,12 +273,12 @@ cd ..
 
 | Comprobación | Resultado esperado [V] |
 |---|---|
-| `pytest` en `audit-engine` | `755 passed, 1 skipped` |
+| `pytest` en `audit-engine` | `756 passed, 1 skipped` |
 | `ruff check` en `audit-engine` | `All checks passed!` |
 | `ruff format --check` | `60 files already formatted` |
 | Evaluaciones offline (ambas) | Código de salida 0 |
 | `pytest` en `local-api` | `53 passed` |
-| `pytest` en `gui` | `67 passed` |
+| `pytest` en `gui` | `192 passed` |
 | `ruff check` en `gui` | `All checks passed!` |
 
 Los comandos se ejecutaron desde Git Bash con las mismas rutas; en PowerShell
@@ -283,7 +287,7 @@ aplicación abre sin ventana visible.
 
 **Windows y Linux.** El test omitido en Windows es el del respaldo de tiempo por
 señal del sandbox (`signal.setitimer` no existe en Windows). En Linux, que es
-lo que usa la CI, ese test corre: se espera `573 passed` sin omitidos, valor
+lo que usa la CI, ese test corre: se espera `757 passed` sin omitidos, valor
 inferido y no observado para este commit.
 
 Más detalle, Terraform y Checkov: [TESTING.md](../../audit-engine/TESTING.md).
@@ -402,7 +406,7 @@ Qué se ve depende de lo que se haya traído de la PC original:
 |---|---|
 | Se copió `.pps-api\development.sqlite3` | Las dos corridas reales, con sus hallazgos y remediaciones |
 | Se copió `audit-engine\local-runs\` y se tiene el PDF de la normativa | Nada hasta adjuntar cada reporte: [sección 8](#8-ver-resultados-en-la-aplicación) |
-| No se copió nada | Una base vacía. Usar el modo de demostración con datos ficticios: `.\.venv\Scripts\python.exe gui\launch.py --demo` (la opción existe en el código [V]; la ventana no se abrió al escribir esta guía), o el botón **Abrir demostración** en **Configuración** |
+| No se copió nada | Una base vacía. Usar el modo de demostración con datos ficticios: `.\.venv\Scripts\python.exe gui\launch.py --demo` (el 2026-12-11 el proceso arrancó desde el clon nuevo y siguió en ejecución 15 s, sin pantalla [V]; la ventana no se observó), o el botón **Abrir demostración** en **Configuración** |
 
 La aplicación no muestra las referencias de la base de conocimientos de cada
 control; están en el manifest y en el reporte (6.3).

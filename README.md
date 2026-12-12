@@ -30,6 +30,56 @@ AWS. El sistema **nunca modifica el FortiGate**.
 > instalación, acceso a AWS, tests, guion de demostración, estado actual y
 > próximos pasos.
 
+## Instalación
+
+Requisitos: Windows 10 u 11, Git y Python 3.12. Clonar fuera de carpetas
+sincronizadas (Drive, OneDrive). Desde PowerShell:
+
+```powershell
+git clone https://github.com/Santiago-sz/PPS-AWS-Fortinet-.git
+cd PPS-AWS-Fortinet-
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r audit-engine\requirements-dev.txt -r audit-engine\requirements.txt
+.\.venv\Scripts\python.exe -m pip install -e "local-api[dev]" -e "gui[dev]"
+.\.venv\Scripts\python.exe -m pip install "boto3==1.43.123"
+```
+
+El último comando muestra un aviso de conflicto con `checkov`; es el esperado.
+Las versiones exactas de cada componente están en los `requirements-lock.txt`
+de `audit-engine/`, `local-api/` y `gui/`.
+
+## Ejecución
+
+Sin AWS ni FortiGate, con datos ficticios:
+
+```powershell
+.\.venv\Scripts\python.exe gui\launch.py --demo
+```
+
+Con la API local y la aplicación, en dos terminales:
+
+```powershell
+.\.venv\Scripts\python.exe local-api\launch.py serve
+.\.venv\Scripts\python.exe gui\launch.py
+```
+
+La generación y la ejecución de auditorías requieren acceso a AWS y a un
+FortiGate; ver las secciones 4 y 6 de la guía de puesta en marcha.
+
+## Pruebas
+
+```powershell
+cd audit-engine; ..\.venv\Scripts\python.exe -m pytest -q; cd ..
+cd local-api;    ..\.venv\Scripts\python.exe -m pytest -q; cd ..
+cd gui; $env:QT_QPA_PLATFORM = "offscreen"; ..\.venv\Scripts\python.exe -m pytest -q; Remove-Item Env:QT_QPA_PLATFORM; cd ..
+```
+
+Resultado en `v1.0.0` (2026-12-11, Windows): 756 aprobados y 1 omitido en
+`audit-engine`, 53 en `local-api` y 192 en `gui`.
+
+## Documentación
+
 - Organización del código: [`docs/context/repository-layout.md`](docs/context/repository-layout.md).
   Componentes independientes en `gui/`, `local-api/`, `audit-engine/` e
   `infrastructure/`. El servidor local y el puente AWS tienen módulos separados;
