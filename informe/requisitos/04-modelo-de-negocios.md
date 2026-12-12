@@ -15,6 +15,8 @@ los temas del art. 24.3.4; consultar el original ante dudas de interpretación.
 
 ## Aplicación a PostureGuard
 
+Para la carga se adopta exclusivamente la estructura 4.1 a 4.9 y sus seis subapartados indicados por el autor en [P-010](../propuestas/P-010-capitulo-iv.md). El presupuesto se conserva en el historial editorial. El precio del piloto requiere una definición propia.
+
 Los siguientes son criterios de trabajo documental para este proyecto; no son
 exigencias textuales adicionales del reglamento ni autorizan nuevas funciones.
 

@@ -21,6 +21,7 @@ Cada ficha debe indicar:
 | F-002 | Reglamento RR 97/23 adjunto | Requisitos académicos; consulta visual el 2026-11-21; [síntesis](../requisitos/README.md) |
 | F-003 | [Contexto del proyecto](../../docs/context/README.md) y [arquitectura del repositorio](../../docs/context/repository-layout.md) | Localizar fuentes técnicas canónicas; contrastar con código cuando se use una afirmación |
 | F-004 | [Validación funcional local](../../docs/context/handoffs/2026-11-15-local-functional-validation.md) | Evidencia histórica local y aceptación manual; no es prueba E2E real |
+| F-005 | [Alternativas para la auditoría de políticas de firewall](F-005-rivalidad-amplificada.md) | Fuentes primarias consultadas para IV.III de P-005 |
 
 Las referencias que ya aparecen en Google Docs no se consideran verificadas
 por estar incluidas allí. Comprobar existencia, contenido y respaldo de la
