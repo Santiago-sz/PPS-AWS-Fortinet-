@@ -80,7 +80,7 @@ def test_https_roundtrip_upload_and_certificate_validation(service, certificate,
             "tls-upload",
         )
         assert created["upload"]["url"].startswith(origin + "/uploads/")
-        assert service.audit(created["audit_id"])["status"] == "pending"
+        assert service.collection("audits")["items"] == []
         assert client.call("/api/policies/" + created["policy_id"])["status"] == "cargada"
     finally:
         server.shutdown()

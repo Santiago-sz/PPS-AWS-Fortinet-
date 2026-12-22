@@ -265,18 +265,18 @@ class Service:
                 "review_status": "proposed",
                 "check_count": 0,
             }
-            aid = self.new_audit(db, metadata, vid)
-            metadata["last_audit_id"] = aid
+            # La carga no crea auditorías: solo `reaudit` («Analizar») las encola.
+            # `upload_audit_id` se conserva vacío porque las bases existentes
+            # la declaran NOT NULL.
             db.execute(
                 "INSERT INTO policies(id,version_id,metadata,upload_id,token,expires,"
                 "upload_audit_id) "
                 "VALUES (?,?,?,?,?,?,?)",
-                (pid, vid, json.dumps(metadata), upload_id, token, self.clock() + 900, aid),
+                (pid, vid, json.dumps(metadata), upload_id, token, self.clock() + 900, ""),
             )
             response = {
                 "policy_id": pid,
                 "version_id": vid,
-                "audit_id": aid,
                 "upload_id": upload_id,
                 "upload": {
                     "method": "PUT",
@@ -347,16 +347,7 @@ class Service:
                     "UPDATE policies SET confirmed=1,preview=?,metadata=? WHERE id=?",
                     (preview, json.dumps(metadata), pid),
                 )
-                self.event(
-                    db,
-                    metadata["last_audit_id"],
-                    "recibido",
-                    "Documento validado; pendiente de envío a AWS.",
-                )
-                db.execute(
-                    "UPDATE audits SET dispatch='ready' WHERE id=?", (metadata["last_audit_id"],)
-                )
-            response = {"audit_id": row["upload_audit_id"], "status": "pending"}
+            response = {"policy_id": pid, "version_id": vid, "status": "cargada"}
             self.remember(db, operation, key, payload, response)
             return response
 
@@ -395,10 +386,15 @@ class Service:
             row = db.execute("SELECT * FROM policies WHERE id=?", (pid,)).fetchone()
             require(row is not None, "not_found", 404)
             metadata = json.loads(row["metadata"])
+            # Una política recién cargada todavía no tiene auditorías.
             result = db.execute(
-                "SELECT result FROM audits WHERE id=?", (metadata["last_audit_id"],)
+                "SELECT result FROM audits WHERE id=?", (metadata.get("last_audit_id"),)
             ).fetchone()
-            checks = json.loads(result["result"])["manifest"]["checks"] if result["result"] else []
+            checks = (
+                json.loads(result["result"])["manifest"]["checks"]
+                if result and result["result"]
+                else []
+            )
         return {
             **metadata,
             "versions": [metadata],

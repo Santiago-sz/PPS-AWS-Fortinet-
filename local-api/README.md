@@ -76,7 +76,7 @@ ejecutar todos los comandos desde la raíz para compartir la base.
 
 ## Flujo implementado
 
-1. `POST /api/policies`: valida metadatos, crea política, versión y auditoría pendiente.
+1. `POST /api/policies`: valida metadatos y crea política y versión, sin auditoría.
    Requiere `Idempotency-Key`; repetir la misma solicitud devuelve los mismos IDs.
    Reutilizar la clave con otro contenido devuelve 409.
 2. `PUT /uploads/{upload_id}?token=...`: autorización local temporal de 15 minutos.
@@ -84,7 +84,7 @@ ejecutar todos los comandos desde la raíz para compartir la base.
 3. `POST /api/policies/{id}/versions/{version_id}/complete-upload`: vuelve a comprobar
    los bytes persistidos, interpreta PDF/DOCX y rechaza documentos corruptos,
    cifrados o sin texto. Limita expansión ZIP y cantidad de páginas/entradas. Confirma
-   una sola vez y deja la auditoría en cola. Una carga confirmada es inmutable.
+   una sola vez y no encola ningún análisis. Una carga confirmada es inmutable.
 4. `GET /api/policies` y `GET /api/audits`: colecciones paginadas de 50 elementos;
    detalle por ID, vista previa textual de hasta 100.000 caracteres y descarga original.
 5. `GET /api/audits/{id}/results`: manifest y reporte saneados cuando están disponibles;
@@ -109,8 +109,9 @@ ejecutar todos los comandos desde la raíz para compartir la base.
    en `indeterminate` por un dato ausente o ilegible conserva sus claves aditivas
    `status_reason`, `reported_status` y `data_gaps`; el Markdown agrega el motivo y el
    estado que había informado el script debajo de la evidencia.
-6. `POST /api/audits`: encola una nueva ejecución de una versión confirmada con una
-   clave de idempotencia nueva, conservando los resultados de las anteriores.
+6. `POST /api/audits`: única vía que encola un análisis (botones «Analizar» y
+   «Re-auditar»). Crea una ejecución de una versión confirmada con una clave de
+   idempotencia nueva, conservando los resultados de las anteriores.
 
 Cada carga crea una política con una versión; aún no hay una operación para añadir
 versiones a una política existente. El dashboard sigue calculándose en la GUI.
@@ -163,7 +164,8 @@ se cargan únicamente en los comandos AWS y, si se pide con `--aws-bridge`, en e
 automático descrito más abajo; nunca en el transporte HTTP ni en la GUI.
 El envío sigue siendo explícito por defecto: `serve` sin opciones no sube nada a S3.
 
-La carga HTTP **no llama a AWS**. Queda pendiente hasta ejecutar el comando de envío.
+La carga HTTP **no llama a AWS** ni encola nada. Un análisis pedido con
+«Analizar» queda pendiente hasta ejecutar el comando de envío.
 El puente usa credenciales de la cadena habitual de boto3 (por ejemplo un perfil
 temporal), nunca credenciales enviadas desde la GUI.
 
@@ -249,7 +251,7 @@ instrumentar las fases en las Lambdas y deduplicar sus invocaciones.
 
 ### Aprobación humana antes de ejecutar
 
-Con `AUTO_EXECUTE=false` en la Lambda generadora, cada carga produce
+Con `AUTO_EXECUTE=false` en la Lambda generadora, cada análisis enviado produce
 `artifacts/{run_id}/manifest.json` y `artifacts/{run_id}/script.py` pero **no** invoca
 al ejecutor: el run queda `awaiting_approval` y no aparece en `aws sync` hasta que
 alguien lo apruebe. El flujo manual es:

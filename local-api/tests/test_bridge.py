@@ -6,7 +6,7 @@ from botocore.exceptions import EndpointConnectionError
 from moto import mock_aws
 from pps_api.aws_bridge import Bridge
 from pps_api.service import Error
-from test_api import metadata, pair, upload
+from test_api import metadata, pair, upload, upload_and_analyze
 
 
 @pytest.fixture
@@ -22,7 +22,9 @@ def test_dispatch_only_confirmed_and_sync_real_artifacts(bridge, document):
     service = bridge.service
     service.create_policy(metadata(document), "unconfirmed")
     assert bridge.dispatch() == 0
-    created, _ = upload(service, document)
+    upload(service, document, "not-analyzed")
+    assert bridge.dispatch() == 0
+    created, _ = upload_and_analyze(service, document)
     assert bridge.dispatch() == 1
     assert bridge.dispatch() == 0
     key = f"policies/{created['audit_id']}.docx"
@@ -46,7 +48,7 @@ def test_dispatch_only_confirmed_and_sync_real_artifacts(bridge, document):
 
 
 def test_generation_failure_without_manifest(bridge, document):
-    created, _ = upload(bridge.service, document)
+    created, _ = upload_and_analyze(bridge.service, document)
     bridge.dispatch()
     _, report = pair(document, policy_key=f"policies/{created['audit_id']}.docx")
     report.update(status="could_not_audit", findings=[], failure_reason="generation_failed")
@@ -62,7 +64,7 @@ def test_generation_failure_without_manifest(bridge, document):
 
 
 def test_ambiguous_put_not_retried(bridge, document, monkeypatch):
-    upload(bridge.service, document)
+    upload_and_analyze(bridge.service, document)
     calls = []
 
     def fail(**kwargs):
@@ -143,7 +145,7 @@ def test_approve_rejects_manifest_without_signed_script(bridge, document):
 
 
 def test_duplicate_pipeline_runs_require_reconciliation(bridge, document):
-    created, _ = upload(bridge.service, document)
+    created, _ = upload_and_analyze(bridge.service, document)
     bridge.dispatch()
     for run_id in ("one", "two"):
         _, report = pair(document, run_id=run_id, policy_key=f"policies/{created['audit_id']}.docx")

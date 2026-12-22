@@ -65,7 +65,7 @@ Cada entrada de políticas representa una versión:
 ```
 
 `GET /api/policies/{id}` devuelve estos campos más `versions` y `checks` (del manifest).
-Puede incluir `preview_text` y `original_download_available=true`. Si permite descargar,
+`last_audit_id` se omite mientras la política no se haya analizado. Puede incluir `preview_text` y `original_download_available=true`. Si permite descargar,
 `GET /api/policies/{id}/versions/{versionId}/document` entrega bytes privados autorizados.
 No se devuelven claves S3 arbitrarias ni scripts generados.
 
@@ -87,16 +87,18 @@ transcurrido. La colección devuelve el estado vigente, incluyendo eventos; el c
 actual la sondea mientras existan ejecuciones activas. Si se implementa también
 `GET /api/audits/{id}`, debe devolver el mismo objeto.
 
-## Cargar e iniciar
+## Cargar una política
+
+La carga solo almacena y valida el documento: no crea ni inicia auditorías.
 
 1. `POST /api/policies`, `Idempotency-Key: uuid`. Body:
    `name`, `version_label`, `scope`, `description`, `device_id`, `sha256`, `size`,
    `mime_type`, `extension` (`pdf`/`docx`). El servidor asigna una clave opaca, crea la
-   versión y la auditoría pendiente, y responde:
+   versión, y responde:
 
 ```json
 {
-  "policy_id": "pol_1", "version_id": "ver_1", "audit_id": "aud_1", "upload_id": "up_1",
+  "policy_id": "pol_1", "version_id": "ver_1", "upload_id": "up_1",
   "upload": {"method": "PUT", "url": "https://...presigned...", "headers": {"Content-Type": "application/pdf"}}
 }
 ```
@@ -106,15 +108,17 @@ actual la sondea mientras existan ejecuciones activas. Si se implementa también
 3. `POST /api/policies/{id}/versions/{versionId}/complete-upload`, misma clave de
    idempotencia, body `upload_id`, `sha256`, `size`. El servidor comprueba los bytes reales,
    confirma metadatos y reconcilia eventos S3 previos/posteriores. No alcanza con confiar
-   en el tamaño/hash que envía el cliente. Responde 200/202 con JSON.
+   en el tamaño/hash que envía el cliente. Responde 200/202 con JSON
+   (`policy_id`, `version_id`, `status: "cargada"`).
 
 No hay reintentos automáticos de operaciones mutantes. Si falla la confirmación, la GUI
-consulta el catálogo de auditorías y advierte revisar la ejecución antes de volver a subir.
+consulta el catálogo y advierte revisar las políticas antes de volver a subir.
 La clave evita duplicar una misma transacción; no garantiza deduplicación entre dos cargas
 manuales distintas. El servicio debe definir el tratamiento de cargas abandonadas y
 confirmaciones perdidas. No se implementa reanudación de bytes de una subida interrumpida.
 
-`POST /api/audits` se usa **solo** con `capabilities.reaudit=true`, body
+`POST /api/audits` es la única forma de iniciar un análisis («Analizar» y «Re-auditar»).
+Se usa **solo** con `capabilities.reaudit=true`, body
 `policy_version_id`, `device_id` y `Idempotency-Key`. Retorna 202; crea una ejecución nueva,
 sin alterar reportes anteriores. Debe existir realmente el disparador desacoplado.
 

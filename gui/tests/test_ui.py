@@ -284,6 +284,39 @@ def test_analysis_tab_starts_an_audit_for_the_chosen_device_and_policy(window, m
     ]
 
 
+def test_upload_stores_the_policy_without_starting_or_awaiting_an_audit(
+    window, monkeypatch, tmp_path
+):
+    from pps_desktop import app as module
+
+    calls = []
+    writable(window, monkeypatch, calls)
+    monkeypatch.setattr(
+        window, "run_task", lambda operation, success, failure=None: success(operation())
+    )
+    # Respuesta real del servicio: sin `audit_id`.
+    window.client.upload = lambda metadata, data, key: {"policy_id": "p", "version_id": "v"}
+    monkeypatch.setattr(module, "inspect_policy", lambda path, limit: {"data": b"x"})
+    monkeypatch.setattr(
+        module.UploadDialog, "exec", lambda self: module.QDialog.DialogCode.Accepted
+    )
+    window.navigation.setCurrentRow(1)
+    window.upload()
+    assert calls == ["refresh"]  # ninguna solicitud a /api/audits
+    assert window.navigation.currentRow() == 1
+    message = window.statusBar().currentMessage()
+    assert "cargada" in message and "Analizar" in message
+
+
+def test_upload_texts_do_not_promise_an_automatic_audit(window):
+    from pps_desktop.app import UploadDialog
+
+    dialog = UploadDialog(window.snapshot["session"], window)
+    assert dialog.windowTitle() == "Cargar política"
+    assert dialog.submit.text() == "Cargar política"
+    assert "inicia" not in window.upload_button.text().lower()
+
+
 def test_analysis_tab_offers_only_uploaded_policies_and_needs_permission(window, monkeypatch):
     window.snapshot["policies"].append(
         {**window.snapshot["policies"][0], "version_id": "pending-version", "status": "pendiente"}

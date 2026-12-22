@@ -49,6 +49,40 @@ def upload(service, document, key="upload-key"):
     return created, payload
 
 
+def analyze(service, created, key="analyze-key"):
+    """Equivale a presionar «Analizar»: la única vía que crea una auditoría."""
+    body = {"policy_version_id": created["version_id"], "device_id": "fgt_local"}
+    return service.reaudit(body, key)["audit_id"]
+
+
+def upload_and_analyze(service, document, key="upload-key"):
+    created, payload = upload(service, document, key)
+    return {**created, "audit_id": analyze(service, created, key)}, payload
+
+
+def audit_rows(service):
+    with service.db() as db:
+        return [row["dispatch"] for row in db.execute("SELECT dispatch FROM audits")]
+
+
+def test_upload_only_stores_and_analyze_creates_one_ready_audit(connected, document):
+    service, client = connected
+    created = client.upload(metadata(document), document, "desktop-key")
+    assert "audit_id" not in created
+    assert audit_rows(service) == []
+    detail = client.call("/api/policies/" + created["policy_id"])
+    assert detail["status"] == "cargada" and detail["check_count"] == 0
+    assert detail["checks"] == [] and "last_audit_id" not in detail
+    new = client.call(
+        "/api/audits",
+        "POST",
+        {"policy_version_id": created["version_id"], "device_id": "fgt_local"},
+        "analyze",
+    )
+    assert audit_rows(service) == ["ready"]
+    assert client.call("/api/policies/" + created["policy_id"])["last_audit_id"] == new["audit_id"]
+
+
 def pair(document, run_id="run123", policy_key="policies/local.docx"):
     manifest = {
         "run_id": run_id,
@@ -74,7 +108,12 @@ def test_desktop_http_roundtrip_persistence_and_reaudit(connected, document):
     service, client = connected
     assert client.snapshot()["session"]["development"] is True
     created = client.upload(metadata(document), document, "desktop-key")
-    aid = created["audit_id"]
+    aid = client.call(
+        "/api/audits",
+        "POST",
+        {"policy_version_id": created["version_id"], "device_id": "fgt_local"},
+        "first-audit",
+    )["audit_id"]
     assert service.audit(aid)["events"][0]["phase"] == "recibido"
     assert service.audit(aid)["run_id"] is None
     assert len(client.snapshot()["policies"]) == 1
@@ -114,19 +153,26 @@ def test_idempotent_create_complete_and_concurrent_retries(service, document):
     with ThreadPoolExecutor(max_workers=4) as pool:
         responses = list(pool.map(lambda _: service.create_policy(meta, "same"), range(8)))
     assert all(r == responses[0] for r in responses)
-    assert len(service.collection("audits")["items"]) == 1
+    assert audit_rows(service) == []
     with pytest.raises(Error) as conflict:
         service.create_policy({**meta, "name": "Changed"}, "same")
     assert conflict.value.status == 409
     created, payload = upload(service, document, "same")
+    expected = {
+        "policy_id": created["policy_id"],
+        "version_id": created["version_id"],
+        "status": "cargada",
+    }
     for key in ("same", "retry-other-key"):
-        service.complete(created["policy_id"], created["version_id"], payload, key)
-    assert len(service.audit(created["audit_id"])["events"]) == 1
-    service.reaudit({"policy_version_id": created["version_id"], "device_id": "fgt_local"}, "again")
+        done = service.complete(created["policy_id"], created["version_id"], payload, key)
+        assert done == expected
+    assert audit_rows(service) == []
+    analyze(service, created, "again")
     completion = service.complete(
         created["policy_id"], created["version_id"], payload, "late-complete"
     )
-    assert completion["audit_id"] == created["audit_id"]
+    assert completion == expected
+    assert audit_rows(service) == ["ready"]
 
 
 def test_upload_integrity_expiration_and_immutability(service, document):
@@ -151,8 +197,7 @@ def test_corrupt_document_never_becomes_dispatchable(service):
     with pytest.raises(Error) as invalid:
         upload(service, b"not a docx")
     assert invalid.value.status == 422
-    with service.db() as db:
-        assert db.execute("SELECT dispatch FROM audits").fetchone()[0] == "waiting"
+    assert audit_rows(service) == []
 
 
 def test_complete_without_put_and_other_version(service, document):
@@ -167,7 +212,7 @@ def test_complete_without_put_and_other_version(service, document):
 
 
 def test_results_correlation_and_immutable_reports(service, document):
-    created, _ = upload(service, document)
+    created, _ = upload_and_analyze(service, document)
     manifest, report = pair(document)
     with pytest.raises(Error, match="run mismatch"):
         service.finish(created["audit_id"], {**manifest, "run_id": "wrong"}, report)
@@ -180,7 +225,7 @@ def test_results_correlation_and_immutable_reports(service, document):
 
 
 def test_results_summary_and_markdown_remediations(service, document):
-    created, _ = upload(service, document)
+    created, _ = upload_and_analyze(service, document)
     manifest, report = pair(document)
     remediation = {
         "summary": "Restringir el acceso administrativo a redes autorizadas.",
@@ -224,7 +269,7 @@ def test_results_summary_and_markdown_remediations(service, document):
 def test_finding_degraded_by_missing_data_keeps_its_reason(service, document):
     """El executor deja en `indeterminate` un control que depende de un dato
     ausente y agrega claves aditivas; la API las conserva y las exporta."""
-    created, _ = upload(service, document)
+    created, _ = upload_and_analyze(service, document)
     manifest, report = pair(document)
     reason = "Datos no disponibles: el endpoint `admins` devolvió una respuesta vacía."
     manifest["checks"] = [{"check_id": "C1", "title": "Administradores"}]

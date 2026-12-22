@@ -168,7 +168,7 @@ class Worker(QThread):
 class UploadDialog(QDialog):
     def __init__(self, session, parent):
         super().__init__(parent)
-        self.setWindowTitle("Cargar política e iniciar auditoría")
+        self.setWindowTitle("Cargar política")
         self.resize(610, 610)
         self.setAcceptDrops(True)
         self.max_bytes = int(session.get("max_upload_bytes", 20 * 1048576))
@@ -179,7 +179,9 @@ class UploadDialog(QDialog):
         layout.addWidget(label("Nueva política", "title"))
         layout.addWidget(
             label(
-                "La carga inicia automáticamente la generación y la evaluación.", "subtitle", True
+                "La carga solo guarda y valida el documento. El análisis se inicia con «Analizar».",
+                "subtitle",
+                True,
             )
         )
         self.file_label = label(
@@ -206,7 +208,7 @@ class UploadDialog(QDialog):
         layout.addLayout(form)
         layout.addWidget(
             label(
-                "El texto de la política se envía a Claude para proponer controles. "
+                "Al analizar, el texto de la política se envía a Claude para proponer controles. "
                 "Las propuestas de IA no implican aprobación humana. AWS realiza "
                 "la validación final del documento y consulta FortiGate.",
                 "warning",
@@ -217,7 +219,7 @@ class UploadDialog(QDialog):
         layout.addWidget(self.consent)
         self.error = label("", "hint", True)
         layout.addWidget(self.error)
-        self.submit = button("Cargar e iniciar", self.validate, True)
+        self.submit = button("Cargar política", self.validate, True)
         layout.addWidget(row(button("Cancelar", self.reject), self.submit))
         for field in (self.name, self.version, self.scope):
             field.textChanged.connect(self.update_submit)
@@ -246,7 +248,9 @@ class UploadDialog(QDialog):
     def update_submit(self, *_):
         missing = self.missing()
         text = "Falta " + ", ".join(missing) + "." if missing else ""
-        set_action(self.submit, not missing, text, "Sube el documento e inicia la auditoría.")
+        set_action(
+            self.submit, not missing, text, "Sube y valida el documento, sin iniciar el análisis."
+        )
         self.error.setText(text)
 
     def choose(self):
@@ -583,7 +587,7 @@ class Window(QMainWindow):
         layout.addStretch()
 
     def _policies_page(self):
-        self.upload_button = button("+  Cargar e iniciar", self.upload, True)
+        self.upload_button = button("+  Cargar política", self.upload, True)
         self.import_policies_button = button("Abrir manifest + reporte…", self.import_report)
         layout = self.page(
             "Políticas de seguridad",
@@ -654,7 +658,8 @@ class Window(QMainWindow):
         layout.addWidget(panel)
         layout.addWidget(
             label(
-                "La carga inicia la auditoría. La aprobación humana previa requiere "
+                "La carga no inicia la auditoría: usá «Analizar» en Análisis. "
+                "La aprobación humana previa requiere "
                 "separar generación y ejecución en el servicio AWS.",
                 "notice",
                 True,
@@ -1311,7 +1316,7 @@ class Window(QMainWindow):
         gate(
             self.upload_button,
             [busy, offline, role],
-            "Sube un PDF o DOCX e inicia la auditoría.",
+            "Sube un PDF o DOCX; el análisis se inicia después con «Analizar».",
         )
         gate(
             self.analyze_button,
@@ -1758,7 +1763,7 @@ class Window(QMainWindow):
             "«Todos los estados»."
             if self.snapshot["policies"]
             else "Todavía no hay políticas. Con una conexión activa (Configuración), cargá "
-            "un PDF o DOCX con «Cargar e iniciar»."
+            "un PDF o DOCX con «Cargar política»."
         )
         self.update_permissions()
 
@@ -2187,17 +2192,16 @@ class Window(QMainWindow):
             data = document.pop("data")
             return client.upload({**metadata, **document}, data, key)
 
-        def success(created):
+        def success(_):
             self.statusBar().showMessage(
-                "Documento recibido. Auditoría pendiente: " + created["audit_id"]
+                "Política cargada, sin analizar. Iniciá la auditoría con «Analizar» en Análisis."
             )
-            self.navigation.setCurrentRow(2)
             self.refresh()
 
         def failure(exc):
             self.show_error(exc)
             self.statusBar().showMessage(
-                "Verificá Análisis antes de volver a cargar: AWS pudo haber recibido el documento."
+                "Verificá Políticas antes de volver a cargar: el documento pudo haberse guardado."
             )
             self.refresh()
 

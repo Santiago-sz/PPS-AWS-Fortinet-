@@ -159,8 +159,8 @@ Por tanto, una auditoría real desde esta GUI todavía requiere:
 5. Disparador desacoplado y endpoint de seguimiento si se habilitan esas capacidades.
 6. Definir política institucional de retención, tratamiento de IA y firma/distribución.
 
-El botón «Cargar e iniciar» corresponde al comportamiento actual del pipeline. «Volver a
-analizar» y «Guardar seguimiento» solo se habilitan si el servidor anuncia soporte y el
+El botón «Cargar política» solo guarda y valida el documento; el análisis se inicia con
+«Analizar». «Volver a analizar» y «Guardar seguimiento» solo se habilitan si el servidor anuncia soporte y el
 rol tiene permisos. No hay aprobación humana simulada, ranking inventado, letras A–F ni
 severidades/puntuaciones deducidas; las remediaciones se muestran como propuestas, nunca
 como acciones ejecutadas.

@@ -66,7 +66,6 @@ def test_upload_has_idempotency_but_no_bearer_on_s3(monkeypatch):
                     "policy_id": "p",
                     "version_id": "v",
                     "upload_id": "u",
-                    "audit_id": "a",
                     "upload": {
                         "url": "https://storage.example.com/signed",
                         "method": "PUT",
