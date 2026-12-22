@@ -43,6 +43,11 @@ def test_dispatch_only_confirmed_and_sync_real_artifacts(bridge, document):
     assert [e["phase"] for e in service.audit(created["audit_id"])["events"]] == [
         "recibido",
         "recibido",
+        "extrayendo",
+        "generando controles",
+        "validando",
+        "recopilando evidencia",
+        "elaborando reporte",
         "finalizado",
     ]
 

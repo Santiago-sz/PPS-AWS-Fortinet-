@@ -192,9 +192,12 @@ validación. El `policy_key` de los reportes permite correlacionar el `run_id` r
 con el `audit_id` persistido. Para fallos anteriores al manifest se proporciona uno
 vacío usando el `run_id` real del reporte y el hash de la carga confirmada.
 
-Solo se registran hechos confirmados: documento validado, S3 recibió el documento
-y reporte recuperado. No se inventan las fases internas de las Lambdas. El sondeo
-de la GUI consulta SQLite; `aws sync` incorpora los resultados de AWS a esa base.
+Solo se registran hechos confirmados. Además de la recepción en S3, `sync` marca
+extracción, generación y validación cuando aparece el manifest de la ejecución (una
+sola coincidencia por `policy_key`), y al recuperar el reporte completa las fases que
+este prueba (mapeo en `pps_api/domain/phases.py`). Las auditorías ya finalizadas sin
+esos eventos se completan al leerlas, sin reescribir la base. El sondeo de la GUI
+consulta SQLite; `aws sync` incorpora los resultados de AWS a esa base.
 Por defecto no hay ciclo automático; es opcional (sección siguiente).
 
 ### Envío y recuperación automáticos (opcional)

@@ -462,3 +462,26 @@ def test_export_shows_a_busy_state_and_restores_it(window, tmp_path, monkeypatch
     window.export()
     assert seen[0][0] and "Generando informe" in seen[0][1]
     assert QApplication.overrideCursor() is None
+
+
+def test_timeline_separates_failed_phases_from_pending_ones(window):
+    audit = window.snapshot["audits"][0]
+    events = [
+        {"phase": "extrayendo", "timestamp": "2026-09-28T12:38:00Z", "message": "Confirmado."}
+    ]
+
+    def details(status):
+        audit.update(status=status, events=events)
+        window.render()
+        window.audit_table.selectRow(0)
+        window.render_timeline()
+        table = window.timeline
+        return {table.item(i, 0).text(): table.item(i, 2).text() for i in range(table.rowCount())}
+
+    running = details("running")
+    assert running["extrayendo"] == "Confirmado."
+    assert running["validando"] == "Sin evento confirmado"
+    for status in ("could_not_audit", "generation_failed", "no_verifiable_controls"):
+        failed = details(status)
+        assert failed["extrayendo"] == "Confirmado."
+        assert failed["validando"] == "No completada"

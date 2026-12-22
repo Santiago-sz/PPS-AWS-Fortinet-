@@ -1849,9 +1849,12 @@ class Window(QMainWindow):
             for e in events
         ]
         confirmed = {e.get("phase") for e in events}
-        rows.extend(
-            [phase, "—", "Sin evento confirmado"] for phase in PHASES if phase not in confirmed
+        missing = (
+            "No completada"
+            if audit["status"] in {"could_not_audit", "generation_failed", "no_verifiable_controls"}
+            else "Sin evento confirmado"
         )
+        rows.extend([phase, "—", missing] for phase in PHASES if phase not in confirmed)
         fill_table(self.timeline, rows)
         self.audit_error.setText(str(redact(audit.get("failure_reason", ""))))
         self.audit_error.setVisible(bool(audit.get("failure_reason")))

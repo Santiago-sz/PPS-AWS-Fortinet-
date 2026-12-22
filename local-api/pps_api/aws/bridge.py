@@ -1,21 +1,30 @@
 """Explicit, one-shot bridge to the existing S3-triggered Lambda pipeline.
 
-No synthetic progress: only upload acknowledgement and final reports are exposed.
+No synthetic progress: only upload acknowledgement, the generated manifest and final
+reports are exposed.
 """
 
 import json
 import re
+from datetime import UTC
 
-from ..domain import require
+from ..domain import Error, require
 
 MANIFEST_KEY = re.compile(r"^artifacts/([A-Za-z0-9_-]+)/manifest\.json$")
 REPORT_KEY = re.compile(r"^reports/([A-Za-z0-9_-]+)/report\.json$")
+
+
+def stamp(value):
+    """Fecha de S3 en el formato de los eventos."""
+    return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ") if value else None
 
 
 class Bridge:
     def __init__(self, service, s3, policies_bucket, reports_bucket):
         self.service, self.s3 = service, s3
         self.policies_bucket, self.reports_bucket = policies_bucket, reports_bucket
+        # Los manifests no se reescriben: run_id -> (policy_key, fecha), leído una vez.
+        self._manifests = {}
 
     def dispatch(self):
         """Claim before network I/O; ambiguous puts are never automatically repeated."""
@@ -73,6 +82,9 @@ class Bridge:
         return sent
 
     def read_json(self, key):
+        return self.read_dated_json(key)[0]
+
+    def read_dated_json(self, key):
         response = self.s3.get_object(Bucket=self.reports_bucket, Key=key)
         stream = response["Body"]
         try:
@@ -80,7 +92,7 @@ class Bridge:
         finally:
             stream.close()
         require(len(body) <= 20 * 1024 * 1024, "artifact_too_large", 413)
-        return json.loads(body)
+        return json.loads(body), stamp(response.get("LastModified"))
 
     def sync(self):
         with self.service.db() as db:
@@ -93,16 +105,18 @@ class Bridge:
             }
         if not pending:
             return 0
-        candidates = {}
+        candidates, written, reported = {}, {}, set()
         for page in self.s3.get_paginator("list_objects_v2").paginate(
             Bucket=self.reports_bucket, Prefix="reports/"
         ):
             for obj in page.get("Contents", []):
                 if not obj["Key"].endswith("/report.json"):
                     continue
+                reported.add(obj["Key"].split("/")[1])
                 report = self.read_json(obj["Key"])
                 if report.get("policy_key") in pending:
                     candidates.setdefault(report["policy_key"], []).append(report)
+                    written[report.get("run_id")] = stamp(obj.get("LastModified"))
         finished = 0
         for policy_key, reports in candidates.items():
             # Duplicate S3 deliveries can create multiple runs in the existing pipeline.
@@ -123,7 +137,7 @@ class Bridge:
             run_id = report["run_id"]
             require(isinstance(run_id, str) and run_id.isalnum(), "invalid_pipeline_run_id", 422)
             try:
-                manifest = self.read_json(f"artifacts/{run_id}/manifest.json")
+                manifest, manifest_at = self.read_dated_json(f"artifacts/{run_id}/manifest.json")
             except self.s3.exceptions.NoSuchKey:
                 require(report.get("status") == "could_not_audit", "manifest_missing", 409)
                 manifest = {
@@ -132,9 +146,37 @@ class Bridge:
                     "checks": [],
                     "policy_sha256": json.loads(pending[policy_key]["metadata"])["sha256"],
                 }
-            self.service.finish(pending[policy_key]["id"], manifest, report)
+                manifest_at = None
+            self.service.finish(
+                pending[policy_key]["id"],
+                manifest,
+                report,
+                stamps={"manifest": manifest_at, "report": written[run_id]},
+            )
             finished += 1
+        # Después de cerrar los reportes, para que este paso no pueda demorarlos.
+        self.sync_progress({k: v for k, v in pending.items() if k not in candidates}, reported)
         return finished
+
+    def sync_progress(self, pending, reported):
+        """Avanza las auditorías en curso cuyo manifest ya existe. Solo lee de S3."""
+        if not pending:
+            return
+        matches = {}
+        for run_id in self.run_ids("artifacts/", MANIFEST_KEY) - reported:
+            if run_id not in self._manifests:
+                try:
+                    manifest, written_at = self.read_dated_json(f"artifacts/{run_id}/manifest.json")
+                    self._manifests[run_id] = (str(manifest["policy_key"]), written_at)
+                except (ValueError, KeyError, TypeError, Error, self.s3.exceptions.NoSuchKey):
+                    continue
+            policy_key, written_at = self._manifests[run_id]
+            if policy_key in pending:
+                matches.setdefault(policy_key, []).append(written_at)
+        for policy_key, stamps in matches.items():
+            # Con varias ejecuciones no se elige una: se espera la conciliación del reporte.
+            if len(stamps) == 1:
+                self.service.record_progress(pending[policy_key]["id"], stamps[0])
 
     def run_ids(self, prefix, pattern):
         found = set()

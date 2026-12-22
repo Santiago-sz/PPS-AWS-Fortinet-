@@ -15,6 +15,7 @@ from docx import Document
 from pypdf import PdfReader
 
 from ..domain import Error, require
+from ..domain.phases import with_proven_phases
 from ..storage import Database
 
 MAX_UPLOAD = 20 * 1024 * 1024
@@ -125,6 +126,26 @@ def summarize(report):
         **counts,
         "with_remediation": sum(1 for f in findings if has_remediation(f.get("remediation"))),
     }
+
+
+def read_audit(data, result):
+    """Auditoría tal como se entrega; completa las fases de las ya finalizadas.
+
+    Las bases existentes guardan auditorías sin las fases intermedias: se derivan
+    del resultado al leer, sin reescribirlas.
+    """
+    audit = json.loads(data)
+    if result:
+        stored = json.loads(result)
+        audit["events"] = with_proven_phases(
+            audit["events"],
+            status=audit["status"],
+            failure_reason=audit["failure_reason"],
+            # El manifest de reemplazo de un fallo sin artefactos no trae controles.
+            has_manifest=bool(stored["manifest"].get("checks")),
+            observed_at=audit["finished_at"],
+        )
+    return audit
 
 
 def render_remediation(finding):
@@ -369,13 +390,17 @@ class Service:
                 raise Error(400, "invalid_cursor", "Cursor inválido") from None
             require(0 <= offset <= 2**63 - 1, "invalid_cursor")
         table, column = ("policies", "metadata") if kind == "policies" else ("audits", "data")
+        extra = ",result" if kind == "audits" else ""
         with self.db() as db:
             rows = db.execute(
-                f"SELECT rowid,{column} FROM {table} WHERE rowid>? ORDER BY rowid LIMIT 51",
+                f"SELECT rowid,{column}{extra} FROM {table} WHERE rowid>? ORDER BY rowid LIMIT 51",
                 (offset,),
             ).fetchall()
         return {
-            "items": [json.loads(r[column]) for r in rows[:50]],
+            "items": [
+                read_audit(r["data"], r["result"]) if extra else json.loads(r[column])
+                for r in rows[:50]
+            ],
             "next_cursor": base64.urlsafe_b64encode(str(rows[49]["rowid"]).encode()).decode()
             if len(rows) > 50
             else None,
@@ -420,7 +445,32 @@ class Service:
                 result = json.loads(row["result"])
                 # Calculado al leer: el resultado almacenado sigue siendo inmutable.
                 return {**result, "summary": summarize(result.get("report"))}
-            return json.loads(row["data"])
+            return read_audit(row["data"], row["result"])
+
+    def record_progress(self, aid, manifest_written_at):
+        """Registra, una sola vez, las fases que prueba el manifest de una ejecución en curso."""
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT data FROM audits WHERE id=? AND result IS NULL "
+                "AND dispatch IN ('sending','sent')",
+                (aid,),
+            ).fetchone()
+            if row is None:
+                return
+            audit = json.loads(row["data"])
+            events = with_proven_phases(
+                audit["events"],
+                status=None,
+                failure_reason=None,
+                has_manifest=True,
+                observed_at=now(),
+                stamps={"manifest": manifest_written_at},
+            )
+            if events == audit["events"]:
+                return
+            audit.update(events=events, phase=events[-1]["phase"])
+            db.execute("UPDATE audits SET data=? WHERE id=?", (json.dumps(audit), aid))
 
     def reaudit(self, payload, key):
         require(isinstance(payload, dict) and set(payload) == {"policy_version_id", "device_id"})
@@ -448,7 +498,7 @@ class Service:
             self.remember(db, "reaudit", key, payload, response)
             return response
 
-    def finish(self, aid, manifest, report):
+    def finish(self, aid, manifest, report, stamps=None):
         require(isinstance(manifest, dict) and isinstance(report, dict), "invalid_result", 422)
         require(report.get("status") in TERMINAL, "invalid_status", 422)
         require(
@@ -488,6 +538,16 @@ class Service:
             if row["result"]:
                 require(row["result"] == encoded, "immutable_result", 409)
                 return
+            audit = json.loads(row["data"])
+            audit["events"] = with_proven_phases(
+                audit["events"],
+                status=report["status"],
+                failure_reason=result["report"].get("failure_reason"),
+                has_manifest=bool(manifest["checks"]),
+                observed_at=now(),
+                stamps=stamps,
+            )
+            db.execute("UPDATE audits SET data=? WHERE id=?", (json.dumps(audit), aid))
             self.event(
                 db,
                 aid,

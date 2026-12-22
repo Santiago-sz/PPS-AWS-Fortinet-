@@ -83,7 +83,9 @@ Cada auditoría contiene:
 ```
 
 Las fases son eventos persistidos. El servicio no debe derivar eventos ficticios del tiempo
-transcurrido. La colección devuelve el estado vigente, incluyendo eventos; el cliente
+transcurrido. Una fase solo se registra cuando un artefacto la prueba: el manifest
+confirma extracción, generación y validación; el reporte final, las restantes que
+alcanzó la ejecución. La colección devuelve el estado vigente, incluyendo eventos; el cliente
 actual la sondea mientras existan ejecuciones activas. Si se implementa también
 `GET /api/audits/{id}`, debe devolver el mismo objeto.
 
