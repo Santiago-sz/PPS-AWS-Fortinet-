@@ -9,6 +9,12 @@ data "aws_ami" "fortigate" {
   most_recent = true
   owners      = ["aws-marketplace"]
 
+  # El Marketplace marca como obsoleta la imagen de una versión cuando publica
+  # la siguiente (7.6.8 quedó obsoleta el 2026-12-04, al salir 7.6.9). Una imagen
+  # obsoleta sigue disponible, pero la búsqueda la omite salvo que se pida: sin
+  # esto, el plan falla con "Your query returned no results".
+  include_deprecated = true
+
   filter {
     name   = "product-code"
     values = [var.fortigate_product_code]
