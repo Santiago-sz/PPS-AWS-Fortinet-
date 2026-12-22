@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (
     QSpinBox,
 )
 
-from . import api, demo, local_server
+from . import __version__, api, demo, local_server
 from .domain import (
     ACTIONABLE,
     REMEDIATION_DISCLAIMER,
@@ -386,7 +386,7 @@ class Window(QMainWindow):
         side.addWidget(label("AWS / FORTINET", "eyebrow"))
         side.addWidget(label("Evaluación de FortiGate\nSolo observación", wrap=True))
         side.addSpacing(theme.SPACE_3)
-        side.addWidget(label("DESKTOP  /  0.1.0", "eyebrow"))
+        side.addWidget(label(f"DESKTOP  /  {__version__}", "eyebrow"))
         shell.addWidget(sidebar)
         body = QVBoxLayout()
         body.setContentsMargins(theme.SPACE_5, theme.SPACE_4, theme.SPACE_5, theme.SPACE_3)
